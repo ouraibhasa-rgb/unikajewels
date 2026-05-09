@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&amp;family=Playfair+Display:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-container": "#fed65b",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed": "#241a00",
+                        "on-tertiary-fixed": "#1c1b1b",
+                        "on-error": "#ffffff",
+                        "secondary": "#735c00",
+                        "primary": "#5e5f54",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-container": "#745c00",
+                        "on-primary-fixed": "#1b1c14",
+                        "surface-container-low": "#f7f3f1",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed": "#e5e2e1",
+                        "on-primary-fixed-variant": "#46483d",
+                        "primary-fixed-dim": "#c7c7ba",
+                        "on-surface": "#1c1b1a",
+                        "on-error-container": "#93000a",
+                        "on-secondary-fixed-variant": "#574500",
+                        "outline-variant": "#c8c7bd",
+                        "surface": "#fcf9f6",
+                        "on-primary-container": "#75766a",
+                        "primary-container": "#fffff0",
+                        "surface-container-highest": "#e5e2e0",
+                        "inverse-on-surface": "#f4f0ee",
+                        "tertiary": "#5f5e5e",
+                        "surface-tint": "#5e5f54",
+                        "on-tertiary-fixed-variant": "#474746",
+                        "surface-container": "#f1edeb",
+                        "secondary-fixed-dim": "#e9c349",
+                        "surface-variant": "#e5e2e0",
+                        "tertiary-container": "#fbfeff",
+                        "background": "#fcf9f6",
+                        "on-tertiary": "#ffffff",
+                        "inverse-primary": "#c7c7ba",
+                        "on-background": "#1c1b1a",
+                        "surface-container-high": "#ebe7e5",
+                        "surface-bright": "#fcf9f6",
+                        "surface-dim": "#ddd9d7",
+                        "on-secondary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "on-surface-variant": "#474740",
+                        "secondary-fixed": "#ffe088",
+                        "on-tertiary-container": "#767574",
+                        "primary-fixed": "#e3e3d5",
+                        "outline": "#77786f",
+                        "inverse-surface": "#31302f",
+                        "tertiary-fixed-dim": "#c8c6c5"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "section-gap": "160px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "24px",
+                        "container-max": "1440px",
+                        "unit": "8px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Playfair Display"],
+                        "display-lg-mobile": ["Playfair Display"],
+                        "label-caps": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-lg": ["Playfair Display"],
+                        "headline-md": ["Playfair Display"],
+                        "display-lg": ["Playfair Display"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}],
+                        "display-lg-mobile": ["48px", {"lineHeight": "1.1", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.15em", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "1.8", "letterSpacing": "0.01em", "fontWeight": "300"}],
+                        "headline-lg": ["40px", {"lineHeight": "1.2", "fontWeight": "400"}],
+                        "headline-md": ["28px", {"lineHeight": "1.3", "fontWeight": "400"}],
+                        "display-lg": ["72px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { background-color: #fcf9f6; color: #1c1b1a; -webkit-font-smoothing: antialiased; }
+        .gold-gradient-text {
+            background: linear-gradient(90deg, #735c00 0%, #ffe088 50%, #735c00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .liquid-gold-bg {
+            background: radial-gradient(circle at 50% 50%, #fcf9f6 0%, #ffe088 150%);
+        }
+        .parallax-section {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        .ghost-button {
+            border: 1px solid #1c1b1a;
+            transition: all 400ms ease-in-out;
+        }
+        .ghost-button:hover {
+            background-color: #735c00;
+            border-color: #735c00;
+            color: #fcf9f6;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="font-body-md overflow-x-hidden">
+<!-- Announcement Bar -->
+<div class="w-full bg-secondary py-3 text-center z-[60] relative">
+<p class="font-label-caps text-label-caps text-surface uppercase tracking-[0.2em]">Complimentary shipping on orders above ₹5,000</p>
+</div>
+<!-- TopNavBar -->
+<nav class="fixed top-11 w-full z-50 flex justify-between items-center px-margin-desktop h-20 bg-surface/80 backdrop-blur-md dark:bg-inverse-surface/80">
+<div class="flex items-center gap-12">
+<a class="text-headline-md font-headline-md tracking-widest text-on-surface dark:text-inverse-on-surface uppercase" href="#">Unika Jewels</a>
+<div class="hidden md:flex gap-8">
+<a class="font-label-caps text-label-caps text-secondary border-b border-secondary pb-1 transition-all ease-in-out duration-400" href="#">Shop</a>
+<a class="font-label-caps text-label-caps text-on-surface dark:text-inverse-on-surface hover:text-secondary transition-colors duration-400" href="#">Collections</a>
+<a class="font-label-caps text-label-caps text-on-surface dark:text-inverse-on-surface hover:text-secondary transition-colors duration-400" href="#">Rings</a>
+<a class="font-label-caps text-label-caps text-on-surface dark:text-inverse-on-surface hover:text-secondary transition-colors duration-400" href="#">Earrings</a>
+<a class="font-label-caps text-label-caps text-on-surface dark:text-inverse-on-surface hover:text-secondary transition-colors duration-400" href="#">Necklaces</a>
+<a class="font-label-caps text-label-caps text-on-surface dark:text-inverse-on-surface hover:text-secondary transition-colors duration-400" href="#">Bracelets</a>
+<a class="font-label-caps text-label-caps text-on-surface dark:text-inverse-on-surface hover:text-secondary transition-colors duration-400" href="#">Wholesale</a>
+</div>
+</div>
+<div class="flex items-center gap-6 text-on-surface dark:text-inverse-on-surface">
+<span class="material-symbols-outlined cursor-pointer hover:text-secondary transition-colors">search</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-secondary transition-colors">favorite</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-secondary transition-colors">shopping_bag</span>
+</div>
+</nav>
+<!-- Hero Section -->
+<section class="relative h-screen w-full flex items-center justify-center overflow-hidden pt-20">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-80" data-alt="A cinematic, high-end commercial shot of molten gold liquid flowing gracefully over a pristine ivory marble surface. The lighting is soft and ethereal, capturing the shimmering reflections and viscous texture of the gold. The overall mood is one of quiet luxury and exquisite craftsmanship, perfectly aligned with the Unika Jewels aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA86eZx-uT4AP3r3G4sVD4MLgfmmbRXQNMKnRcMS7YH_Dv7WbP-GNnEs--5vXiDYpDH5ciU958o5Zry9q9l4VgTPNmLWebcHxbWcoIjxwB1EsC591Y4WSNzj6YsNxNBhCRIq9YtWySs8R44z5IDBr1ARB7PY_Hw1WyuLFMxAGt2Q1oZv2fO-LGtz1Nc8HZ8GrE9NC0yGYJO5AXBpO2YyWHK5Q4-UnzcogFLES6slzrN4KoFmylcQ39MoT-3RKkiieCBj0RCoFIaQVQ"/>
+<div class="absolute inset-0 bg-gradient-to-b from-transparent via-surface/30 to-surface"></div>
+</div>
+<div class="relative z-10 text-center px-margin-mobile md:px-0">
+<h1 class="font-display-lg text-display-lg-mobile md:text-display-lg gold-gradient-text mb-6">Where Artistry Meets Elegance</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl mx-auto mb-10">Exquisite jewellery for the modern connoisseur, crafted with a heritage of precision and a vision of timeless beauty.</p>
+<a class="ghost-button inline-block font-label-caps text-label-caps px-12 py-5 uppercase tracking-widest" href="#">Discover the Collection</a>
+</div>
+</section>
+<!-- Trust Badges Bar -->
+<section class="w-full py-12 bg-surface-container-low">
+<div class="max-w-container-max mx-auto px-margin-desktop grid grid-cols-2 md:grid-cols-4 gap-gutter text-center">
+<div class="flex flex-col items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-3xl">verified</span>
+<span class="font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant">Certified Authentic</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-3xl">local_shipping</span>
+<span class="font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant">Free Shipping</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-3xl">assignment_return</span>
+<span class="font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant">30-Day Returns</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-3xl">workspace_premium</span>
+<span class="font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant">Lifetime Warranty</span>
+</div>
+</div>
+</section>
+<!-- Featured Collections -->
+<section class="py-section-gap max-w-container-max mx-auto px-margin-desktop">
+<div class="flex flex-col items-center mb-20">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-4">Curated Collections</h2>
+<div class="w-24 h-[1px] bg-secondary"></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter h-[1200px]">
+<div class="md:col-span-7 group relative overflow-hidden cursor-pointer">
+<img class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" data-alt="A high-contrast, artistic photograph of a bride adorned in intricate gold jewellery, including a heavy necklace and chandelier earrings. The lighting is dramatic, casting soft shadows and highlighting the detailed filigree work. The image captures a moment of serene elegance in a minimalist, high-end studio setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNIpCVTWHU0X18ISV-J8v0G6syWZiSuRj63G_oEYwXv2MT_9TGbU5fRAsNzJYQySBJBYvBKJQURWXqZSJMBGPtzcKn3le8qWu_HzKgxAK4Xp_vCmyDoNbhlD-eeMNbbHn22fgDfpmJ3gGMTl5mxUEiC9HNEwPyKnCDfpzQ-IeWDJkrLvXqTRCwyul4qO9Qii_UanpRBBZn0MlQ52_uxvQrtKDOwta9YkDt1-TZXe-MEskk0ja81FNkbDFlMNgpoC3cVqdzov_tYiQ"/>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100 duration-500">
+<h3 class="font-headline-md text-headline-md text-white italic">Bridal</h3>
+</div>
+</div>
+<div class="md:col-span-5 flex flex-col gap-gutter">
+<div class="h-1/2 group relative overflow-hidden cursor-pointer">
+<img class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" data-alt="A close-up shot of a modern woman wearing minimalist gold rings and a delicate bracelet. The scene is bathed in natural, warm sunlight, creating a high-key and soft aesthetic. The focus is on the textures of the jewellery and the clean, ivory-toned background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_kPymtzGk88egUNw4lzcyiQfA59t526Xxof-5Ppu3WGkS2bFj93Y3rWFC7qGJznkY-ncZZTCFjfzOnqR8XLb5cYo3nsMWaxRlKxiaSCNHk6I6eSRyLdXlAPLm5aQI_ucN6DsMe6D5zS0hW53Ozuw7Mpo8fCJwPv3ntS8K7A-Xe8Ypcb104oCSULpJKt2BLx5YqiEIF6DIuKJ1quLNmOSv9byv2qLbY2d3gbVd5n7OLKRu9J9CWxDX_da63kw1D2qaAePIw8iatAo"/>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100 duration-500">
+<h3 class="font-headline-md text-headline-md text-white italic">Everyday Elegance</h3>
+</div>
+</div>
+<div class="h-1/2 group relative overflow-hidden cursor-pointer">
+<img class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" data-alt="An editorial photography piece featuring bold, oversized gold statement earrings against a deep charcoal backdrop. The lighting is sharp and focused, emphasizing the sculptural quality of the jewellery. The mood is sophisticated, daring, and evocative of high-fashion luxury." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGsy3JubZp0e9i2pryq4qw-8EImD9WhbB_SAfYO0ObWUvzSLnM11gOwV_WPzGLEpu0c6mt2c-78PLmLzDgBb9sa7nFGrJIeMpTRhlf_J1MoQ887OqjHg9tsDdiT-w4YkQET6u-jIHzotKPb4Rr-DKrCJKw-26vdCpSg-Lo8GjR53bH_tCL-EXX7cIgpj2BOc6Fcy006crMV_1foviW_CpthvEpkPEhTUg1Xp0mbEGaHujn8_EIf1GKPgLxOjdTXG9khzmsolTenEU"/>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100 duration-500">
+<h3 class="font-headline-md text-headline-md text-white italic">Statement Pieces</h3>
+</div>
+</div>
+</div>
+<div class="md:col-span-12 group relative overflow-hidden cursor-pointer h-[400px]">
+<img class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" data-alt="A beautifully arranged gift set featuring a matching gold necklace, earrings, and bracelet in a plush, ivory velvet box. The composition is clean and symmetrical, shot from a top-down perspective with soft, diffused lighting that highlights the luxury and premium feel of the packaging." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAtajPMaAu0w0l6m9T1aKLte3gCtxCVsmJGU1PmCKLeBlW86knKL9nRn0SbVPfn6Z2WeYFhOayOEiPdecaoMyzbHe4hkvZ22W1ysN4tfW7rh9EzBme8chL1n0vFyO-JZTrjxMxIG-6C0LxkVrngF9qVZqPV9drnbO6d0eoNdWK3km7JKAsW2XXu7zotJHOYAPB-AhGm35c1fut-HtECIS5ocmsihTlCCXIHPqd_xSXYett4eBiWLiYPVZNocrvaRFfSTWW7M2oXvU"/>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100 duration-500">
+<h3 class="font-headline-md text-headline-md text-white italic">Gift Sets</h3>
+</div>
+</div>
+</div>
+</section>
+<!-- Shop by Category -->
+<section class="py-section-gap bg-surface-container-low">
+<div class="max-w-container-max mx-auto px-margin-desktop">
+<h2 class="font-headline-md text-headline-md text-center mb-16 uppercase tracking-widest">Shop by Category</h2>
+<div class="flex flex-wrap justify-center gap-12">
+<!-- Rings -->
+<a class="flex flex-col items-center group" href="#">
+<div class="w-40 h-40 rounded-full overflow-hidden mb-6 border border-outline-variant group-hover:border-secondary transition-colors duration-400">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="A close-up of a series of gold rings with various intricate designs, displayed on a minimalist surface. The lighting is focused and warm, highlighting the polished finish and fine details of the metalwork." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5QxU9qm_C90t3RQj4azjqRZ3kNJX-xJhSvk62M-ZNnxjQStTgeLiasMBEaaYYJ86RuPzAgIOEAseICfrguPlTOYTQn8CvONb7M-W-38FFDhy9WrsMmikRt0CTsnYPHXO_ZHiO9m-9PL0vHTHirMy3Ro-d0EE18CPuEX0jua60APLymhHkzZ6w_V3arqK1FCId02nJb6r1HbFBcm4K9KeHsIgA2LV_-NYHVpPU3hfxs0FnQFwfZgTnS1oDGaBEXT3YWG42sGIeEHE"/>
+</div>
+<span class="font-label-caps text-label-caps uppercase tracking-widest group-hover:text-secondary transition-colors">Rings</span>
+</a>
+<!-- Earrings -->
+<a class="flex flex-col items-center group" href="#">
+<div class="w-40 h-40 rounded-full overflow-hidden mb-6 border border-outline-variant group-hover:border-secondary transition-colors duration-400">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="Detailed view of elegant gold hoop earrings with small diamond accents, reflecting soft light. The background is a clean, ivory texture that complements the golden tones of the jewelry." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrvUFB816tLNBrLWD9xU37UJfE4WAMGwKen3PVE3izlw__HV_Xzt0cL31kmGk8V2IVInMrfU9pae5sAvKA3LmJ1dFlSYQgbhyMdhimXSJtlSxJsIsZq5So5wpIzcSBZuRh6LLJ5YpHXg5oEnGYx1RGccdDPG9-w_qRlJ6iPUvGikdEMhqHrxIznEV-yjWNQy2Rbjct_k_AFBA9Nbi1rPZfXcNaBFcm5AoMhPMGOK2FPc1OgaDURggfVsi_3nNk-TFQWpYAzYk93AU"/>
+</div>
+<span class="font-label-caps text-label-caps uppercase tracking-widest group-hover:text-secondary transition-colors">Earrings</span>
+</a>
+<!-- Necklaces -->
+<a class="flex flex-col items-center group" href="#">
+<div class="w-40 h-40 rounded-full overflow-hidden mb-6 border border-outline-variant group-hover:border-secondary transition-colors duration-400">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="A beautiful gold necklace with a teardrop-shaped gemstone pendant, lying elegantly on a soft ivory silk fabric. The lighting creates subtle glimmers and depth, showcasing the premium craftsmanship." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvUaCXtTDbaz5r5jwP5MmLyw-E60YQ0EnX2eeP6kOV5tLdwwRM1i0FaYxze2gvTCUD8x0KO4KO2KcFL35F8ppREosyYFVGuqmnxeAxQXKmMwz2f9pVnWjm_a-hfe7k6ptUpCXqvUdSheWEGtBPm1cBULASo1sC9-MqnXb9p__3YB4KS1gwmKsj2S79OEOJjbbn3VFRbNA2RBQgXDCRieNBY5owSfTpD9wndqs_ZjQHI8D6UngMGAzxON6dJTTqfF5E5HeewZyiiRs"/>
+</div>
+<span class="font-label-caps text-label-caps uppercase tracking-widest group-hover:text-secondary transition-colors">Necklaces</span>
+</a>
+<!-- Bracelets -->
+<a class="flex flex-col items-center group" href="#">
+<div class="w-40 h-40 rounded-full overflow-hidden mb-6 border border-outline-variant group-hover:border-secondary transition-colors duration-400">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="A collection of delicate gold bangles and a link bracelet displayed on a wooden aesthetic stand. Soft, directional light highlights the different textures and shine of the gold surfaces." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBHTPReVEzm1uz0jdvsEEE7sfy_3YsJ37S_T7oP-pS_th6NVC2u1W4loz-BzZAiZPh5OK41az6faz2LXbvAyATmnasSlohDvaUUVoakg097TXIOdlMjAmbQ4FJ0RV1QmOPWDlkeCrk1jCO1rimWqO_e94kr2jJXUpCXK3L4hF4N4j46WNU7ZCYSoM6_EsHjZUp2NmcSgN3hY9yt7AWQD8NNCu3eAVEgzKy91O6CF0Am3mqBJFZMgxryTaWmvoB5P2VIbMON_afWPk"/>
+</div>
+<span class="font-label-caps text-label-caps uppercase tracking-widest group-hover:text-secondary transition-colors">Bracelets</span>
+</a>
+<!-- Pendants -->
+<a class="flex flex-col items-center group" href="#">
+<div class="w-40 h-40 rounded-full overflow-hidden mb-6 border border-outline-variant group-hover:border-secondary transition-colors duration-400">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="Various intricate gold pendant designs, from floral to geometric, displayed on a clean white tray. The lighting is bright and modern, showcasing the high-quality finish and artistic detail of each piece." src="https://lh3.googleusercontent.com/aida-public/AB6AXuChZJ3LdM-MaTrTMAejwjF7ETttvmFFpeLv6_zvV2eHHIOwOpa3YvzUwTwoev2dArF8qS2CzJUnNONO8BHRWUQ8F2T751ALtL_kRx0GUysavfVjtu5m4FFncvIQrfEK4zke4WCTi7mFYs_s94ui97UwE0r4Z8SD6_wqUiGWDGnRw2aPrJ-Y11nopV64sM6BUlV_dyGLVx5NOmRQuGnd8VcAQ6IdH3KjfhFo4QonzgucBz8j2IIpS45NdziQwYNL5jmHpK6IX7LOxIE"/>
+</div>
+<span class="font-label-caps text-label-caps uppercase tracking-widest group-hover:text-secondary transition-colors">Pendants</span>
+</a>
+<!-- Men's -->
+<a class="flex flex-col items-center group" href="#">
+<div class="w-40 h-40 rounded-full overflow-hidden mb-6 border border-outline-variant group-hover:border-secondary transition-colors duration-400">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="Minimalist men's gold band and a classic watch, photographed in a high-contrast style on a dark surface. The lighting is dramatic, emphasizing the masculine and premium quality of the jewelry collection." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjvOFVc_hHFARu9hhHmhKBc05wipNI4wUu095VxS1Cjy2N7PLlTMVlQf4gBxt4En7_lAX2b4S86httiAR76Hc8SJk_7egPjdbSo2ubRkp6XaTwrUw55bHlS_VBJDKDyhNvTYjWA5UtarQQv7XCot8bDaI3L2P6vGSz_3WBkudvlXHlRTij0cNtCH4Se3AgwX50Tpj_r_LXgTNtG1Vwy5DEe2tFao-UOPRjEirRz7__lBMlf59b0xJvwViS5NxwjYDZSI0jYjY0S-4"/>
+</div>
+<span class="font-label-caps text-label-caps uppercase tracking-widest group-hover:text-secondary transition-colors">Men's</span>
+</a>
+</div>
+</div>
+</section>
+<!-- Shop by Occasion -->
+<section class="py-24 max-w-container-max mx-auto px-margin-desktop text-center">
+<h2 class="font-label-caps text-label-caps uppercase tracking-[0.3em] text-on-surface-variant mb-10">Shop by Occasion</h2>
+<div class="flex flex-wrap justify-center gap-4">
+<a class="px-8 py-3 rounded-full border border-outline-variant hover:border-secondary hover:text-secondary transition-all font-label-caps text-label-caps" href="#">Wedding</a>
+<a class="px-8 py-3 rounded-full border border-outline-variant hover:border-secondary hover:text-secondary transition-all font-label-caps text-label-caps" href="#">Anniversary</a>
+<a class="px-8 py-3 rounded-full border border-outline-variant hover:border-secondary hover:text-secondary transition-all font-label-caps text-label-caps" href="#">Birthday</a>
+<a class="px-8 py-3 rounded-full border border-outline-variant hover:border-secondary hover:text-secondary transition-all font-label-caps text-label-caps" href="#">Valentine's Day</a>
+<a class="px-8 py-3 rounded-full border border-outline-variant hover:border-secondary hover:text-secondary transition-all font-label-caps text-label-caps" href="#">Diwali</a>
+<a class="px-8 py-3 rounded-full border border-outline-variant hover:border-secondary hover:text-secondary transition-all font-label-caps text-label-caps" href="#">Everyday</a>
+</div>
+</section>
+<!-- Craftsmanship Storytelling -->
+<section class="w-full bg-[#1A1A1A] py-section-gap overflow-hidden">
+<div class="max-w-container-max mx-auto px-margin-desktop grid grid-cols-1 md:grid-cols-12 gap-gutter items-center">
+<div class="md:col-span-5 text-white">
+<p class="font-label-caps text-label-caps text-secondary-fixed mb-6 uppercase tracking-widest">Heritage &amp; Artistry</p>
+<h2 class="font-headline-lg text-headline-lg mb-8 leading-tight">The Art of Unika: Where every piece tells a story of heritage and precision.</h2>
+<p class="font-body-lg text-body-lg text-tertiary-fixed-dim mb-12">Our master artisans spend hundreds of hours hand-crafting each design, ensuring that every curve and setting reflects the peak of human skill and artistic expression.</p>
+<a class="inline-flex items-center gap-4 font-label-caps text-label-caps group" href="#">
+                    Read Our Story
+                    <span class="w-8 h-[1px] bg-secondary-fixed group-hover:w-16 transition-all duration-500"></span>
+</a>
+</div>
+<div class="md:col-span-7 relative h-[600px] mt-12 md:mt-0">
+<img class="w-full h-full object-cover" data-alt="A cinematic, low-key photograph of a jeweler's hands meticulously setting a diamond into a gold ring. The scene is lit by a single spotlight, emphasizing the fine tools, the glitter of the gem, and the weathered hands of the artisan. The background is deep black, creating a high-contrast and dramatic storytelling moment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxpavHSr7ZQFULPRrJQnFP6wuSVptPPYWn7TYRu3ewQIwe_fd2gqJUO3Az10MSx7K-oTr2TmCPvcmtUHJiw8_AoiQ-4qpL2Xlgy2nmZxN92Pr5URt2E-aLAPIKRzr6tN5RaHRL1Z8EnHjWTD_RnZgZ3t0RVuSsZC1AnQ23myTukSztCAWu_aHI_4bDGEGkSC8d3gJNmVGStUcpEY1AqHNkPZ5ispghnCHQA5O0x8Jw_GDbThDQCMDukZll_kHt6c5BzAdlLABU9Ig"/>
+<div class="absolute -bottom-10 -left-10 w-40 h-40 border border-secondary-fixed opacity-30"></div>
+</div>
+</div>
+</section>
+<!-- Wholesale CTA -->
+<section class="py-section-gap relative">
+<div class="max-w-container-max mx-auto px-margin-desktop bg-surface-container py-20 px-12 md:px-32 text-center overflow-hidden">
+<div class="relative z-10">
+<h2 class="font-headline-md text-headline-md mb-6 uppercase tracking-widest">Wholesale Partnerships</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto mb-10">Join our global network of boutiques. We offer exclusive collections and personalized support for our retail partners.</p>
+<a class="ghost-button inline-block px-10 py-4 font-label-caps text-label-caps tracking-widest" href="#">Partner with Us</a>
+</div>
+<!-- Decorative SVG for liquid gold feel -->
+<div class="absolute top-0 right-0 w-64 h-64 opacity-10 pointer-events-none">
+<svg viewbox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+<path d="M44.7,-76.4C58.2,-69.2,70.1,-58.5,78.2,-45.5C86.3,-32.5,90.6,-16.3,88.7,-0.9C86.9,14.5,78.8,28.9,69.5,41.4C60.2,53.9,49.6,64.4,36.9,71.2C24.1,78,9.2,81,-5.5,83.9C-20.2,86.8,-34.7,89.5,-48.5,85.1C-62.3,80.7,-75.4,69.2,-83.4,55C-91.4,40.8,-94.3,23.9,-93,7.5C-91.8,-8.9,-86.3,-24.8,-77.4,-38.7C-68.5,-52.6,-56.3,-64.5,-42.2,-71.4C-28.1,-78.3,-12,-80.2,2.1,-83.8C16.2,-87.4,28.2,-83.6,44.7,-76.4Z" fill="#735c00" transform="translate(100 100)"></path>
+</svg>
+</div>
+</div>
+</section>
+<!-- Blog & Testimonials -->
+<section class="py-section-gap">
+<div class="max-w-container-max mx-auto px-margin-desktop">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Testimonials -->
+<div class="md:col-span-4 border-r border-outline-variant pr-gutter">
+<h2 class="font-label-caps text-label-caps uppercase tracking-widest text-secondary mb-12">Voices of Excellence</h2>
+<div class="space-y-12">
+<div class="relative">
+<span class="material-symbols-outlined text-outline-variant text-5xl absolute -top-6 -left-4 opacity-50">format_quote</span>
+<p class="font-body-md italic text-on-surface relative z-10 mb-4">"The craftsmanship is unparalleled. My Unika necklace isn't just a piece of jewellery; it's a work of art that I'll cherish forever."</p>
+<p class="font-label-caps text-[10px] uppercase tracking-widest">— Sophia R., London</p>
+</div>
+<div class="relative">
+<p class="font-body-md italic text-on-surface mb-4">"Buying our wedding rings from Unika was a personalized experience that felt as special as the day itself. The attention to detail is remarkable."</p>
+<p class="font-label-caps text-[10px] uppercase tracking-widest">— James &amp; Elena, Mumbai</p>
+</div>
+</div>
+</div>
+<!-- Blog Grid -->
+<div class="md:col-span-8">
+<h2 class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface mb-12">The Journal</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+<div class="group cursor-pointer">
+<div class="aspect-[16/9] overflow-hidden mb-6">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A curated arrangement of modern gold jewelry and lifestyle elements like a luxury perfume bottle and a silk scarf on a marble surface. High-key lighting and a bright, airy aesthetic reflect current fashion trends." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCbNJ7LyNeu3zdnnfk0AUvzzu3b9Vxv9Mev1LI5A4TmsjI0IAiOvHP6FNTPiECDfX8RFUEM9MksVCEYhy98qQM4H4en6stNN1hvuS9oQmFJY-U1N7hOXermlhlWGUlUps7lHYKR4Ht_JZKUxbQbmWFtKnAtcsM1jKHgh9Tax0l-GGIiEzgRs1nFoO1UOWAesZvQRhvTSZmuzqdpHMFWvawIprH7AhH8LPsnj0kINU7JfDyeCsr7JB1xHawAK7_6VI3iIVYzTEA97_I"/>
+</div>
+<h3 class="font-headline-md text-headline-md mb-2 group-hover:text-secondary transition-colors">Spring Trends: The Return of Bold Gold</h3>
+<p class="font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant">March 15, 2024</p>
+</div>
+<div class="group cursor-pointer">
+<div class="aspect-[16/9] overflow-hidden mb-6">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A close-up shot of raw gemstones and gold casting molds on an artisan's workbench. The lighting is focused and warm, highlighting the process of jewelry making." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBSO6GWRf7NAF0Q5PdxD_Vn2u4RH2gIuvBZHnGbEj7cRzO2p-pLFpel6mxDlHnfwcwCa0067FURq_XLXR5_EXo5LFPuEKXEiHARCGtX6_ADSBtBBHTCVQFnaIv2z40iTpCt_jysOthN9JmpAY8_jgE3NWbmuvDjKLQAbPhEV7Ld34oH153X144Sd34FOIrjbokFx7zf4moN-2xHZa573j-fpoZ5f_O1NN1eHu8w94t2GOjEPS1jYj75Bb9MdLI__nm7lB3COoAmgcs"/>
+</div>
+<h3 class="font-headline-md text-headline-md mb-2 group-hover:text-secondary transition-colors">Understanding Diamond Clarity &amp; Cut</h3>
+<p class="font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant">February 28, 2024</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="w-full px-margin-desktop py-section-gap grid grid-cols-12 gap-gutter bg-surface-container-lowest dark:bg-inverse-surface border-t border-outline-variant">
+<div class="col-span-12 md:col-span-4 mb-12 md:mb-0">
+<h2 class="font-headline-lg text-headline-lg text-on-surface dark:text-inverse-on-surface uppercase mb-8">Unika Jewels</h2>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant max-w-sm mb-8">Crafting timeless elegance for the modern soul. Subscribe to receive exclusive updates and collection launches.</p>
+<div class="flex max-w-sm">
+<input class="w-full bg-transparent border-b border-on-surface-variant py-3 font-label-caps text-label-caps focus:ring-0 focus:border-secondary outline-none" placeholder="Email Address" type="email"/>
+<button class="border-b border-on-surface-variant py-3 px-4 hover:text-secondary transition-colors"><span class="material-symbols-outlined">arrow_forward</span></button>
+</div>
+</div>
+<div class="col-span-6 md:col-span-2">
+<h4 class="font-label-caps text-label-caps text-secondary mb-8">Shop</h4>
+<div class="flex flex-col gap-4">
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">Collections</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">New Arrivals</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">Bestsellers</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">Gift Cards</a>
+</div>
+</div>
+<div class="col-span-6 md:col-span-2">
+<h4 class="font-label-caps text-label-caps text-secondary mb-8">Support</h4>
+<div class="flex flex-col gap-4">
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">Shipping</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">Returns</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">Sizing Guide</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">Care Instructions</a>
+</div>
+</div>
+<div class="col-span-6 md:col-span-2">
+<h4 class="font-label-caps text-label-caps text-secondary mb-8">Company</h4>
+<div class="flex flex-col gap-4">
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">Our Story</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">Craftsmanship</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">Careers</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">Contact Us</a>
+</div>
+</div>
+<div class="col-span-6 md:col-span-2">
+<h4 class="font-label-caps text-label-caps text-secondary mb-8">Follow</h4>
+<div class="flex flex-col gap-4">
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">Instagram</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">Pinterest</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-surface-variant hover:text-secondary transition-all" href="#">Facebook</a>
+</div>
+</div>
+<div class="col-span-12 mt-20 pt-8 border-t border-outline-variant flex flex-col md:flex-row justify-between items-center gap-6">
+<p class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-widest">© 2024 Unika Jewels. All Rights Reserved. Crafted for the Discerning.</p>
+<div class="flex gap-8">
+<a class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-widest hover:text-secondary" href="#">Privacy Policy</a>
+<a class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-widest hover:text-secondary" href="#">Terms of Service</a>
+</div>
+</div>
+</footer>
+</body></html>

@@ -1,0 +1,36 @@
+# Nested SDK repo — tracked separately
+stitch-sdk/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Node
+node_modules/
+**/node_modules/
+
+# Next.js
+.next/
+**/.next/
+out/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+**/.env
+**/.env.local
+
+# Build output
+dist/
+build/
+
+# Prisma
+**/prisma/migrations/*.db
+
+# Logs
+*.log
+logs/
+
+# OS
+Thumbs.db
