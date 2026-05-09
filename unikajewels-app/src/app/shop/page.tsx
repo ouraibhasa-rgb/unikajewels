@@ -39,25 +39,21 @@ export default async function ShopPage({ searchParams }: PageProps) {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-[#fcf9f6]">
+      <main className="min-h-screen bg-white">
         {/* Page header */}
-        <div className="border-b border-[#e5e2e0] bg-[#fcf9f6] py-12 text-center">
-          <p className="font-['Inter'] text-[11px] font-semibold uppercase tracking-[0.3em] text-[#735c00] mb-3">
-            Unika Jewels
-          </p>
-          <h1 className="font-['Playfair_Display'] text-[40px] md:text-[56px] leading-[1.1] text-[#1c1b1a]">
+        <div className="bg-[#f9f8f6] border-b border-[#eaeaea] py-10 text-center">
+          <nav className="flex justify-center gap-2 font-['Inter'] text-[12px] text-[#9b9b9b] mb-3">
+            <a href="/" className="hover:text-[#c8960c] transition-colors">Home</a>
+            <span>/</span>
+            <span className="text-[#1a1a1a] font-medium">
+              {category ? category.charAt(0).toUpperCase() + category.slice(1) : "All Jewellery"}
+            </span>
+          </nav>
+          <h1 className="font-['Cormorant_Garamond'] text-[40px] md:text-[52px] font-semibold leading-tight text-[#1a1a1a]">
             {category
               ? category.charAt(0).toUpperCase() + category.slice(1)
               : "All Jewellery"}
           </h1>
-          {/* Breadcrumb */}
-          <nav className="flex justify-center gap-2 mt-4 font-['Inter'] text-[11px] text-[#77786f]">
-            <a href="/" className="hover:text-[#735c00] transition-colors">Home</a>
-            <span>/</span>
-            <span className="text-[#1c1b1a]">
-              {category ? category.charAt(0).toUpperCase() + category.slice(1) : "Shop"}
-            </span>
-          </nav>
         </div>
 
         <Suspense fallback={<ShopSkeleton />}>
@@ -71,14 +67,14 @@ export default async function ShopPage({ searchParams }: PageProps) {
 
 function ShopSkeleton() {
   return (
-    <div className="max-w-[1440px] mx-auto px-6 md:px-20 py-12">
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-12">
+    <div className="max-w-[1400px] mx-auto px-4 md:px-10 py-8">
+      <div className="grid grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="animate-pulse">
-            <div className="aspect-square bg-[#e5e2e0] mb-4" />
-            <div className="h-3 bg-[#e5e2e0] w-1/3 mb-2" />
-            <div className="h-5 bg-[#e5e2e0] w-3/4 mb-2" />
-            <div className="h-4 bg-[#e5e2e0] w-1/4" />
+            <div className="aspect-square bg-[#efefed] mb-3 rounded-sm" />
+            <div className="h-2.5 bg-[#efefed] w-1/4 mb-2 rounded" />
+            <div className="h-4 bg-[#efefed] w-3/4 mb-2 rounded" />
+            <div className="h-3.5 bg-[#efefed] w-1/3 rounded" />
           </div>
         ))}
       </div>

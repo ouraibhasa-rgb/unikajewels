@@ -1,377 +1,114 @@
-@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap");
 @import "tailwindcss";
 
-/* ─── Liquid Gold Luxury Design System ─── */
-
-:root {
-  /* Primary — Gold */
-  --gold-50: #FFF9E6;
-  --gold-100: #FFF0BF;
-  --gold-200: #FFE699;
-  --gold-300: #FFDA66;
-  --gold-400: #FFD040;
-  --gold-500: #D4AF37;
-  --gold-600: #B8960B;
-  --gold-700: #8B7209;
-  --gold-800: #5E4D06;
-  --gold-900: #312803;
-  
-  /* Surface — Ivory */
-  --ivory-50: #FFFFF0;
-  --ivory-100: #FEFEF5;
-  --ivory-200: #FDFCEB;
-  --ivory-300: #FAF8F0;
-  --ivory-400: #F5F2E8;
-  
-  /* Text */
-  --text-primary: #1A1A1A;
-  --text-secondary: #4A4A4A;
-  --text-muted: #757575;
-  
-  /* Background */
-  --bg-primary: #FFFFF0;
-  --bg-secondary: #FAF8F0;
-  --bg-dark: #0D0D0D;
-  
-  /* Accent */
-  --ruby: #9B1B30;
-  --emerald: #046307;
-  --sapphire: #0F4C81;
-
-  /* Layout */
-  --header-height: 72px;
-  --max-width: 1400px;
-}
-
-/* ─── Base Resets ─── */
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html {
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-  font-family: "Inter", system-ui, sans-serif;
-  color: var(--text-primary);
-  background-color: var(--bg-primary);
-  line-height: 1.6;
-  overflow-x: hidden;
-}
-
-/* ─── Typography ─── */
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: "Playfair Display", Georgia, serif;
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--text-primary);
-}
-
-h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
-h2 { font-size: clamp(1.5rem, 4vw, 2.75rem); }
-h3 { font-size: clamp(1.25rem, 3vw, 2rem); }
-h4 { font-size: clamp(1.125rem, 2.5vw, 1.5rem); }
-
-/* ─── Luxury Utility Classes ─── */
-
-.text-gold-gradient {
-  background: linear-gradient(135deg, #D4AF37 0%, #FFD040 50%, #B8960B 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.bg-liquid-gold {
-  background: linear-gradient(-45deg, #D4AF37, #FFD040, #B8960B, #FFE699);
-  background-size: 400% 400%;
-  animation: liquidFlow 8s ease-in-out infinite;
-}
-
-@keyframes liquidFlow {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.bg-shimmer {
-  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.08), transparent);
-  background-size: 200% 100%;
-  animation: shimmer 2s linear infinite;
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-/* ─── Gold Divider ─── */
-
-.gold-divider {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--gold-500) 20%,
-    var(--gold-300) 50%,
-    var(--gold-500) 80%,
-    transparent
-  );
-  border: none;
-}
-
-.gold-divider-thick {
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--gold-500) 15%,
-    var(--gold-300) 50%,
-    var(--gold-500) 85%,
-    transparent
-  );
-  border: none;
-}
-
-/* ─── Parallax Section ─── */
-
-.parallax-section {
-  background-attachment: fixed;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-}
-
-@media (max-width: 768px) {
-  .parallax-section {
-    background-attachment: scroll;
-  }
-}
-
-/* ─── Product Card Hover ─── */
-
-.product-card {
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.product-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(212, 175, 55, 0.15);
-}
-
-.product-card .product-image {
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.product-card:hover .product-image {
-  transform: scale(1.05);
-}
-
-/* ─── Button Styles ─── */
-
-.btn-gold {
-  background: linear-gradient(135deg, #D4AF37 0%, #B8960B 100%);
-  color: #FFFFF0;
-  font-weight: 500;
-  padding: 0.75rem 2rem;
-  border-radius: 0.25rem;
-  transition: all 0.3s ease;
-  border: none;
-  cursor: pointer;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  font-size: 0.8125rem;
-}
-
-.btn-gold:hover {
-  background: linear-gradient(135deg, #FFD040 0%, #D4AF37 100%);
-  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.3);
-  transform: translateY(-1px);
-}
-
-.btn-outline-gold {
-  background: transparent;
-  color: var(--gold-600);
-  border: 1.5px solid var(--gold-500);
-  font-weight: 500;
-  padding: 0.75rem 2rem;
-  border-radius: 0.25rem;
-  transition: all 0.3s ease;
-  cursor: pointer;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  font-size: 0.8125rem;
-}
-
-.btn-outline-gold:hover {
-  background: var(--gold-500);
-  color: #FFFFF0;
-}
-
-.btn-dark {
-  background: var(--text-primary);
-  color: #FFFFF0;
-  font-weight: 500;
-  padding: 0.75rem 2rem;
-  border-radius: 0.25rem;
-  transition: all 0.3s ease;
-  border: none;
-  cursor: pointer;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  font-size: 0.8125rem;
-}
-
-.btn-dark:hover {
-  background: #2C2C2C;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-}
-
-/* ─── Scrollbar Styling ─── */
-
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--ivory-200);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--gold-500);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--gold-600);
-}
-
-/* ─── Selection ─── */
-
-::selection {
-  background-color: rgba(212, 175, 55, 0.2);
-  color: var(--text-primary);
-}
-
-/* ─── Focus Ring ─── */
-
-*:focus-visible {
-  outline: 2px solid var(--gold-500);
-  outline-offset: 2px;
-}
-
-/* ─── Container ─── */
-
-.container-luxury {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 1.5rem;
-}
-
-@media (min-width: 768px) {
-  .container-luxury {
-    padding: 0 2rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .container-luxury {
-    padding: 0 3rem;
-  }
-}
-
-/* ─── Loading Skeleton ─── */
-
-.skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--ivory-300) 25%,
-    var(--ivory-200) 50%,
-    var(--ivory-300) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.5s ease-in-out infinite;
-  border-radius: 4px;
-}
-
-/* ─── Toast / Notification ─── */
-
-.toast-gold {
-  background: #1A1A1A;
-  color: #FFFFF0;
-  border-left: 3px solid var(--gold-500);
-  padding: 1rem 1.5rem;
-  border-radius: 0.25rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-}
-
-/* ─── Material Symbols ─── */
-
+/* ── MATERIAL SYMBOLS ── */
 .material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
   font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
 }
 
-/* ─── Gold Gradient Text (Liquid Gold style) ─── */
+/* ── BASE ── */
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+body { font-family: 'Inter', system-ui, sans-serif; background: #ffffff; color: #1a1a1a; overflow-x: hidden; }
+* { box-sizing: border-box; }
+
+/* ── BUTTONS ── */
+.btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 14px 32px;
+  border-radius: 3px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+.btn-dark:hover { background: #c8960c; }
+
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #c8960c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 14px 32px;
+  border-radius: 3px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+.btn-gold:hover { background: #a07808; }
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: #1a1a1a;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 13px 32px;
+  border-radius: 3px;
+  border: 1.5px solid #1a1a1a;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.btn-outline:hover { background: #1a1a1a; color: #fff; }
+
+/* Backwards-compat aliases used in existing pages */
+.ghost-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: #1a1a1a;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 13px 32px;
+  border-radius: 3px;
+  border: 1.5px solid #1a1a1a;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.ghost-button:hover { background: #1a1a1a; color: #fff; }
 
 .gold-gradient-text {
-  background: linear-gradient(90deg, #735c00 0%, #ffe088 50%, #735c00 100%);
+  background: linear-gradient(135deg, #c8960c 0%, #f5d060 50%, #c8960c 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* ─── Ghost Button ─── */
+/* ── SCROLLBAR HIDDEN ── */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-.ghost-button {
-  border: 1px solid #1c1b1a;
-  transition: all 400ms ease-in-out;
-  cursor: pointer;
-  display: inline-block;
-  color: #1c1b1a;
-  text-decoration: none;
-}
+/* ── SELECTION ── */
+::selection { background: rgba(200, 150, 12, 0.15); }
 
-.ghost-button:hover {
-  background-color: #735c00;
-  border-color: #735c00;
-  color: #fcf9f6;
-}
-
-/* ─── Badge ─── */
-
-.badge-gold {
-  background: var(--gold-500);
-  color: #FFFFF0;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  padding: 0.125rem 0.5rem;
-  border-radius: 2px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.badge-new {
-  background: var(--emerald);
-  color: #FFFFF0;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  padding: 0.125rem 0.5rem;
-  border-radius: 2px;
-  text-transform: uppercase;
-}
-
-.badge-sale {
-  background: var(--ruby);
-  color: #FFFFF0;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  padding: 0.125rem 0.5rem;
-  border-radius: 2px;
-  text-transform: uppercase;
-}
+/* ── FOCUS ── */
+*:focus-visible { outline: 2px solid #c8960c; outline-offset: 2px; }

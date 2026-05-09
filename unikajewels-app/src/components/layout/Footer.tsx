@@ -1,66 +1,49 @@
+"use client";
 import Link from "next/link";
-import { Mail, Phone, MapPin } from "lucide-react";
 
-const footerLinks = {
-  shop: [
-    { label: "All Jewellery", href: "/shop" },
-    { label: "Rings", href: "/shop?category=rings" },
-    { label: "Earrings", href: "/shop?category=earrings" },
-    { label: "Necklaces", href: "/shop?category=necklaces" },
-    { label: "Bracelets", href: "/shop?category=bracelets" },
-    { label: "Men's Jewellery", href: "/shop?category=mens" },
-    { label: "Gift Sets", href: "/collections/gifts" },
-  ],
-  about: [
-    { label: "Our Story", href: "/about" },
-    { label: "Craftsmanship", href: "/about/craftsmanship" },
-    { label: "Certification", href: "/about/certification" },
-    { label: "Wholesale", href: "/wholesale" },
-    { label: "Blog", href: "/blog" },
-    { label: "Contact Us", href: "/contact" },
-  ],
-  support: [
-    { label: "Track Order", href: "/track-order" },
-    { label: "Shipping Policy", href: "/shipping-policy" },
-    { label: "Returns & Refunds", href: "/refund" },
-    { label: "Size Guide", href: "/size-guide" },
-    { label: "Jewellery Care", href: "/blog/jewellery-care" },
-    { label: "FAQ", href: "/faq" },
-  ],
-  legal: [
-    { label: "Terms & Conditions", href: "/terms" },
-    { label: "Privacy Policy", href: "/privacy" },
-    { label: "Cookie Policy", href: "/cookie-policy" },
-    { label: "Cancellation Policy", href: "/cancellation" },
-    { label: "Warranty Policy", href: "/warranty" },
-    { label: "Grievance Officer", href: "/grievance" },
-  ],
-};
+const shopLinks = [
+  { label: "All Jewellery", href: "/shop" },
+  { label: "Rings", href: "/shop?category=rings" },
+  { label: "Earrings", href: "/shop?category=earrings" },
+  { label: "Necklaces", href: "/shop?category=necklaces" },
+  { label: "Bracelets", href: "/shop?category=bracelets" },
+  { label: "Men's Jewellery", href: "/shop?category=mens" },
+];
+
+const supportLinks = [
+  { label: "Shipping Policy", href: "/shipping-policy" },
+  { label: "Returns & Refunds", href: "/refund" },
+  { label: "Contact Us", href: "/contact" },
+];
 
 export default function Footer() {
   return (
-    <footer className="bg-charcoal-800 text-ivory-200">
-      {/* Newsletter Section */}
-      <div className="border-b border-charcoal-700">
-        <div className="container-luxury py-12 md:py-16">
-          <div className="max-w-2xl mx-auto text-center">
-            <h3 className="font-heading text-2xl md:text-3xl text-ivory-50 mb-3">
+    <footer className="bg-[#1c1b1a] text-[#e5e2e0]">
+      {/* Newsletter */}
+      <div className="border-b border-[#333330]">
+        <div className="max-w-[1440px] mx-auto px-6 md:px-20 py-14">
+          <div className="max-w-xl mx-auto text-center">
+            <h3 className="font-['Playfair_Display'] text-[26px] text-[#fcf9f6] mb-2">
               Join the Unika Family
             </h3>
-            <p className="text-ivory-400 text-sm mb-6">
-              Be the first to discover new collections, exclusive offers, and
-              jewellery styling tips.
+            <p className="font-['Inter'] text-[14px] text-[#77786f] mb-6">
+              Be the first to discover new collections, exclusive offers, and styling tips.
             </p>
-            <form className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+            <form
+              className="flex gap-0"
+              onSubmit={(e) => e.preventDefault()}
+            >
               <input
+                suppressHydrationWarning
                 type="email"
                 placeholder="Your email address"
-                className="flex-1 px-4 py-3 bg-charcoal-700 border border-charcoal-600 rounded-sm text-sm text-ivory-100 placeholder:text-charcoal-400 focus:outline-none focus:border-gold-500"
+                className="flex-1 px-4 py-3 bg-[#2a2927] border border-[#333330] font-['Inter'] text-[13px] text-[#fcf9f6] placeholder:text-[#77786f] focus:outline-none focus:border-[#735c00]"
                 required
               />
               <button
+                suppressHydrationWarning
                 type="submit"
-                className="btn-gold whitespace-nowrap px-6"
+                className="px-6 py-3 bg-[#735c00] text-[#fcf9f6] font-['Inter'] text-[11px] font-semibold uppercase tracking-widest hover:bg-[#5c4900] transition-colors whitespace-nowrap"
               >
                 Subscribe
               </button>
@@ -69,79 +52,46 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Main Footer */}
-      <div className="container-luxury py-12 md:py-16">
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 md:gap-10">
-          {/* Brand Column */}
-          <div className="col-span-2 md:col-span-4 lg:col-span-1 mb-4 lg:mb-0">
-            <Link href="/" className="inline-block mb-4">
-              <span className="font-heading text-2xl font-bold tracking-wider text-ivory-50">
-                UNIKA
-              </span>
-              <span className="block text-[0.6rem] tracking-[0.35em] text-gold-500 uppercase -mt-1">
-                Jewels
+      {/* Main columns */}
+      <div className="max-w-[1440px] mx-auto px-6 md:px-20 py-14">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
+          {/* Brand */}
+          <div className="col-span-2 md:col-span-1">
+            <Link href="/" className="block mb-4">
+              <span className="font-['Playfair_Display'] text-[22px] tracking-widest text-[#fcf9f6] uppercase">
+                Unika Jewels
               </span>
             </Link>
-            <p className="text-ivory-400 text-sm leading-relaxed mb-5">
-              Exquisite handcrafted jewellery by Shreenath Global. Each piece
-              tells a story of artistry, heritage, and modern elegance.
+            <p className="font-['Inter'] text-[13px] text-[#77786f] leading-[1.7] mb-5">
+              Exquisite handcrafted jewellery by Shreenath Global. Each piece tells a story of artistry, heritage, and modern elegance.
             </p>
-            <div className="space-y-2.5 text-sm text-ivory-400">
-              <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-gold-500 flex-shrink-0" />
-                <a
-                  href="mailto:hello@unikajewels.com"
-                  className="hover:text-gold-400 transition-colors"
-                >
-                  hello@unikajewels.com
-                </a>
-              </div>
-              <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-gold-500 flex-shrink-0" />
-                <a
-                  href="tel:+919876543210"
-                  className="hover:text-gold-400 transition-colors"
-                >
-                  +91 98765 43210
-                </a>
-              </div>
-              <div className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-gold-500 flex-shrink-0 mt-0.5" />
-                <span>Shreenath Global, India</span>
-              </div>
+            <div className="space-y-2 font-['Inter'] text-[13px] text-[#77786f]">
+              <a href="mailto:hello@unikajewels.com" className="flex items-center gap-2 hover:text-[#e9c349] transition-colors">
+                <span className="material-symbols-outlined text-[#735c00] text-base">mail</span>
+                hello@unikajewels.com
+              </a>
+              <a href="tel:+919876543210" className="flex items-center gap-2 hover:text-[#e9c349] transition-colors">
+                <span className="material-symbols-outlined text-[#735c00] text-base">phone</span>
+                +91 98765 43210
+              </a>
+              <span className="flex items-start gap-2">
+                <span className="material-symbols-outlined text-[#735c00] text-base mt-0.5">location_on</span>
+                Shreenath Global, India
+              </span>
             </div>
           </div>
 
           {/* Shop */}
           <div>
-            <h4 className="font-heading text-sm font-semibold uppercase tracking-wider text-ivory-50 mb-4">
+            <h4 className="font-['Inter'] text-[11px] font-semibold uppercase tracking-widest text-[#fcf9f6] mb-5">
               Shop
             </h4>
-            <ul className="space-y-2.5">
-              {footerLinks.shop.map((link) => (
+            <ul className="space-y-3">
+              {shopLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="text-sm text-ivory-400 hover:text-gold-400 transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* About */}
-          <div>
-            <h4 className="font-heading text-sm font-semibold uppercase tracking-wider text-ivory-50 mb-4">
-              About
-            </h4>
-            <ul className="space-y-2.5">
-              {footerLinks.about.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-ivory-400 hover:text-gold-400 transition-colors"
+                    className="font-['Inter'] text-[13px] text-[#77786f] hover:text-[#e9c349] transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -152,15 +102,15 @@ export default function Footer() {
 
           {/* Support */}
           <div>
-            <h4 className="font-heading text-sm font-semibold uppercase tracking-wider text-ivory-50 mb-4">
+            <h4 className="font-['Inter'] text-[11px] font-semibold uppercase tracking-widest text-[#fcf9f6] mb-5">
               Support
             </h4>
-            <ul className="space-y-2.5">
-              {footerLinks.support.map((link) => (
+            <ul className="space-y-3">
+              {supportLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="text-sm text-ivory-400 hover:text-gold-400 transition-colors"
+                    className="font-['Inter'] text-[13px] text-[#77786f] hover:text-[#e9c349] transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -169,20 +119,22 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Legal */}
-          <div className="hidden lg:block">
-            <h4 className="font-heading text-sm font-semibold uppercase tracking-wider text-ivory-50 mb-4">
-              Legal
+          {/* Trust */}
+          <div>
+            <h4 className="font-['Inter'] text-[11px] font-semibold uppercase tracking-widest text-[#fcf9f6] mb-5">
+              We Guarantee
             </h4>
-            <ul className="space-y-2.5">
-              {footerLinks.legal.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-ivory-400 hover:text-gold-400 transition-colors"
-                  >
-                    {link.label}
-                  </Link>
+            <ul className="space-y-3">
+              {[
+                { icon: "verified", text: "Certified Authentic" },
+                { icon: "lock", text: "Secure Payments" },
+                { icon: "local_shipping", text: "Free Shipping ₹5,000+" },
+                { icon: "assignment_return", text: "30-Day Returns" },
+                { icon: "workspace_premium", text: "Lifetime Warranty" },
+              ].map(({ icon, text }) => (
+                <li key={text} className="flex items-center gap-2 font-['Inter'] text-[13px] text-[#77786f]">
+                  <span className="material-symbols-outlined text-[#735c00] text-base">{icon}</span>
+                  {text}
                 </li>
               ))}
             </ul>
@@ -190,59 +142,21 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Trust Badges */}
-      <div className="border-t border-charcoal-700">
-        <div className="container-luxury py-6">
-          <div className="flex flex-wrap items-center justify-center gap-6 md:gap-10 text-xs text-ivory-500 uppercase tracking-wider">
-            <span className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-gold-500 rounded-full" />
-              Certified Authentic
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-gold-500 rounded-full" />
-              Secure Payments
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-gold-500 rounded-full" />
-              Free Shipping
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-gold-500 rounded-full" />
-              Easy Returns
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-gold-500 rounded-full" />
-              Lifetime Warranty
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Bar */}
-      <div className="border-t border-charcoal-700">
-        <div className="container-luxury py-4">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-ivory-500">
-            <p>
-              © {new Date().getFullYear()} Unika Jewels by Shreenath Global.
-              All rights reserved.
-            </p>
-            <div className="flex items-center gap-4">
-              <span>We accept:</span>
-              <div className="flex items-center gap-2 text-ivory-400">
-                <span className="px-1.5 py-0.5 border border-charcoal-600 rounded text-[10px]">
-                  VISA
-                </span>
-                <span className="px-1.5 py-0.5 border border-charcoal-600 rounded text-[10px]">
-                  MASTERCARD
-                </span>
-                <span className="px-1.5 py-0.5 border border-charcoal-600 rounded text-[10px]">
-                  UPI
-                </span>
-                <span className="px-1.5 py-0.5 border border-charcoal-600 rounded text-[10px]">
-                  RAZORPAY
-                </span>
-              </div>
-            </div>
+      {/* Bottom bar */}
+      <div className="border-t border-[#333330]">
+        <div className="max-w-[1440px] mx-auto px-6 md:px-20 py-5 flex flex-col md:flex-row items-center justify-between gap-3">
+          <p className="font-['Inter'] text-[12px] text-[#77786f]">
+            © {new Date().getFullYear()} Unika Jewels by Shreenath Global. All rights reserved.
+          </p>
+          <div className="flex items-center gap-2">
+            {["Visa", "Mastercard", "UPI", "Razorpay"].map((m) => (
+              <span
+                key={m}
+                className="border border-[#333330] px-2 py-0.5 font-['Inter'] text-[9px] font-semibold text-[#77786f] uppercase tracking-wider"
+              >
+                {m}
+              </span>
+            ))}
           </div>
         </div>
       </div>

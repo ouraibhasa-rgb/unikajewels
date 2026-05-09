@@ -19,13 +19,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const card = MOCK_PRODUCTS.find((p) => p.slug === slug);
   const product = detail ?? card;
   if (!product) return { title: "Product not found" };
-
   return {
     title: product.title,
     description: detail?.shortDescription ?? `${product.title} — premium handcrafted jewellery by Unika Jewels.`,
-    openGraph: {
-      images: product.primaryImage ? [{ url: product.primaryImage }] : [],
-    },
+    openGraph: { images: product.primaryImage ? [{ url: product.primaryImage }] : [] },
   };
 }
 
@@ -37,7 +34,6 @@ export default async function ProductDetailPage({ params }: PageProps) {
 
   if (!detail && !card) notFound();
 
-  // Fall back to a minimal detail view if full detail isn't mocked
   const product = detail ?? {
     ...card!,
     description: undefined,
@@ -79,80 +75,76 @@ export default async function ProductDetailPage({ params }: PageProps) {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-[#fcf9f6]">
-        {/* Breadcrumb */}
-        <nav className="max-w-[1440px] mx-auto px-6 md:px-20 pt-6 pb-2 flex gap-2 font-['Inter'] text-[11px] text-[#77786f]">
-          <Link href="/" className="hover:text-[#735c00] transition-colors">Home</Link>
-          <span>/</span>
-          <Link href="/shop" className="hover:text-[#735c00] transition-colors">Shop</Link>
-          {product.category && (
-            <>
-              <span>/</span>
-              <Link href={`/shop?category=${product.category.slug}`} className="hover:text-[#735c00] transition-colors">
-                {product.category.name}
-              </Link>
-            </>
-          )}
-          <span>/</span>
-          <span className="text-[#1c1b1a] line-clamp-1">{product.title}</span>
-        </nav>
+      <main className="min-h-screen bg-white">
 
-        {/* Main product layout */}
-        <div className="max-w-[1440px] mx-auto px-6 md:px-20 py-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 xl:gap-20">
-            {/* Left — Gallery */}
+        {/* Breadcrumb */}
+        <div className="bg-[#f9f8f6] border-b border-[#eaeaea]">
+          <nav className="max-w-[1400px] mx-auto px-4 md:px-10 py-3 flex gap-2 items-center font-['Inter'] text-[12px] text-[#9b9b9b]">
+            <Link href="/" className="hover:text-[#c8960c] transition-colors">Home</Link>
+            <span className="material-symbols-outlined" style={{ fontSize: 14 }}>chevron_right</span>
+            <Link href="/shop" className="hover:text-[#c8960c] transition-colors">Shop</Link>
+            {product.category && (
+              <>
+                <span className="material-symbols-outlined" style={{ fontSize: 14 }}>chevron_right</span>
+                <Link href={`/shop?category=${product.category.slug}`} className="hover:text-[#c8960c] transition-colors capitalize">
+                  {product.category.name}
+                </Link>
+              </>
+            )}
+            <span className="material-symbols-outlined" style={{ fontSize: 14 }}>chevron_right</span>
+            <span className="text-[#1a1a1a] font-medium line-clamp-1">{product.title}</span>
+          </nav>
+        </div>
+
+        {/* Product layout */}
+        <div className="max-w-[1400px] mx-auto px-4 md:px-10 py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 xl:gap-16">
+
+            {/* Gallery */}
             <ProductGallery images={product.images} title={product.title} />
 
-            {/* Right — Info + CTA */}
+            {/* Info */}
             <div>
-              {/* Badges */}
-              <div className="flex gap-2 mb-4">
+              {/* Category + badges */}
+              <div className="flex items-center gap-3 mb-3">
+                {product.category && (
+                  <span className="font-['Inter'] text-[11px] font-bold uppercase tracking-[0.15em] text-[#c8960c]">
+                    {product.category.name}
+                  </span>
+                )}
                 {product.isBestSeller && (
-                  <span className="bg-[#735c00] text-[#fcf9f6] font-['Inter'] text-[9px] font-semibold uppercase tracking-widest px-2 py-1">
+                  <span className="bg-[#c8960c] text-white font-['Inter'] text-[9px] font-bold uppercase tracking-[0.12em] px-2 py-0.5 rounded-[2px]">
                     Best Seller
                   </span>
                 )}
                 {product.isNewArrival && (
-                  <span className="bg-[#1c1b1a] text-[#fcf9f6] font-['Inter'] text-[9px] font-semibold uppercase tracking-widest px-2 py-1">
+                  <span className="bg-[#1a1a1a] text-white font-['Inter'] text-[9px] font-bold uppercase tracking-[0.12em] px-2 py-0.5 rounded-[2px]">
                     New Arrival
                   </span>
                 )}
               </div>
 
-              {/* Category */}
-              {product.category && (
-                <p className="font-['Inter'] text-[11px] font-semibold uppercase tracking-widest text-[#735c00] mb-2">
-                  {product.category.name}
-                </p>
-              )}
-
               {/* Title */}
-              <h1 className="font-['Playfair_Display'] text-[32px] md:text-[40px] leading-[1.15] text-[#1c1b1a] mb-4">
+              <h1 className="font-['Cormorant_Garamond'] text-[32px] md:text-[40px] font-semibold leading-[1.1] text-[#1a1a1a] mb-4">
                 {product.title}
               </h1>
 
               {/* Rating */}
               {product.rating && (
-                <div className="flex items-center gap-2 mb-6">
+                <div className="flex items-center gap-2 mb-5">
                   <div className="flex">
                     {[1, 2, 3, 4, 5].map((s) => (
-                      <span
-                        key={s}
-                        className="material-symbols-outlined"
-                        style={{
-                          fontVariationSettings: s <= Math.round(product.rating!) ? "'FILL' 1" : "'FILL' 0",
-                          color: "#735c00",
-                          fontSize: "16px",
-                        }}
-                      >
-                        star
-                      </span>
+                      <span key={s} className="material-symbols-outlined" style={{
+                        fontSize: 16,
+                        fontVariationSettings: s <= Math.round(product.rating!) ? "'FILL' 1" : "'FILL' 0",
+                        color: "#f5a623",
+                      }}>star</span>
                     ))}
                   </div>
-                  <span className="font-['Inter'] text-[13px] text-[#474740]">
+                  <span className="font-['Inter'] text-[13px] text-[#6b6b6b]">
                     {product.rating} ({product.reviewCount} reviews)
                   </span>
-                  <a href="#reviews" className="font-['Inter'] text-[13px] text-[#735c00] underline underline-offset-2 hover:no-underline">
+                  <a href="#reviews" className="font-['Inter'] text-[13px] text-[#c8960c] underline underline-offset-2 hover:no-underline">
                     Read reviews
                   </a>
                 </div>
@@ -160,7 +152,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
 
               {/* Short description */}
               {product.shortDescription && (
-                <p className="font-['Inter'] text-[15px] leading-[1.7] text-[#474740] mb-6 border-b border-[#e5e2e0] pb-6">
+                <p className="font-['Inter'] text-[15px] leading-[1.7] text-[#5a5a5a] mb-5 pb-5 border-b border-[#eaeaea]">
                   {product.shortDescription}
                 </p>
               )}
@@ -170,7 +162,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
             </div>
           </div>
 
-          {/* ── TABS: Description / Specs / Reviews / Shipping ── */}
+          {/* Tabs */}
           <TabsSection
             description={product.description}
             specRows={specRows}
@@ -178,14 +170,19 @@ export default async function ProductDetailPage({ params }: PageProps) {
             occasions={product.occasion}
           />
 
-          {/* ── RELATED PRODUCTS ── */}
+          {/* Related */}
           {related.length > 0 && (
-            <section className="mt-24 border-t border-[#e5e2e0] pt-16">
-              <div className="flex flex-col items-center mb-12">
-                <h2 className="font-['Playfair_Display'] text-[32px] text-[#1c1b1a] mb-3">You May Also Love</h2>
-                <div className="w-16 h-[1px] bg-[#735c00]" />
+            <section className="mt-20 pt-12 border-t border-[#eaeaea]">
+              <div className="flex items-center justify-between mb-8">
+                <h2 className="font-['Cormorant_Garamond'] text-[28px] font-semibold text-[#1a1a1a]">
+                  You May Also Love
+                </h2>
+                <Link href="/shop" className="hidden sm:inline-flex items-center gap-1 font-['Inter'] text-[13px] font-semibold text-[#c8960c] hover:text-[#a07808] transition-colors">
+                  View All
+                  <span className="material-symbols-outlined" style={{ fontSize: 18 }}>arrow_forward</span>
+                </Link>
               </div>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                 {related.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}

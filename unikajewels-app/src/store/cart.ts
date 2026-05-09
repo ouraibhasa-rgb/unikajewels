@@ -65,13 +65,22 @@ export const useCartStore = create<CartStore>()(
         })),
 
       updateQuantity: (productId, quantity, variantId) =>
-        set((state) => ({
-          items: state.items.map((i) =>
-            i.productId === productId && i.variantId === variantId
-              ? { ...i, quantity: Math.max(1, quantity) }
-              : i
-          ),
-        })),
+        set((state) => {
+          if (quantity <= 0) {
+            return {
+              items: state.items.filter(
+                (i) => !(i.productId === productId && i.variantId === variantId)
+              ),
+            };
+          }
+          return {
+            items: state.items.map((i) =>
+              i.productId === productId && i.variantId === variantId
+                ? { ...i, quantity }
+                : i
+            ),
+          };
+        }),
 
       clearCart: () => set({ items: [], couponCode: null }),
 

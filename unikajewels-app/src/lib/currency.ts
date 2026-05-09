@@ -10,11 +10,14 @@ export const CURRENCIES: Record<
   string,
   { code: string; symbol: string; locale: string; precision: number }
 > = {
-  INR: { code: "INR", symbol: "₹", locale: "en-IN", precision: 2 },
-  USD: { code: "USD", symbol: "$", locale: "en-US", precision: 2 },
-  GBP: { code: "GBP", symbol: "£", locale: "en-GB", precision: 2 },
-  EUR: { code: "EUR", symbol: "€", locale: "de-DE", precision: 2 },
-  AED: { code: "AED", symbol: "AED", locale: "ar-AE", precision: 2 },
+  INR: { code: "INR", symbol: "₹",   locale: "en-IN", precision: 0 },
+  USD: { code: "USD", symbol: "$",   locale: "en-US", precision: 2 },
+  GBP: { code: "GBP", symbol: "£",   locale: "en-GB", precision: 2 },
+  EUR: { code: "EUR", symbol: "€",   locale: "de-DE", precision: 2 },
+  AED: { code: "AED", symbol: "AED", locale: "en-AE", precision: 2 },
+  SGD: { code: "SGD", symbol: "S$",  locale: "en-SG", precision: 2 },
+  AUD: { code: "AUD", symbol: "A$",  locale: "en-AU", precision: 2 },
+  CAD: { code: "CAD", symbol: "C$",  locale: "en-CA", precision: 2 },
 };
 
 /**
