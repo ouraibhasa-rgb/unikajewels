@@ -181,6 +181,13 @@ void main() {
     await w.pairPhone();
     final (tv, tl) = await paired(w.env, name: 'TV');
     await w.h.services.playback.playQueue(w.h.services.library.songs, 0);
+    // Off by default (opt-in): the command is refused, playback continues.
+    final off = await tv.call(tl, 'POST', '/remote', {'target': w.ds.identity.id, 'command': 'pause'});
+    await w.ds.tick();
+    expect(w.h.engine.isPlaying, isTrue);
+    final st = await tv.call(tl, 'GET', '/remote/status?id=${off['id']}');
+    expect((st['ack'] as Map)['status'], 'rejected');
+    w.ds.linkPlayReceive = true;
     await tv.call(tl, 'POST', '/remote', {'target': w.ds.identity.id, 'command': 'pause'});
     await w.ds.tick();
     expect(w.h.engine.isPlaying, isFalse);

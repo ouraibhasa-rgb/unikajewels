@@ -59,6 +59,9 @@ MenuPage appearanceMenu() => MenuPage('Appearance', (s) {
         MenuEntry('Album-Colour Accents', detail: st.albumAccent ? 'On' : 'Off', onSelect: () => st.setAlbumAccent(!st.albumAccent)),
         MenuEntry('Reduce Transparency', detail: st.reduceTransparency ? 'On' : 'Off', onSelect: () => st.setReduceTransparency(!st.reduceTransparency)),
         MenuEntry('Low-Power Effects', detail: st.lowPower ? 'On' : 'Off', onSelect: () => st.setLowPower(!st.lowPower)),
+        MenuEntry('TV Layout', detail: switch (st.tvMode) { TvMode.auto => st.platformIsTv ? 'Auto (TV detected)' : 'Auto (off)', TvMode.on => 'On', TvMode.off => 'Off' }, onSelect: () {
+          st.setTvMode(TvMode.values[(st.tvMode.index + 1) % TvMode.values.length]);
+        }),
         MenuEntry('Expanded Layout (iPad & desktop)', detail: st.expandedLayout ? 'On' : 'Off', onSelect: () => st.setExpandedLayout(!st.expandedLayout)),
         const MenuEntry('Glass turns off automatically for high contrast, reduced transparency and low-power mode.'),
       ];

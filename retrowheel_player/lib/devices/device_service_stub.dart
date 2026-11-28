@@ -19,6 +19,7 @@ class DeviceService extends DeviceApi {
     required CredentialStore credentials,
     required SharedPreferences prefs,
     required String appDir,
+    String deviceType = 'phone',
   });
 
   Future<void> init({bool startPolling = true}) async {}
@@ -51,6 +52,16 @@ class DeviceService extends DeviceApi {
   Future<String> continueHere() async => _web;
   @override
   Future<String> sendRemote(String d, String c) async => _web;
+  @override
+  bool get linkPlayReceive => false;
+  @override
+  set linkPlayReceive(bool v) {}
+  @override
+  Future<String> sendCommand(String d, String t, {Map<String, Object?> args = const {}, int? queueVersion}) async => _web;
+  @override
+  Future<Map<String, Object?>?> remoteState(String d) async => null;
+  @override
+  Future<String> playOn(String d, List<Track> tracks, int start) async => _web;
   @override
   Future<String> addSubsonic(String u, String n, String p) async => _web;
   @override

@@ -21,6 +21,13 @@ abstract class DeviceApi extends ChangeNotifier implements DeviceDirectory {
   Future<void> syncNow();
   Future<String> continueHere();
   Future<String> sendRemote(String deviceId, String command);
+
+  /// Link & Play (opt-in on the playing device).
+  bool get linkPlayReceive;
+  set linkPlayReceive(bool v);
+  Future<String> sendCommand(String deviceId, String type, {Map<String, Object?> args, int? queueVersion});
+  Future<Map<String, Object?>?> remoteState(String deviceId);
+  Future<String> playOn(String deviceId, List<Track> tracks, int start);
   Future<String> addSubsonic(String url, String user, String password);
 
   bool get syncHistory;

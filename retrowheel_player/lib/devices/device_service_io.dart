@@ -21,6 +21,7 @@ import 'downloads.dart';
 import 'hub_client.dart';
 import 'hub_server.dart';
 import 'identity.dart';
+import 'link_play.dart';
 import 'subsonic.dart';
 
 /// Everything about other devices: pairing, remote libraries, streaming,
@@ -83,6 +84,74 @@ class DeviceService extends DeviceApi {
     _prefs.setString('devices.transcode', v);
     notifyListeners();
   }
+
+  // ------------------------------------------------------- Link & Play
+  late final LinkPlayExecutor linkPlay = LinkPlayExecutor(playback, library.byStableId)
+    ..enabled = _prefs.getBool('linkplay.receive') ?? false
+    ..deviceName = deviceName;
+  final String _boot = RemoteCommand.newId();
+
+  @override
+  bool get linkPlayReceive => linkPlay.enabled;
+  @override
+  set linkPlayReceive(bool v) {
+    linkPlay.enabled = v;
+    _prefs.setBool('linkplay.receive', v);
+    notifyListeners();
+  }
+
+  /// How long a controller waits for the player's answer (bounded).
+  Duration ackWait = const Duration(milliseconds: 500);
+  int ackTries = 12;
+
+  @override
+  Future<String> sendCommand(String deviceId, String type, {Map<String, Object?> args = const {}, int? queueVersion}) async {
+    final link = _linkForDevice(deviceId);
+    if (link == null) return 'That device is not reachable through a paired hub.';
+    final id = RemoteCommand.newId();
+    try {
+      await client.call(link, 'POST', '/remote', {'target': deviceId, 'id': id, 'type': type, 'args': args, 'queueVersion': ?queueVersion});
+      for (var i = 0; i < ackTries; i++) {
+        await Future<void>.delayed(ackWait);
+        final st = await client.call(link, 'GET', '/remote/status?id=$id');
+        final ack = CommandAck.tryFromJson(st['ack']);
+        if (ack == null) continue;
+        return switch (ack.status) {
+          AckStatus.applied => ack.reason.isEmpty ? 'Done on ${_nameOf(deviceId)}' : ack.reason,
+          _ => ack.reason.isEmpty ? 'Not done (${ack.status.name})' : ack.reason,
+        };
+      }
+      return 'Sent — ${_nameOf(deviceId)} has not answered yet (is the app open there?)';
+    } on HubError catch (e) {
+      return e.message;
+    }
+  }
+
+  @override
+  Future<Map<String, Object?>?> remoteState(String deviceId) async {
+    final link = _linkForDevice(deviceId);
+    if (link == null) return null;
+    try {
+      final r = await client.call(link, 'GET', '/remote/state?device=${Uri.encodeQueryComponent(deviceId)}');
+      return {...(r['state'] as Map).cast<String, Object?>(), 'online': r['online']};
+    } on HubError {
+      return null;
+    }
+  }
+
+  @override
+  Future<String> playOn(String deviceId, List<Track> tracks, int start) async {
+    if (tracks.isEmpty) return 'Nothing to play';
+    final hubIds = tracks.where((t) => !isLocalPath(t.uri) || _onHub(t)).toList();
+    final skipped = tracks.length - hubIds.length;
+    if (hubIds.isEmpty) {
+      return 'These songs are only on this device. Link & Play plays from your hub, so add them to the hub\'s music folder first.';
+    }
+    final r = await sendCommand(deviceId, 'play_queue', args: {'trackIds': [for (final t in hubIds.take(LinkCommands.maxTracks)) t.stableId], 'start': start.clamp(0, hubIds.length - 1)});
+    return skipped == 0 ? r : '$r ($skipped songs only on this device were left out)';
+  }
+
+  bool _onHub(Track t) => library.all.any((o) => o.stableId == t.stableId && o.uri.startsWith('hub:'));
 
   @override
   bool get syncHistory => _prefs.getBool('devices.syncHistory') ?? false;
@@ -383,7 +452,15 @@ class DeviceService extends DeviceApi {
         if (h != null) await _acceptHandoff(l, h.cast<String, Object?>());
         final cmds = (await client.call(l, 'GET', '/remote/pending'))['commands'] as List;
         for (final c in cmds.cast<Map>()) {
-          await _remoteCommand('${c['command']}');
+          final rc = RemoteCommand.tryFromJson(c);
+          if (rc == null) continue;
+          final ack = await linkPlay.run(rc);
+          try {
+            await client.call(l, 'POST', '/remote/ack', ack.toJson());
+          } on HubError catch (_) {}
+        }
+        if (linkPlay.enabled && playback.hasMedia) {
+          await client.call(l, 'POST', '/remote/state', {'state': {...linkPlay.state(), 'boot': _boot}});
         }
         if (playback.playing) {
           final r = await client.call(l, 'POST', '/playback/state', {'snapshot': playback.snapshot()?.toJson()});
@@ -415,33 +492,11 @@ class DeviceService extends DeviceApi {
     _say('Continuing from ${_nameOf('${h['from']}')}${missing.isEmpty ? '' : ' (${missing.length} unavailable songs skipped)'}.');
   }
 
-  Future<void> _remoteCommand(String c) async {
-    switch (c) {
-      case 'play':
-        await playback.play();
-      case 'pause':
-        await playback.pause();
-      case 'next':
-        await playback.next();
-      case 'previous':
-        await playback.previous();
-      case 'volume_up':
-        await playback.setVolume(playback.volume + 10);
-      case 'volume_down':
-        await playback.setVolume(playback.volume - 10);
-    }
-  }
-
   @override
   Future<String> sendRemote(String deviceId, String command) async {
     final link = _linkForDevice(deviceId);
     if (link == null) return 'Not reachable';
-    try {
-      await client.call(link, 'POST', '/remote', {'target': deviceId, 'command': command});
-      return 'Sent "$command" to ${_nameOf(deviceId)}';
-    } on HubError catch (e) {
-      return e.message;
-    }
+    return sendCommand(deviceId, command);
   }
 
   // ---------------------------------------------------------- downloads

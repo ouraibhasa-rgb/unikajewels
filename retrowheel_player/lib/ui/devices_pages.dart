@@ -57,6 +57,10 @@ MenuPage myDevicesMenu() => MenuPage('My Devices', (s) {
               for (final e in ds.capabilityStatus.entries) '${e.key.title}: ${e.value}',
             ]))),
         MenuEntry('Listening Away from Home', chevron: true, onSelect: () => s.nav.push(remoteAccessPage())),
+        MenuEntry('Allow Link & Play on This Device', detail: ds.linkPlayReceive ? 'On' : 'Off (opt-in)', onSelect: () {
+          ds.linkPlayReceive = !ds.linkPlayReceive;
+          s.nav.toast(ds.linkPlayReceive ? 'Paired devices on your hub can now control playback here' : 'Remote commands will be refused');
+        }),
         MenuEntry('Sync Listening History', detail: ds.syncHistory ? 'On' : 'Off (opt-in)', onSelect: () => ds.syncHistory = !ds.syncHistory),
         if (ds.message != null) MenuEntry(ds.message!),
       ];
@@ -91,10 +95,11 @@ MenuPage deviceDetail(String id) => MenuPage('Device', (s) {
                 }),
               ]))),
         ] else ...[
-          MenuEntry('Continue Playback There', icon: Icons.cast_rounded, onSelect: () => s.run(() => ds.handoff(r.id))),
-          MenuEntry('Remote: Play / Pause', onSelect: () => s.run(() => ds.sendRemote(r.id, r.isPlaying ? 'pause' : 'play'))),
-          MenuEntry('Remote: Next Song', onSelect: () => s.run(() => ds.sendRemote(r.id, 'next'))),
-          const MenuEntry('Remote control is not synchronized audio.'),
+          MenuEntry('Link & Play: Control ${r.name}', icon: Icons.settings_remote_rounded, chevron: true, onSelect: () => s.nav.push(remoteControlPage(r.id, r.name))),
+          if (s.playback.hasMedia)
+            MenuEntry('Play Up Next on ${r.name}', icon: Icons.cast_rounded, onSelect: () => s.run(() => ds.playOn(r.id, s.playback.queue, s.playback.index))),
+          MenuEntry('Continue Playback There (handoff)', icon: Icons.swap_horiz_rounded, onSelect: () => s.run(() => ds.handoff(r.id))),
+          const MenuEntry('Remote control is not synchronized multi-room audio.'),
         ],
       ];
     });
@@ -314,3 +319,67 @@ MenuPage playOnMenu() => MenuPage('Play On', (s) {
         if (targets.isEmpty) const MenuEntry('No other devices — pair a hub in Settings › My Devices'),
       ];
     });
+
+/// Link & Play remote: the other device plays; this one only sends
+/// commands. Leaving this screen (or closing the app) does not stop it.
+MenuPage remoteControlPage(String id, String name) {
+  Map<String, Object?>? st;
+  var loading = false;
+  Future<void> refresh(AppServices s) async {
+    if (loading) return;
+    loading = true;
+    st = await s.get<DeviceApi>().remoteState(id);
+    loading = false;
+    s.nav.refresh();
+  }
+
+  var first = true;
+  return MenuPage('Control $name', (s) {
+    final ds = s.get<DeviceApi>();
+    if (first) {
+      first = false;
+      refresh(s);
+    }
+    Future<String> send(String type, [Map<String, Object?> args = const {}, int? qv]) async {
+      final r = await ds.sendCommand(id, type, args: args, queueVersion: qv);
+      await refresh(s);
+      return r;
+    }
+
+    final m = st;
+    final playing = m?['playing'] == true;
+    final pos = (m?['positionMs'] as int?) ?? 0;
+    final vol = (m?['volume'] as int?) ?? 50;
+    final queue = ((m?['queue'] as List?) ?? const []).cast<Map>();
+    final qv = m?['queueVersion'] as int?;
+    final idx = (m?['index'] as int?) ?? -1;
+    return [
+      MenuEntry(m == null ? (loading ? 'Connecting…' : '$name has not shared playback yet. Turn on "Allow Link & Play" there.') : '${m['title'] ?? 'Nothing playing'}${m['artist'] == null ? '' : ' — ${m['artist']}'}',
+          detail: m == null ? null : (m['online'] == true ? (playing ? 'playing' : 'paused') : 'last seen'), onSelect: () => refresh(s)),
+      MenuEntry(playing ? 'Pause' : 'Play', icon: playing ? Icons.pause_rounded : Icons.play_arrow_rounded, onSelect: () => s.run(() => send(playing ? 'pause' : 'play'))),
+      MenuEntry('Next', icon: Icons.skip_next_rounded, onSelect: () => s.run(() => send('next'))),
+      MenuEntry('Previous', icon: Icons.skip_previous_rounded, onSelect: () => s.run(() => send('previous'))),
+      MenuEntry('Back 15 s', icon: Icons.replay_10_rounded, onSelect: () => s.run(() => send('seek', {'positionMs': (pos - 15000).clamp(0, 1 << 30)}))),
+      MenuEntry('Forward 15 s', icon: Icons.forward_10_rounded, onSelect: () => s.run(() => send('seek', {'positionMs': pos + 15000}))),
+      MenuEntry('Volume', detail: '$vol', onSelect: null),
+      MenuEntry('Volume Up', icon: Icons.volume_up_rounded, onSelect: () => s.run(() => send('volume', {'level': (vol + 10).clamp(0, 100)}))),
+      MenuEntry('Volume Down', icon: Icons.volume_down_rounded, onSelect: () => s.run(() => send('volume', {'level': (vol - 10).clamp(0, 100)}))),
+      MenuEntry('Shuffle', detail: m?['shuffle'] == true ? 'On' : 'Off', onSelect: () => s.run(() => send('shuffle', {'on': m?['shuffle'] != true}))),
+      MenuEntry('Repeat', detail: '${m?['repeat'] ?? 'off'}', onSelect: () {
+        const order = ['off', 'all', 'one'];
+        final next = order[(order.indexOf('${m?['repeat'] ?? 'off'}') + 1) % 3];
+        s.run(() => send('repeat', {'mode': next}));
+      }),
+      if (s.playback.hasMedia)
+        MenuEntry('Play My Up Next There', icon: Icons.cast_rounded, onSelect: () => s.run(() => ds.playOn(id, s.playback.queue, s.playback.index))),
+      if (queue.isNotEmpty) const MenuEntry('Up Next there (hold center to remove):'),
+      for (var i = 0; i < queue.length; i++)
+        MenuEntry('${queue[i]['title']}', icon: i == idx ? Icons.volume_up_rounded : null,
+            onSelect: i == idx ? null : () => s.run(() => send('move', {'from': i, 'to': (idx + 1).clamp(0, queue.length - 1)}, qv)),
+            onLong: i == idx ? null : () => s.run(() => send('remove', {'index': i}, qv)),
+            semanticHint: 'Select to play next, hold for remove'),
+      MenuEntry('Refresh', icon: Icons.refresh_rounded, onSelect: () => refresh(s)),
+      const MenuEntry('Music plays on the other device from your hub. Closing this screen or this app does not stop it.'),
+    ];
+  });
+}

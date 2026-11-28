@@ -7,6 +7,9 @@ import '../player/playback_controller.dart';
 
 enum Appearance { classic, glass, system }
 
+/// 10-foot TV layout: auto = only on devices that report being a TV.
+enum TvMode { auto, on, off }
+
 /// App-wide preferences that are not part of a colour theme.
 /// Every field has a safe default so older installs migrate silently.
 class SettingsController extends ChangeNotifier {
@@ -20,6 +23,7 @@ class SettingsController extends ChangeNotifier {
     _albumAccent = _prefs.getBool('ui.albumAccent') ?? false;
     _lowPower = _prefs.getBool('ui.lowPower') ?? false;
     _privateSession = _prefs.getBool('privacy.privateSession') ?? false;
+    _tvMode = TvMode.values.firstWhere((m) => m.name == _prefs.getString('ui.tvMode'), orElse: () => TvMode.auto);
     try {
       _audio = AudioSettings.fromJson(jsonDecode(_prefs.getString('audio.v1') ?? '{}'));
     } catch (_) {
@@ -36,6 +40,16 @@ class SettingsController extends ChangeNotifier {
   late bool _albumAccent;
   late bool _lowPower;
   late bool _privateSession;
+  late TvMode _tvMode;
+
+  /// Set at startup from the platform (Android TV / Google TV).
+  bool platformIsTv = false;
+  TvMode get tvMode => _tvMode;
+  bool get tvLayout => _tvMode == TvMode.on || (_tvMode == TvMode.auto && platformIsTv);
+  void setTvMode(TvMode m) => _set(() {
+        _tvMode = m;
+        _prefs.setString('ui.tvMode', m.name);
+      });
   late AudioSettings _audio;
 
   double get textScale => _textScale;

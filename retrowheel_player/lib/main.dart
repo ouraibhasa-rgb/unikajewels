@@ -7,6 +7,7 @@ import 'app.dart';
 import 'app_services.dart';
 import 'core/demo.dart';
 import 'core/licenses.dart';
+import 'core/platform_info.dart';
 import 'brain/credentials.dart';
 import 'brain/executor.dart';
 import 'devices/device_api.dart';
@@ -38,6 +39,7 @@ Future<void> main() async {
   persistence.start();
   services.get<InsightsService>().startScheduler();
   // Devices, hub, downloads (native only; the web build gets a stub).
+  services.settings.platformIsTv = await detectTelevision();
   final devices = DeviceService(
     library: services.library,
     playback: services.playback,
@@ -45,6 +47,7 @@ Future<void> main() async {
     credentials: SecureCredentialStore(),
     prefs: prefs,
     appDir: await appSupportDir(),
+    deviceType: services.settings.platformIsTv ? 'tv' : 'phone',
   );
   try {
     await devices.init();

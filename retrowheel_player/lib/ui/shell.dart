@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +25,7 @@ class PlayerShell extends StatefulWidget {
 class _PlayerShellState extends State<PlayerShell> {
   final FocusNode _focus = FocusNode(debugLabel: 'wheel-keys');
   bool? _wasFullscreen;
+  VoidCallback? _tvWake;
 
   @override
   void dispose() {
@@ -31,9 +33,20 @@ class _PlayerShellState extends State<PlayerShell> {
     super.dispose();
   }
 
+  bool _heldLong = false;
+
   KeyEventResult _onKey(AppServices s, KeyEvent e) {
-    if (e is KeyUpEvent) return KeyEventResult.ignored;
     final k = e.logicalKey;
+    _tvWake?.call();
+    if (e is KeyUpEvent) {
+      final ok = k == LogicalKeyboardKey.select || (s.settings.tvLayout && (k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.numpadEnter));
+      if (ok && !_heldLong) s.nav.center();
+      if (ok) {
+        _heldLong = false;
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    }
     final nav = s.nav;
     // While typing in a field, only Escape (back) and arrows (move through
     // results) are wheel keys; everything else belongs to the text field.
@@ -45,6 +58,18 @@ class _PlayerShellState extends State<PlayerShell> {
         ((k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.numpadEnter) && HardwareKeyboard.instance.isShiftPressed)) {
       if (e is! KeyRepeatEvent) nav.centerLong();
       return KeyEventResult.handled;
+    }
+    // TV remotes have no Shift or Menu key: holding OK opens options.
+    if (k == LogicalKeyboardKey.select || (s.settings.tvLayout && (k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.numpadEnter))) {
+      if (e is KeyRepeatEvent) {
+        if (!_heldLong) {
+          _heldLong = true;
+          nav.centerLong();
+        }
+        return KeyEventResult.handled;
+      }
+      _heldLong = false;
+      return KeyEventResult.handled; // acted on key-up below
     }
     if (k == LogicalKeyboardKey.arrowDown) {
       nav.rotate(1);
@@ -111,6 +136,7 @@ class _PlayerShellState extends State<PlayerShell> {
                           if (glass.enabled) Positioned.fill(child: GlassBackdrop(theme: t)),
                           SafeArea(
                             child: LayoutBuilder(builder: (context, box) {
+                              if (s.settings.tvLayout) return _TvLayout(theme: t, glass: glass, onWake: (f) => _tvWake = f);
                               final device = _Device(theme: t, glass: glass);
                               // iPad/desktop: optional library/player/queue panel
                               // beside the unchanged compact Classic device.
@@ -440,3 +466,94 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
   }
 }
 
+
+/// 10-foot layout for TVs: the display fills the screen with larger text,
+/// the wheel is replaced by remote hints, and a slow pixel shift plus
+/// dimming after inactivity protect the panel from burn-in.
+class _TvLayout extends StatefulWidget {
+  const _TvLayout({required this.theme, required this.glass, required this.onWake});
+  final WheelTheme theme;
+  final GlassSpec glass;
+  final void Function(VoidCallback wake) onWake;
+
+  @override
+  State<_TvLayout> createState() => _TvLayoutState();
+}
+
+class _TvLayoutState extends State<_TvLayout> {
+  static const dimAfterMinutes = 5;
+  Timer? _tick;
+  int _idleMinutes = 0;
+  int _shift = 0;
+  bool _dim = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.onWake(_wake);
+    _tick = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        _shift = (_shift + 1) % 8;
+        _idleMinutes++;
+        _dim = _idleMinutes >= dimAfterMinutes;
+      });
+    });
+  }
+
+  void _wake() {
+    _idleMinutes = 0;
+    if (_dim && mounted) setState(() => _dim = false);
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final mq = MediaQuery.of(context);
+    final reduce = s.settings.reduceMotion || mq.disableAnimations;
+    // Shift by up to 6 px in a small square (no motion when reduced motion is on).
+    final dx = reduce ? 0.0 : const [0, 3, 6, 3, 0, -3, -6, -3][_shift].toDouble();
+    final dy = reduce ? 0.0 : const [0, -3, 0, 3, 6, 3, 0, -3][_shift].toDouble();
+    final hintStyle = TextStyle(color: widget.theme.screenText.withValues(alpha: 0.8), fontSize: 18);
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTapDown: (_) => _wake(),
+      child: AnimatedOpacity(
+        opacity: _dim ? 0.35 : 1,
+        duration: reduce ? Duration.zero : const Duration(milliseconds: 600),
+        child: MediaQuery(
+          data: mq.copyWith(textScaler: TextScaler.linear(mq.textScaler.scale(1) * 1.35)),
+          child: Padding(
+            // TV overscan-safe margins (about 5%).
+            padding: EdgeInsets.symmetric(horizontal: mq.size.width * 0.05, vertical: mq.size.height * 0.05),
+            child: Transform.translate(
+              offset: Offset(dx, dy),
+              child: Column(children: [
+                Expanded(child: _Screen(theme: widget.theme, glass: widget.glass)),
+                const SizedBox(height: 12),
+                Semantics(
+                  label: 'Remote: up and down move, OK selects, hold OK for options, Back goes back, play pause key plays',
+                  child: ExcludeSemantics(
+                    child: Wrap(spacing: 28, alignment: WrapAlignment.center, children: [
+                      Text('▲▼ Move', style: hintStyle),
+                      Text('OK Select', style: hintStyle),
+                      Text('Hold OK Options', style: hintStyle),
+                      Text('◀ ▶ Skip', style: hintStyle),
+                      Text('Back', style: hintStyle),
+                    ]),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

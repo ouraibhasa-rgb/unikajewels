@@ -13,6 +13,7 @@ import '../library/track.dart';
 import '../sync/playlist_crdt.dart';
 import 'hub_models.dart';
 import 'identity.dart';
+import 'link_protocol.dart';
 
 /// Personal Music Hub: a narrowly scoped, authenticated music service.
 ///
@@ -67,7 +68,12 @@ class HubServer {
   Map<String, Object?>? lastSnapshot;
   int lastStateAt = 0;
   final Map<int, Map<String, Object?>> _handoffs = {};
-  final Map<String, List<Map<String, Object?>>> _remote = {};
+  final Map<String, List<RemoteCommand>> _remote = {}; // target → undelivered
+  final Map<String, ({String from, CommandAck? ack, int at})> _commands = {}; // id → result
+  final Map<String, Map<String, Object?>> _remoteState = {}; // player → last state
+  late final RateLimiter _apiLimit = RateLimiter(240, const Duration(minutes: 1), now: () => _now);
+  late final RateLimiter _cmdLimit = RateLimiter(30, const Duration(seconds: 10), now: () => _now);
+  late final RateLimiter _pairLimit = RateLimiter(20, const Duration(minutes: 1), now: () => _now);
 
   int get boundPort => _server?.port ?? port;
   int get _now => _clock().toUtc().millisecondsSinceEpoch;
@@ -141,11 +147,11 @@ class HubServer {
 
   // ------------------------------------------------------------ pairing
   /// Creates a single-use code (shown on the hub's own screen/console).
-  PairingCode newPairingCode() {
+  PairingCode newPairingCode({String role = 'owner'}) {
     const alphabet = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
     final r = Random.secure();
     final code = List.generate(8, (_) => alphabet[r.nextInt(alphabet.length)]).join();
-    final pc = PairingCode(code, _now + codeTtl.inMilliseconds);
+    final pc = PairingCode(code, _now + codeTtl.inMilliseconds, role: role == 'guest' ? 'guest' : 'owner');
     _codes[code] = pc;
     return pc;
   }
@@ -221,10 +227,14 @@ class HubServer {
       if (req.method == 'GET' && path == '/info') {
         return await _json(req, {'hub': true, 'id': identity.id, 'name': name, 'version': 1, 'hubKey': identity.publicKeyB64, 'approval': requireApproval, 'time': _now});
       }
+      if (path.startsWith('/pair/') && !_pairLimit.allow(req.connectionInfo?.remoteAddress.address ?? '?')) {
+        return await _err(req, 429, 'Too many pairing attempts — wait a minute');
+      }
       if (req.method == 'POST' && path == '/pair/start') return await _pairStart(req, body);
       if (req.method == 'POST' && path == '/pair/finish') return await _pairFinish(req, body);
       final device = await _authenticate(req, body);
       if (device == null) return;
+      if (!_apiLimit.allow(device.id)) return await _err(req, 429, 'Too many requests — slow down');
       device.lastSeenUtc = _now;
       device.address = req.connectionInfo?.remoteAddress.address ?? '';
       final j = body.isEmpty ? <String, Object?>{} : (jsonDecode(utf8.decode(body)) as Map).cast<String, Object?>();
@@ -321,16 +331,74 @@ class HubServer {
           final h = _handoffs[int.tryParse(req.uri.queryParameters['epoch'] ?? '')];
           if (h == null || h['from'] != device.id) return await _err(req, 404, 'No such handoff');
           return await _json(req, {'state': h['state'], 'reason': h['reason'], 'owner': owner});
+        case 'POST /devices/role':
+          if (device.isGuest) return await _err(req, 403, 'Only owners can change roles');
+          final d = devices[j['id']];
+          if (d == null) return await _err(req, 404, 'Unknown device');
+          d.role = j['role'] == 'guest' ? 'guest' : 'owner';
+          await _saveState();
+          return await _json(req, {'ok': true, 'role': d.role});
         case 'POST /remote':
           final target = j['target'] as String?;
-          final cmd = j['command'] as String?;
           if (target == null || !devices.containsKey(target)) return await _err(req, 404, 'Unknown device');
-          if (!const {'play', 'pause', 'next', 'previous', 'volume_up', 'volume_down'}.contains(cmd)) return await _err(req, 400, 'Unsupported command');
-          (_remote[target] ??= []).add({'command': cmd, 'from': device.id, 'at': _now});
-          return await _json(req, {'queued': true});
+          if (!_cmdLimit.allow(device.id)) return await _err(req, 429, 'Too many commands — slow down');
+          // v1 clients send {command}; map them to the v2 shape.
+          final cmd = j['type'] != null ? j : {'id': RemoteCommand.newId(), 'type': j['command']};
+          if (j['type'] == null && !const {'play', 'pause', 'next', 'previous', 'volume_up', 'volume_down'}.contains(j['command'])) {
+            return await _err(req, 400, 'Unsupported command');
+          }
+          final problem = RemoteCommand.validate(cmd, isGuest: device.isGuest);
+          if (problem != null) return await _err(req, device.isGuest && problem.startsWith('Guests') ? 403 : 400, problem);
+          final id = cmd['id'] as String;
+          final seen = _commands[id];
+          if (seen != null) {
+            if (seen.from != device.id) return await _err(req, 409, 'Command id already used');
+            return await _json(req, {'queued': true, 'id': id, 'duplicate': true, 'ack': seen.ack?.toJson()});
+          }
+          final ttl = (cmd['ttlMs'] as int?) ?? LinkCommands.defaultTtlMs;
+          final rc = RemoteCommand(
+              id: id, type: cmd['type'] as String, args: cmd['args'] is Map ? (cmd['args'] as Map).cast<String, Object?>() : const {},
+              from: device.id, issuedAt: _now, expiresAt: _now + ttl, queueVersion: cmd['queueVersion'] as int?);
+          (_remote[target] ??= []).add(rc);
+          _commands[id] = (from: device.id, ack: null, at: _now);
+          if (_commands.length > 2000) _commands.remove(_commands.keys.first);
+          return await _json(req, {'queued': true, 'id': id});
         case 'GET /remote/pending':
-          final cmds = _remote.remove(device.id) ?? const [];
-          return await _json(req, {'commands': [for (final c in cmds) if (_now - (c['at'] as int) < 30000) c]});
+          final list = _remote.remove(device.id) ?? const <RemoteCommand>[];
+          final live = <Map<String, Object?>>[];
+          for (final c in list) {
+            if (_now > c.expiresAt) {
+              final prev = _commands[c.id];
+              if (prev != null) _commands[c.id] = (from: prev.from, ack: CommandAck(c.id, AckStatus.expired, reason: 'The device did not pick it up in time'), at: _now);
+            } else {
+              live.add({...c.toJson(), 'command': c.type}); // 'command' for v1 players
+            }
+          }
+          return await _json(req, {'commands': live});
+        case 'POST /remote/ack':
+          final ack = CommandAck.tryFromJson(j);
+          final prev = ack == null ? null : _commands[ack.id];
+          if (ack == null || prev == null) return await _err(req, 404, 'Unknown command');
+          _commands[ack.id] = (from: prev.from, ack: ack, at: _now);
+          return await _json(req, {'ok': true});
+        case 'GET /remote/status':
+          final c = _commands[req.uri.queryParameters['id']];
+          if (c == null || c.from != device.id) return await _err(req, 404, 'Unknown command');
+          return await _json(req, {'ack': c.ack?.toJson(), 'pending': c.ack == null});
+        case 'POST /remote/state':
+          final st = (j['state'] as Map?)?.cast<String, Object?>();
+          if (st == null) return await _err(req, 400, 'Missing state');
+          final prev = _remoteState[device.id];
+          // Ignore out-of-order publishes.
+          if (prev != null && (prev['stateVersion'] as int? ?? 0) > (st['stateVersion'] as int? ?? 0) && prev['boot'] == st['boot']) {
+            return await _json(req, {'ok': false, 'reason': 'older state'});
+          }
+          _remoteState[device.id] = {...st, 'receivedAt': _now};
+          return await _json(req, {'ok': true});
+        case 'GET /remote/state':
+          final st = _remoteState[req.uri.queryParameters['device']];
+          if (st == null) return await _err(req, 404, 'That device has not shared its playback yet');
+          return await _json(req, {'state': st, 'online': _now - (st['receivedAt'] as int) < 30000});
       }
       return await _err(req, 404, 'Not found');
     } catch (e) {
@@ -414,6 +482,7 @@ class HubServer {
       type: deviceTypes.contains(pend.type) ? pend.type : 'phone',
       publicKeyB64: pend.pk,
       pairedAtUtc: _now,
+      role: pc.role,
     );
     if (requireApproval) {
       pendingApproval[id] = dev;
