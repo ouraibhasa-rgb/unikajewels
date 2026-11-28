@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:retrowheel/audio/dsp.dart';
+import 'package:retrowheel/brain/credentials_io.dart';
 import 'package:retrowheel/core/licenses.dart';
 import 'package:retrowheel/core/media_formats.dart';
 import 'package:retrowheel/library/lyrics_service.dart';
@@ -109,6 +111,22 @@ void main() {
     expect(text, contains('GNU LESSER GENERAL PUBLIC LICENSE'));
     expect(text, contains('Written offer'));
   });
+
+  test('Linux without a keyring: secrets go to an owner-only file instead of crashing', () async {
+    final dir = Directory.systemTemp.createTempSync('rw_cred');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final store = FileCredentialStore('${dir.path}/credentials.json');
+    expect(store.secure, isFalse, reason: 'the UI must not call this a keyring');
+    await store.write('device.seed', 'abc');
+    await store.write('anthropic.apiKey', 'sk-old');
+    expect(await store.read('device.seed'), 'abc');
+    final mode = (await Process.run('stat', ['-c', '%a', '${dir.path}/credentials.json'])).stdout.toString().trim();
+    expect(mode, '600');
+    await store.delete('anthropic.apiKey');
+    expect(await FileCredentialStore('${dir.path}/credentials.json').read('anthropic.apiKey'), isNull);
+    File('${dir.path}/credentials.json').writeAsStringSync('{corrupt');
+    expect(await store.read('device.seed'), isNull, reason: 'corrupt file is not fatal');
+  }, skip: !Platform.isLinux);
 
   test('Android filter chain never requests the missing dynaudnorm filter', () async {
     final e = FakeEngine();

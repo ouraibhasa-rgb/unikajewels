@@ -56,6 +56,8 @@ class DeviceService extends DeviceApi {
   @override
   Future<String> sendRemote(String d, String c) async => _web;
   @override
+  bool get secretsInKeyring => false;
+  @override
   bool get linkPlayReceive => false;
   @override
   set linkPlayReceive(bool v) {}

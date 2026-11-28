@@ -9,7 +9,7 @@ import 'pages/menu_page.dart';
 import 'pages/text_page.dart';
 
 // ------------------------------------------------------------ Winamp skins
-MenuPage skinsMenu() => MenuPage('Winamp Skins', (s) {
+MenuPage skinsMenu() => MenuPage('Classic Skins', (s) {
       final store = s.get<SkinStore>();
       return [
         MenuEntry('Import Classic Skin (.wsz)…', icon: Icons.file_open_outlined, onSelect: () => s.run(() async {
@@ -28,6 +28,7 @@ MenuPage skinsMenu() => MenuPage('Winamp Skins', (s) {
               onSelect: () => s.nav.push(_savedSkin(sk.theme.name))),
         MenuEntry('What Works From Skins', chevron: true, onSelect: () => s.nav.push(skinCompatPage())),
         const MenuEntry('Only import skins you made or have permission to use.'),
+        const MenuEntry('Reads the classic Winamp skin format (.wsz). Winamp is a trademark of its owner; RetroWheel is not affiliated with or endorsed by it.'),
       ];
     });
 

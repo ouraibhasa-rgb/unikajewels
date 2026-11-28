@@ -115,6 +115,11 @@ Screenshots needed: phone (portrait), 7" and 10" tablet, Android TV
 | Medium | Volume normalization unavailable on Android (FFmpeg build lacks the filter); hidden there. |
 | Medium | iOS LAN discovery may need Apple's multicast entitlement; manual address entry works without it. |
 | Low | Mix refresh happens only while the app is open; missed runs collapse into one. |
+| Low | Music Presets: Hall/Room, limiter and normalization unavailable on Android; iOS/macOS/Windows engines not inspected. |
+| Low | Linux desktop: wheel shading showed artifacts under a software X server (Xvfb); browser rendering is clean. Verify on a real Linux desktop. |
+| Fixed | Linux desktop crashed at start without a system keyring (Secret Service); now falls back to an owner-only file and says so. |
+| Fixed | Old AI keys were only deleted in tests; production now passes the credential store so the upgrade removes them. |
+| Fixed | Saved audio settings were applied only after visiting the Audio menu; now applied on the first song. |
 | Low | Winamp skins import colours only; bitmaps and shapes are not drawn. |
 | Low | Video backgrounds and synchronized multi-room audio are not available. |
 

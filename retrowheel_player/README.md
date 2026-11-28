@@ -28,7 +28,8 @@ Windows, Linux and Web**.
 | Music Brain (built-in, offline, no account or API key) | Music Brain, Settings › Music Brain |
 | Library Health (missing/unreadable/damaged files, locate, remove), Welcome with CC0 sample music | Settings › Library Health, Settings › Welcome & Help |
 | Link & Play (TV plays, phone controls; opt-in), TV layout with D-pad | My Devices › a device › Link & Play; Settings › Appearance › TV Layout |
-| Winamp classic skins (.wsz colours), backgrounds for display/app/side panel, theme undo | Themes › Winamp Skins, Themes › Backgrounds |
+| Winamp classic skins (.wsz colours), backgrounds for display/app/side panel, theme undo | Themes › Classic Skins (.wsz), Themes › Backgrounds |
+| Music Presets: Flat, genre, tone and listening-setup presets; 10-band EQ, preamp, automatic headroom, bypass compare, personal presets with import/export (docs/AUDIO.md) | Music Presets (main menu) |
 | Lyrics: import .lrc/.txt, paste, or find online (LRCLIB, opt-in); linked to the song | Song options › Add Lyrics…, Now Playing options, Lyrics screen (center) |
 | Open-source licences (incl. mpv/FFmpeg LGPL texts and source offer) | Settings › Open-Source Licences |
 | My Devices: pair a hub, play here, continue on another device, remote control, downloads, Prepare for Travel, Subsonic | Settings › My Devices, Now Playing › Play On… |
@@ -53,7 +54,7 @@ dart build cli -t bin/hub.dart -o build/hub              # native bundle: build/
 "✓" means implemented for that platform; only Linux and web were run here.
 See docs/VERIFICATION.md for exactly what was tested.
 
-Docs: `docs/RELEASE.md` (release candidate checklist, store drafts, rollout), `docs/TEST_MATRIX.md`, `docs/REVIEW.md` (feature review), `docs/NAMING.md`, `docs/TV.md`, `docs/VERIFICATION.md` (what was tested), `docs/DEPENDENCIES.md`
+Docs: `docs/AUDIO.md` (Music Presets, capability matrix, measurements), `docs/discovery/` (positioning, fact sheet, store drafts, website draft), `SECURITY.md`, `docs/RELEASE.md` (release candidate checklist, store drafts, rollout), `docs/TEST_MATRIX.md`, `docs/REVIEW.md` (feature review), `docs/NAMING.md`, `docs/TV.md`, `docs/VERIFICATION.md` (what was tested), `docs/DEPENDENCIES.md`
 (licences, incl. the LGPL note for libmpv/FFmpeg), `docs/BACKEND.md`
 (relay, cloud library, operating costs),
 `.env.example`, `PRIVACY.md`.

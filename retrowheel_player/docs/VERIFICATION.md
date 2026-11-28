@@ -9,11 +9,25 @@ hardware, no emulator (no KVM), no TV, no second network. Last run: 28 Nov 2026,
 | Check | Result |
 |---|---|
 | `flutter analyze` | 0 issues |
-| `flutter test` | **261 passed, 0 failed** |
+| `flutter test` | see the 1.2 section below |
 | Real-engine integration test on Linux (`integration_test/formats_test.dart`, Xvfb + PulseAudio null sink) | 4/4 passed |
 | Web release build (`flutter build web`) | builds; demo loads and plays in headless Chromium with 0 console errors and 0 external requests |
 | Android release build (`flutter build apk --split-per-abi`) | builds (arm64 39.9 MB, armv7 37.2 MB, x86_64 44.7 MB), unsigned locally |
 | iOS, macOS, Windows, Linux, Web builds | built by GitHub Actions CI on every push (iOS unsigned) |
+
+### Added after 1.1: Music Presets, logo, discovery (28 Nov 2026)
+
+- `flutter test`: **289 passed, 0 failed** (see final run in the commit message).
+- Real engine (Linux libmpv, Xvfb + PulseAudio): **7/7 passed**, including
+  engine-output EQ measurement (within 0.1 dB of the model), a live preset
+  switch recorded from the real-time output (−7.58 dB measured, −7.53 dB model)
+  and a click check (no peak spike at the switch). Details: docs/AUDIO.md.
+- FFmpeg measurements: response within 0.01 dB of the model; Bass Boost
+  test signal +4.43 dBFS without headroom vs −3.12 dBFS with it.
+- Linux desktop release build launched under Xvfb without a keyring:
+  previously aborted with `LibsecretError`; now starts, stores secrets in
+  a 0600 file and reports that in the UI.
+- Discovery copy checked automatically (test/discovery_test.dart).
 
 ### Added in 1.1 (release candidate)
 

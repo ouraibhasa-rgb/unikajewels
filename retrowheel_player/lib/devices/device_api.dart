@@ -30,6 +30,10 @@ abstract class DeviceApi extends ChangeNotifier implements DeviceDirectory {
   Future<String> playOn(String deviceId, List<Track> tracks, int start);
   Future<String> addSubsonic(String url, String user, String password);
 
+  /// False when secrets are kept in an owner-only file instead of the
+  /// system keyring (e.g. Linux without a Secret Service).
+  bool get secretsInKeyring;
+
   bool get syncHistory;
   set syncHistory(bool v);
 

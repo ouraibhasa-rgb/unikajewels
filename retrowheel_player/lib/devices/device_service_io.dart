@@ -157,6 +157,9 @@ class DeviceService extends DeviceApi {
   bool _onHub(Track t) => library.all.any((o) => o.stableId == t.stableId && o.uri.startsWith('hub:'));
 
   @override
+  bool get secretsInKeyring => credentials.secure;
+
+  @override
   bool get syncHistory => _prefs.getBool('devices.syncHistory') ?? false;
   @override
   set syncHistory(bool v) {

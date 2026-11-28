@@ -10,7 +10,7 @@ import 'core/demo.dart';
 import 'devices/link_play.dart' show SoundTarget;
 import 'core/licenses.dart';
 import 'core/platform_info.dart';
-import 'brain/credentials.dart';
+import 'brain/credentials_platform.dart';
 import 'brain/executor.dart';
 import 'devices/device_api.dart';
 import 'devices/devices.dart';
@@ -33,7 +33,10 @@ Future<void> main() async {
     SharedPreferencesStorePlatform.instance = InMemorySharedPreferencesStore.empty();
     prefs = await SharedPreferences.getInstance();
   }
-  final services = buildServices(prefs);
+  // One credential store for the whole app: device keys, Subsonic
+  // passwords, and the upgrade step that deletes old AI provider keys.
+  final credentials = await platformCredentialStore();
+  final services = buildServices(prefs, credentials: credentials);
   await SystemMedia.attach(services.playback);
   // Resume where the user left off (paused), then keep the state saved.
   final persistence = PlaybackPersistence(prefs, services.playback, services.library);
@@ -46,7 +49,7 @@ Future<void> main() async {
     library: services.library,
     playback: services.playback,
     playlists: services.playlists,
-    credentials: SecureCredentialStore(),
+    credentials: credentials,
     prefs: prefs,
     appDir: await appSupportDir(),
     deviceType: services.settings.platformIsTv ? 'tv' : 'phone',

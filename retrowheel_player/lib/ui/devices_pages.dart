@@ -287,7 +287,7 @@ class SubsonicPage extends MenuPage {
               return m;
             })),
         MenuEntry('Cancel', onSelect: nav.back),
-        const MenuEntry('Works with Navidrome and other OpenSubsonic servers. The password is kept in secure storage.'),
+        MenuEntry('Works with Navidrome and other OpenSubsonic servers. ${(_ds(services)?.secretsInKeyring ?? false) ? 'The password is kept in the system keyring.' : 'No system keyring was found, so the password is kept in a file only your user account can read.'}'),
       ];
   @override
   Widget Function(BuildContext)? get header => (c) => Column(mainAxisSize: MainAxisSize.min, children: [

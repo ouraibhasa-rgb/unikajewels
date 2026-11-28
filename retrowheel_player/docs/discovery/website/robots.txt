@@ -1,0 +1,6 @@
+# DRAFT: blocks all crawling until launch is approved. At launch replace with:
+#   User-agent: *
+#   Allow: /
+#   Sitemap: https://SITE.example/sitemap.xml
+User-agent: *
+Disallow: /

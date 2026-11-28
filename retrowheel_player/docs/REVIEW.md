@@ -24,5 +24,8 @@ silently; deferred items are listed with the reason.
 | Winamp modern skins (.wal) | — | Requires scripts | **reject** (never run scripts) |
 | Backgrounds (image/GIF/colour) | Personal look | Readability, memory | keep — text protection, size limits, still GIFs on reduced motion |
 | Video backgrounds | — | Competes with the media engine, battery | **defer** |
+| Music Presets (EQ) | Common request; tone control | Unequal engine builds; loudness/clipping | keep — automatic headroom, honest per-platform availability |
+| Hall/Room spatial | Requested | Needs echo filter missing on Android | simplify — Linux only; unavailable elsewhere, never faked with EQ |
+| Per-output presets | Requested | Output not reliably identified by the engine | simplify — explicit choice offered only where a real output name exists |
 | Glass appearance | Modern look | Contrast, GPU cost | keep — contrast-safe, auto off for high contrast/low power |
 | Free, no ads, no purchases | Trust | No revenue to fund hosting | keep — no hosted services required |

@@ -55,7 +55,7 @@ abstract class MediaEngine {
   Player? get nativePlayer;
 }
 
-/// libmpv + FFmpeg via media_kit: decodes virtually every audio and video
+/// libmpv + FFmpeg via media_kit: decodes a wide range of audio and video
 /// codec/container on Android, iOS, macOS, Windows, Linux (HTML5 on web).
 class MpvEngine implements MediaEngine {
   MpvEngine() : _p = Player(configuration: const PlayerConfiguration(title: 'RetroWheel'));

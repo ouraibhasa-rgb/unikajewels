@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://SITE.example/</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://SITE.example/features.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://SITE.example/compatibility.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://SITE.example/privacy.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://SITE.example/link-and-play.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://SITE.example/skins.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://SITE.example/presets.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://SITE.example/help.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://SITE.example/changelog.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://SITE.example/press.html</loc><lastmod>2026-11-28</lastmod></url>
+</urlset>

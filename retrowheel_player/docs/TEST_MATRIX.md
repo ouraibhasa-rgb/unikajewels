@@ -30,6 +30,9 @@ available). "Risk" is the impact if it breaks.
 | TV | Android TV hardware, Tizen, webOS | high | — | not built for Tizen/webOS |
 | Interface | every device size, text scale, glass contrast, keyboard | medium | A | ui_test, glass_test |
 | Interface | screen readers (TalkBack/VoiceOver) | high | — | semantics labels exist; needs P |
+| Music Presets | factory curves, headroom, import/export, persistence, no stacking, per-output gating | high | A | presets_test |
+| Music Presets | response vs model (FFmpeg), clipping, live switch, click check, engine output | high | A (FFmpeg + real libmpv on Linux) | presets_test, integration_test |
+| Music Presets | phones/TV engines, Bluetooth/route changes, listening tests | medium | — | needs P |
 | Skins | .wsz colours; unsafe archive refusal (traversal, executables, bombs) | high | A | look_test |
 | Backgrounds | validation, per-zone persistence, playback untouched | medium | A | look_test |
 | Persistence | migrations: legacy AI keys removed, older prefs load | high | A | brain_test |

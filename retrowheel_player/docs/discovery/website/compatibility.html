@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compatibility — RetroWheel</title>
+<meta name="description" content="Supported platforms, minimum versions and tested formats, with release status.">
+<link rel="canonical" href="https://SITE.example/compatibility.html">
+<!-- DRAFT: remove the next line only when the site is approved for launch. -->
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<meta property="og:title" content="Compatibility — RetroWheel">
+<meta property="og:description" content="Supported platforms, minimum versions and tested formats, with release status.">
+<meta property="og:image" content="https://SITE.example/assets/og-image.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><img src="assets/logo-80.png" alt="" width="40" height="40"><a class="brand" href="index.html">RetroWheel</a>
+<nav aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="features.html">Features</a></li><li><a href="compatibility.html" aria-current="page">Compatibility</a></li><li><a href="privacy.html">Privacy & security</a></li><li><a href="link-and-play.html">Devices & TV</a></li><li><a href="skins.html">Skins</a></li><li><a href="presets.html">Music Presets</a></li><li><a href="help.html">Help</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="press.html">Press kit</a></li></ul></nav></header>
+<main id="main">
+
+<h1>Compatibility</h1>
+<p class="lead">No “plays everything” promise: below is what exists and what was actually tested.</p>
+<h2>Platforms</h2>
+<table><thead><tr><th>Platform</th><th>Minimum</th><th>Status</th><th>Note</th></tr></thead><tbody><tr><td>Android phones and tablets</td><td>Android 7.0 (API 24)</td><td><span class=status>beta</span></td><td>test builds only; not on Google Play; not tested on physical devices</td></tr><tr><td>Android TV / Google TV</td><td>Android 7.0 (API 24)</td><td><span class=status>beta</span></td><td>same APK with TV layout; not tested on TV hardware</td></tr><tr><td>iPhone and iPad</td><td>iOS/iPadOS 15.0</td><td><span class=status>planned</span></td><td>builds unsigned in CI; needs Apple signing and testing</td></tr><tr><td>macOS</td><td>macOS 12.0</td><td><span class=status>planned</span></td><td>built in CI; not distributed</td></tr><tr><td>Windows</td><td>Windows 10 (Flutter requirement)</td><td><span class=status>planned</span></td><td>not distributable until the bundled FFmpeg licence is verified</td></tr><tr><td>Linux</td><td>x86_64 with GTK 3 and libmpv</td><td><span class=status>planned</span></td><td>built and tested here; no package published</td></tr><tr><td>Web demo</td><td>current Chromium/Firefox/Safari with WebAssembly</td><td><span class=status>beta</span></td><td>private preview with sample music; browser codecs only; no device features</td></tr><tr><td>Samsung Tizen TV</td><td>—</td><td><span class=status>planned</span></td><td>research only (docs/TV.md)</td></tr><tr><td>LG webOS TV</td><td>—</td><td><span class=status>planned</span></td><td>research only (docs/TV.md)</td></tr></tbody></table>
+<h2>Formats tested</h2>
+<p><strong>Audio:</strong> MP3, AAC/M4A, ALAC, FLAC, WAV, AIFF, CAF, AU, Ogg Vorbis, Opus, WMA, WavPack, AC3, MP2, MKA.</p>
+<p><strong>Video:</strong> MP4, MOV, MKV (HEVC, AV1), WebM (VP9), AVI, WMV, FLV, MPEG-TS, MPEG-2, Theora, 3GP.</p>
+<p>Tested with the libmpv/FFmpeg engine on Linux. Device playback depends on each platform&#x27;s engine build and was not tested on phones. RetroWheel is designed as a music player first; video playback is basic.</p>
+<h2>Music Presets by platform</h2>
+<p>EQ works where the engine includes the equalizer filter (verified for Android and Linux). Hall and Room need an echo effect that is only available on Linux today; elsewhere they are shown as unavailable. Details: <a href="presets.html">Music Presets</a>.</p>
+
+</main>
+<footer>
+<p>RetroWheel is free, has no ads and no in-app purchases. iPod is a trademark of Apple Inc.; Winamp is a trademark of its owner; VLC is a trademark of VideoLAN. RetroWheel is not affiliated with or endorsed by them.</p>
+<p>Fact sheet updated 2026-11-28 · version 1.1.0 · <a href="help.html#contact">Support</a> · <a href="privacy.html">Privacy</a></p>
+</footer>
+</body>
+</html>

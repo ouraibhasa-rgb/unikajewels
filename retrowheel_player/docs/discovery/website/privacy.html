@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy and security — RetroWheel</title>
+<meta name="description" content="What RetroWheel stores, what it sends, and how device pairing is protected.">
+<link rel="canonical" href="https://SITE.example/privacy.html">
+<!-- DRAFT: remove the next line only when the site is approved for launch. -->
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<meta property="og:title" content="Privacy and security — RetroWheel">
+<meta property="og:description" content="What RetroWheel stores, what it sends, and how device pairing is protected.">
+<meta property="og:image" content="https://SITE.example/assets/og-image.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><img src="assets/logo-80.png" alt="" width="40" height="40"><a class="brand" href="index.html">RetroWheel</a>
+<nav aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="features.html">Features</a></li><li><a href="compatibility.html">Compatibility</a></li><li><a href="privacy.html" aria-current="page">Privacy & security</a></li><li><a href="link-and-play.html">Devices & TV</a></li><li><a href="skins.html">Skins</a></li><li><a href="presets.html">Music Presets</a></li><li><a href="help.html">Help</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="press.html">Press kit</a></li></ul></nav></header>
+<main id="main">
+
+<h1>Privacy and security</h1>
+<p class="lead">No ads, no analytics, no tracking, no account. Listening history stays on the device unless you turn on sync to your own hub.</p>
+<h2>What is stored on your device</h2>
+<ul><li>Your library index, playlists, settings and presets.</li><li>Listening history (song id, time, how much you heard). Never file paths. Private sessions record nothing.</li></ul>
+<h2>What is sent, and only when you turn it on</h2>
+<ul><li><strong>Your hub</strong> (a computer you run): library list, playlists, playback state; history only if you opt in.</li>
+<li><strong>Subsonic server you add</strong>: requests for songs.</li>
+<li><strong>Online lyrics (LRCLIB)</strong>, off by default: song title, artist, album and length when you ask for lyrics.</li></ul>
+<h2>Security</h2>
+<p>Paired devices use Ed25519 keys and signed requests; pairing codes are single-use and short-lived; revocation is immediate. Hub traffic on a local network is authenticated but not encrypted; use a private network for remote access. No external security audit has been done.</p>
+<ul><li>Pairing: short-lived single-use codes, at most 5 attempts, optional approval on the hub.</li>
+<li>Requests are signed with each device's key and protected against replay; revoking a device stops its access immediately.</li>
+<li>Passwords and device keys are kept in the platform's secure storage (Keychain, Android Keystore-backed storage, libsecret, DPAPI).</li>
+<li>Imported skins are checked (size, file count, paths, compression ratio) and nothing inside a skin is ever run.</li></ul>
+<p>We do not claim end-to-end encryption or an audit. Report security problems as described in <a href="help.html#security">Help</a>.</p>
+
+</main>
+<footer>
+<p>RetroWheel is free, has no ads and no in-app purchases. iPod is a trademark of Apple Inc.; Winamp is a trademark of its owner; VLC is a trademark of VideoLAN. RetroWheel is not affiliated with or endorsed by them.</p>
+<p>Fact sheet updated 2026-11-28 · version 1.1.0 · <a href="help.html#contact">Support</a> · <a href="privacy.html">Privacy</a></p>
+</footer>
+</body>
+</html>

@@ -135,7 +135,7 @@ MenuPage themesMenu() => MenuPage('Themes', (s) {
           MenuEntry(p.name, checked: s.theme.baseTheme.id == p.id, swatch: p.body, onSelect: () => s.theme.apply(p)),
         MenuEntry('Customize Colors', chevron: true, checked: s.theme.baseTheme.id == 'custom', onSelect: () => s.nav.push(customizeMenu())),
         MenuEntry('Backgrounds', chevron: true, onSelect: () => s.nav.push(backgroundsMenu())),
-        MenuEntry('Winamp Skins', chevron: true, checked: s.theme.baseTheme.id == 'skin', onSelect: () => s.nav.push(skinsMenu())),
+        MenuEntry('Classic Skins (.wsz)', chevron: true, checked: s.theme.baseTheme.id == 'skin', onSelect: () => s.nav.push(skinsMenu())),
         if (s.theme.canUndo) MenuEntry('Undo Last Theme Change', icon: Icons.undo_rounded, onSelect: () {
           s.theme.undo();
           s.nav.toast('Restored ${s.theme.baseTheme.name}');
