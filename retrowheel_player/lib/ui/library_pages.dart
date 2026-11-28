@@ -103,7 +103,13 @@ void maybeShowOnboarding(AppServices s) {
 
 void _finish(AppServices s) => s.settings.prefs.setBool(_kOnboarded, true);
 
-MenuPage welcomePage() => MenuPage('Welcome', (s) => [
+/// App mark shown on Welcome (decorative; the title says the name).
+Widget brandHeader(BuildContext context) => Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: ExcludeSemantics(child: Image.asset('assets/brand/logo.png', height: 72, filterQuality: FilterQuality.medium)),
+    );
+
+MenuPage welcomePage() => MenuPage('Welcome', header: brandHeader, (s) => [
       const MenuEntry('Free, no ads, no account. Your music stays on your device.'),
       MenuEntry('Try Sample Music', icon: Icons.music_note_rounded, onSelect: () {
         _finish(s);

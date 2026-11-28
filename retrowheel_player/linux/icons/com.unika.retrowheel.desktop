@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=RetroWheel
+Comment=Free, ad-free music player with click-wheel controls
+Exec=retrowheel
+Icon=com.unika.retrowheel
+Categories=AudioVideo;Audio;Player;
+Terminal=false

@@ -3,9 +3,9 @@
     "short_name": "RetroWheel",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Ad-free click-wheel music & video player",
+    "background_color": "#030A18",
+    "theme_color": "#030A18",
+    "description": "Free, ad-free music player with nostalgic click-wheel controls",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

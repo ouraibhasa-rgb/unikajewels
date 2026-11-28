@@ -42,6 +42,7 @@ flutter:
   assets:
     - assets/demo/
     - assets/licenses/
+    - assets/brand/
   fonts:
     # Bundled for the web build so it never fetches fonts from a CDN
     # (offline, privacy, sandboxed embeds). Native builds keep the
