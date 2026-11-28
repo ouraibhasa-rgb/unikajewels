@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
+import '../audio/dsp.dart';
 import '../library/track.dart';
 import 'media_engine.dart';
 
@@ -49,27 +50,19 @@ class AudioSettings {
   final bool gapless;
   final String replayGain; // off | track | album
   final bool normalize;
-  final String eq; // preset name, see [eqPresets]
+  /// Legacy (≤1.1) EQ name; only read to migrate to Music Presets.
+  final String eq;
 
-  static const eqPresets = <String, String>{
-    'flat': '',
-    'bass': 'equalizer=f=60:t=q:w=1:g=6,equalizer=f=150:t=q:w=1:g=3',
-    'treble': 'equalizer=f=8000:t=q:w=1:g=4,equalizer=f=14000:t=q:w=1:g=5',
-    'vocal': 'equalizer=f=250:t=q:w=1:g=-2,equalizer=f=2500:t=q:w=1:g=4',
-    'loudness': 'equalizer=f=60:t=q:w=1:g=4,equalizer=f=12000:t=q:w=1:g=3',
-  };
-
-  /// libmpv audio-filter chain for these settings.
-  String get filterChain => filterChainFor(normalizeAvailable: true);
-
-  /// [normalizeAvailable] is false on Android, whose FFmpeg build lacks
-  /// `dynaudnorm`; requesting it there would break the filter chain.
-  String filterChainFor({required bool normalizeAvailable}) {
+  /// Builds the libmpv `af` value: Music Presets processing ([dsp]), then
+  /// normalization, then the limiter. [normalizeAvailable] is false on
+  /// Android, whose FFmpeg build lacks `dynaudnorm`.
+  String filterChainFor({required bool normalizeAvailable, DspGraph? dsp}) {
     final parts = <String>[
-      if (eqPresets[eq]?.isNotEmpty ?? false) eqPresets[eq]!,
+      ...?dsp?.filters().where((f) => !f.startsWith('alimiter')),
       if (normalize && normalizeAvailable) 'dynaudnorm=f=250:g=15',
+      if (dsp != null && dsp.limiter) ...dsp.filters().where((f) => f.startsWith('alimiter')),
     ];
-    return parts.isEmpty ? '' : 'lavfi=[${parts.join(',')}]';
+    return parts.isEmpty ? '' : '@${DspGraph.label}:lavfi=[${parts.join(',')}]';
   }
 
   AudioSettings copyWith({bool? gapless, String? replayGain, bool? normalize, String? eq}) => AudioSettings(
@@ -89,7 +82,7 @@ class AudioSettings {
       gapless: raw['g'] != false,
       replayGain: const {'off', 'track', 'album'}.contains(rg) ? rg as String : 'off',
       normalize: raw['n'] == true,
-      eq: eqPresets.containsKey(eq) ? eq as String : 'flat',
+      eq: eq is String && migrateLegacyEq(eq) != null ? eq : 'flat',
     );
   }
 }
@@ -214,6 +207,9 @@ class PlaybackController extends ChangeNotifier {
 
   MediaEngine _create() {
     final p = _factory();
+    // Saved audio settings and Music Presets apply from the first song
+    // (previously they waited until the Audio menu was changed).
+    scheduleMicrotask(() => applyAudio(_audio));
     _subs.addAll([
       p.playing.listen((v) {
         if (v != _playing && hasMedia) _emit(v ? PlaybackEventType.play : PlaybackEventType.pause);
@@ -254,6 +250,15 @@ class PlaybackController extends ChangeNotifier {
         notifyListeners();
       }),
       p.playlist.listen(_onPlaylist),
+      p.sampleRate.listen((sr) {
+        if (sr == _sampleRate) return;
+        _sampleRate = sr;
+        // Bands depend on the sample rate; rebuild only if that changes them.
+        if (_dsp != null && _dsp!.forSampleRate(sr).topology != _appliedTopology) {
+          dspRebuilds++;
+          applyAudio(_audio);
+        }
+      }),
       p.error.listen((e) {
         // Output-device hiccups (e.g. Bluetooth headset disconnecting) are
         // not decode failures; don't flag the file as unplayable for them.
@@ -527,8 +532,44 @@ class PlaybackController extends ChangeNotifier {
     final p = player;
     audioSupport['gapless'] = await p.setOption('gapless-audio', a.gapless ? 'yes' : 'no');
     audioSupport['replayGain'] = await p.setOption('replaygain', a.replayGain == 'off' ? 'no' : a.replayGain);
-    audioSupport['filters'] = await p.setOption('af', a.filterChainFor(normalizeAvailable: !isAndroid));
+    final g = _dsp?.forSampleRate(_sampleRate);
+    audioSupport['filters'] = await p.setOption('af', a.filterChainFor(normalizeAvailable: !isAndroid, dsp: g));
+    _appliedTopology = g?.topology;
     notifyListeners();
+  }
+
+  /// Sets the saved audio settings without creating the engine; they are
+  /// applied when the engine starts.
+  void primeAudio(AudioSettings a) => _audio = a;
+
+  bool get hasEngine => _player != null;
+
+  // -------------------------------------------------------- Music Presets
+  DspGraph? _dsp;
+  String? _appliedTopology;
+  int _sampleRate = 48000;
+  int get sampleRate => _sampleRate;
+  DspGraph? get dsp => _dsp;
+
+  /// Rebuilds of the filter chain (topology changes) — exposed for tests.
+  int dspRebuilds = 0;
+
+  /// Applies Music Presets processing. Gain-only changes are sent as
+  /// live filter commands, so music keeps playing without a rebuild; a
+  /// change of topology (spatial on/off, limiter) rebuilds the chain.
+  Future<void> setDsp(DspGraph? graph) async {
+    _dsp = graph;
+    if (_player == null) return; // applied when the engine is created
+    final g = graph?.forSampleRate(_sampleRate);
+    if (g != null && _appliedTopology != null && g.topology == _appliedTopology && g.enabled) {
+      var ok = true;
+      for (final c in g.gainCommands()) {
+        ok = await player.command(c) && ok;
+      }
+      if (ok) return;
+    }
+    dspRebuilds++;
+    await applyAudio(_audio);
   }
 
   // ------------------------------------------------------- resume / handoff

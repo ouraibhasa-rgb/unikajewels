@@ -16,6 +16,7 @@ import 'brain_pages.dart';
 import 'devices_pages.dart';
 import 'library_pages.dart';
 import 'look_pages.dart';
+import 'preset_pages.dart';
 import '../library/library_health.dart';
 import '../core/branding.dart';
 
@@ -47,6 +48,7 @@ MenuPage rootMenu() => MenuPage(appName, (s) => [
       }),
       if (s.playback.hasMedia) MenuEntry('Now Playing', chevron: true, onSelect: () => openNowPlaying(s)),
       if (s.playback.hasMedia) MenuEntry('Up Next', chevron: true, detail: '${s.playback.queue.length}', onSelect: () => s.nav.push(queueMenu())),
+      MenuEntry('Music Presets', chevron: true, onSelect: () => s.nav.push(musicPresetsMenu())),
       MenuEntry('Music Brain', chevron: true, onSelect: () => s.nav.push(BrainChatPage())),
       MenuEntry('Themes', chevron: true, onSelect: () => s.nav.push(themesMenu())),
       MenuEntry('Settings', chevron: true, onSelect: () => s.nav.push(settingsMenu())),

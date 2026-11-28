@@ -17,7 +17,7 @@ import 'dart:math';
 ///   queue and replace what is playing.
 class LinkCommands {
   static const guest = {'play', 'pause', 'toggle', 'next', 'previous', 'volume', 'volume_up', 'volume_down'};
-  static const owner = {...guest, 'seek', 'shuffle', 'repeat', 'play_queue', 'enqueue', 'play_next', 'remove', 'move'};
+  static const owner = {...guest, 'seek', 'shuffle', 'repeat', 'play_queue', 'enqueue', 'play_next', 'remove', 'move', 'sound_preset', 'sound_bypass'};
   static const indexBased = {'remove', 'move'};
   static const defaultTtlMs = 10000;
   static const maxTtlMs = 30000;
@@ -60,6 +60,8 @@ class RemoteCommand {
       'enqueue' || 'play_next' => ids(),
       'remove' => intIn('index', 0, 100000),
       'move' => intIn('from', 0, 100000) && intIn('to', 0, 100000),
+      'sound_preset' => a['id'] is String && RegExp(r'^[a-z0-9_]{1,40}$').hasMatch(a['id'] as String),
+      'sound_bypass' => a['on'] is bool,
       _ => true,
     };
     if (!ok) return 'Bad arguments for $type';

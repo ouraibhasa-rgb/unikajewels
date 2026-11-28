@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'audio/sound_presets.dart';
 import 'core/settings.dart';
 import 'devices/device_api.dart';
 import 'brain/brain_service.dart';
@@ -42,6 +43,16 @@ AppServices buildServices(SharedPreferences prefs, {MediaEngine Function()? engi
     playlists: PlaylistStore(prefs, library, node: installNodeId(prefs)),
   );
   NavController(services, rootMenu());
+  services.playback.primeAudio(services.settings.audio);
+  services.register<SoundPresets>(SoundPresets(prefs, services.playback, outputName: () {
+    if (!services.playback.hasEngine) return null;
+    try {
+      final dynamic native = services.playback.player.nativePlayer;
+      return native?.state.audioDevice.name as String?;
+    } catch (_) {
+      return null;
+    }
+  }));
   services.register<InsightsService>(createInsights(services, prefs, currentListener(prefs)));
   final executor = ToolExecutor(
     library: library,

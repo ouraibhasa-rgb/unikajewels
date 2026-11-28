@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../audio/dsp.dart';
 import '../devices/device_api.dart';
 import '../devices/device_view.dart';
 import '../devices/identity.dart';
@@ -370,6 +371,7 @@ MenuPage remoteControlPage(String id, String name) {
         final next = order[(order.indexOf('${m?['repeat'] ?? 'off'}') + 1) % 3];
         s.run(() => send('repeat', {'mode': next}));
       }),
+      _soundEntry(s, id, name, m, send),
       if (s.playback.hasMedia)
         MenuEntry('Play My Up Next There', icon: Icons.cast_rounded, onSelect: () => s.run(() => ds.playOn(id, s.playback.queue, s.playback.index))),
       if (queue.isNotEmpty) const MenuEntry('Up Next there (hold center to remove):'),
@@ -382,4 +384,35 @@ MenuPage remoteControlPage(String id, String name) {
       const MenuEntry('Music plays on the other device from your hub. Closing this screen or this app does not stop it.'),
     ];
   });
+}
+
+/// Sound on the receiver: shows what *it* confirmed and what *its* engine
+/// supports. Nothing is processed on this (silent) controller.
+MenuEntry _soundEntry(AppServices s, String id, String name, Map<String, Object?>? m, Future<String> Function(String, [Map<String, Object?>, int?]) send) {
+  final snd = (m?['sound'] as Map?)?.cast<String, Object?>();
+  if (snd == null) return MenuEntry('Sound on $name', detail: 'not reported');
+  final caps = DspCaps.fromJson(snd['caps']);
+  final label = '${snd['preset']}${snd['edited'] == true ? ' (edited)' : ''}${snd['bypass'] == true ? ' · bypassed' : ''}';
+  return MenuEntry('Sound on $name', detail: label, chevron: true, onSelect: () => s.nav.push(MenuPage('Sound on $name', (s) {
+        final available = ((snd['available'] as List?) ?? const []).cast<String>().toSet();
+        return [
+          MenuEntry('Confirmed by $name: $label'),
+          if (!caps.eq) MenuEntry('$name cannot process audio. Music plays normally.')
+          else ...[
+            MenuEntry('Bypass on $name', detail: snd['bypass'] == true ? 'On' : 'Off', onSelect: () => s.run(() => send('sound_bypass', {'on': snd['bypass'] != true}))),
+            for (final p in factoryPresets)
+              MenuEntry(p.name,
+                  checked: snd['presetId'] == p.id,
+                  detail: available.contains(p.id) ? null : 'not on $name',
+                  onSelect: () => s.run(() async {
+                        if (!available.contains(p.id)) return '${p.name} is not available on $name';
+                        final r = await send('sound_preset', {'id': p.id});
+                        s.nav.back();
+                        return r;
+                      })),
+            MenuEntry('$name supports: EQ ${caps.eq ? 'yes' : 'no'} · spatial ${caps.spatial ? 'yes' : 'no'} · limiter ${caps.limiter ? 'yes' : 'no'}${caps.verified ? '' : ' (unverified)'}'),
+          ],
+          const MenuEntry('The preset runs on the device that plays the sound. Your own presets stay on that device.'),
+        ];
+      })));
 }

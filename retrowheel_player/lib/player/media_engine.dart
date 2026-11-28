@@ -20,6 +20,9 @@ abstract class MediaEngine {
   Stream<EnginePlaylist> get playlist;
   Stream<String> get error;
 
+  /// Sample rate of the audio being decoded (Hz), when known.
+  Stream<int> get sampleRate;
+
   /// Opens [uris] at [index]. [start] seeks the first item (resume).
   /// [ids] (default: the uris) identify items in playlist events, so a
   /// resolved stream URL still maps back to the library track.
@@ -32,6 +35,9 @@ abstract class MediaEngine {
 
   /// Raw engine option (libmpv property). Returns false if unsupported.
   Future<bool> setOption(String name, String value);
+
+  /// Raw engine command (e.g. libmpv `af-command`). False if unsupported.
+  Future<bool> command(List<String> args);
   Future<void> playOrPause();
   Future<void> play();
   Future<void> pause();
@@ -72,6 +78,8 @@ class MpvEngine implements MediaEngine {
   @override
   Stream<String> get error => _p.stream.error;
   @override
+  Stream<int> get sampleRate => _p.stream.audioParams.map((a) => a.sampleRate ?? 0).where((r) => r > 0).distinct();
+  @override
   Stream<EnginePlaylist> get playlist => _p.stream.playlist.map((pl) => EnginePlaylist(
         [for (final m in pl.medias) (m.extras?['id'] as String?) ?? m.uri],
         pl.index,
@@ -97,6 +105,16 @@ class MpvEngine implements MediaEngine {
     try {
       final dynamic platform = _p.platform;
       await platform.setProperty(name, value);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+  @override
+  Future<bool> command(List<String> args) async {
+    try {
+      final dynamic platform = _p.platform;
+      await platform.command(args);
       return true;
     } catch (_) {
       return false;

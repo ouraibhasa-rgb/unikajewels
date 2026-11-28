@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:retrowheel/audio/dsp.dart';
 import 'package:retrowheel/core/licenses.dart';
 import 'package:retrowheel/core/media_formats.dart';
 import 'package:retrowheel/library/lyrics_service.dart';
@@ -112,7 +113,8 @@ void main() {
   test('Android filter chain never requests the missing dynaudnorm filter', () async {
     final e = FakeEngine();
     final pb = PlaybackController(engineFactory: () => e)..isAndroid = true;
-    await pb.applyAudio(const AudioSettings(normalize: true, eq: 'bass'));
+    await pb.setDsp(DspGraph(bandGains: factoryById('bass_boost')!.bands, preampDb: -7, spatial: null, limiter: false, enabled: true));
+    await pb.applyAudio(const AudioSettings(normalize: true));
     expect(e.options['af'], contains('equalizer'));
     expect(e.options['af'], isNot(contains('dynaudnorm')));
     pb.isAndroid = false;

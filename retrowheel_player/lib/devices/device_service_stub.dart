@@ -7,6 +7,7 @@ import '../library/track.dart';
 import '../player/playback_controller.dart';
 import 'device_api.dart';
 import 'device_view.dart';
+import 'link_play.dart' show SoundTarget;
 
 const _web = 'My Devices, the Music Hub and downloads are available in the Android, iOS, macOS, Windows and Linux apps. Browsers cannot run a server, keep offline files reliably, or keep device keys safe.';
 
@@ -23,6 +24,8 @@ class DeviceService extends DeviceApi {
   });
 
   Future<void> init({bool startPolling = true}) async {}
+
+  set sound(SoundTarget? t) {}
 
   @override
   bool get supported => false;

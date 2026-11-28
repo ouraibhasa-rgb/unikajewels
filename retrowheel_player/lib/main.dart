@@ -5,7 +5,9 @@ import 'package:shared_preferences_platform_interface/shared_preferences_platfor
 
 import 'app.dart';
 import 'app_services.dart';
+import 'audio/sound_presets.dart';
 import 'core/demo.dart';
+import 'devices/link_play.dart' show SoundTarget;
 import 'core/licenses.dart';
 import 'core/platform_info.dart';
 import 'brain/credentials.dart';
@@ -51,6 +53,8 @@ Future<void> main() async {
   );
   try {
     await devices.init();
+    final presets = services.get<SoundPresets>();
+    devices.sound = SoundTarget(describe: presets.describe, select: presets.select, setBypass: presets.setBypass);
     services.register<DeviceApi>(devices);
     services.get<ToolExecutor>().devices = devices;
   } catch (e) {

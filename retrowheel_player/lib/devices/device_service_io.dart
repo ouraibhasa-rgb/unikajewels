@@ -91,6 +91,9 @@ class DeviceService extends DeviceApi {
     ..deviceName = deviceName;
   final String _boot = RemoteCommand.newId();
 
+  /// Music Presets of this device, reported to and controlled by Link & Play.
+  set sound(SoundTarget? t) => linkPlay.sound = t;
+
   @override
   bool get linkPlayReceive => linkPlay.enabled;
   @override

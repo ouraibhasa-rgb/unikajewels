@@ -6,6 +6,17 @@ import 'link_protocol.dart';
 
 export 'link_protocol.dart';
 
+/// The playing device's Music Presets, as seen by Link & Play. The preset
+/// always runs on the device that produces the sound.
+class SoundTarget {
+  const SoundTarget({required this.describe, required this.select, required this.setBypass});
+  final Map<String, Object?> Function() describe;
+
+  /// Returns an error message, or null when applied.
+  final String? Function(String id) select;
+  final void Function(bool on) setBypass;
+}
+
 /// Runs remote commands on the playing device. Authoritative for
 /// staleness, duplicates and expiry (the hub checks too, but the player
 /// has the real queue).
@@ -21,6 +32,9 @@ class LinkPlayExecutor {
 
   /// Whether this device accepts Link & Play commands (opt-in).
   bool enabled = false;
+
+  /// This device's Music Presets (null where there is no audio processing).
+  SoundTarget? sound;
   String deviceName = 'this device';
 
   int stateVersion = 0;
@@ -59,6 +73,7 @@ class LinkPlayExecutor {
       'volume': playback.volume.round(),
       'shuffle': playback.shuffle,
       'repeat': playback.repeat.name,
+      'sound': sound?.describe(),
       'at': _now(),
     };
   }
@@ -131,6 +146,15 @@ class LinkPlayExecutor {
         final n = playback.queue.length;
         if ((a['from'] as int) >= n || (a['to'] as int) >= n) return _ack(c.id, AckStatus.stale, 'Up Next changed — refresh and try again');
         await playback.moveInQueue(a['from'] as int, a['to'] as int);
+      case 'sound_preset':
+        final t = sound;
+        if (t == null) return _ack(c.id, AckStatus.rejected, '$deviceName cannot change its sound');
+        final why = t.select(a['id'] as String);
+        if (why != null) return _ack(c.id, AckStatus.rejected, why);
+      case 'sound_bypass':
+        final t = sound;
+        if (t == null) return _ack(c.id, AckStatus.rejected, '$deviceName cannot change its sound');
+        t.setBypass(a['on'] as bool);
       default:
         return _ack(c.id, AckStatus.rejected, 'Unsupported command');
     }

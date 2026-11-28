@@ -11,7 +11,10 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart' hide Track;
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:retrowheel/audio/dsp.dart';
+import 'package:retrowheel/audio/sound_presets.dart';
 import 'package:retrowheel/core/media_formats.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:retrowheel/library/fs_scan.dart';
 import 'package:retrowheel/library/track.dart';
 import 'package:retrowheel/player/playback_controller.dart';
@@ -19,6 +22,7 @@ import 'package:retrowheel/devices/hub_client.dart';
 import 'package:retrowheel/devices/hub_server.dart';
 import 'package:retrowheel/devices/identity.dart';
 import 'dart:io';
+import 'dart:math' as math;
 
 const mediaDir = String.fromEnvironment('MEDIA_DIR');
 
@@ -84,7 +88,8 @@ void main() {
     final audio = tracks.where((t) => !t.isVideo).toList();
     await tester.runAsync(() async {
       await pb.playQueue(audio.take(3).toList(), 0);
-      await pb.applyAudio(const AudioSettings(gapless: true, replayGain: 'track', normalize: true, eq: 'bass'));
+      await pb.setDsp(DspGraph(bandGains: factoryById('bass_boost')!.bands, preampDb: autoHeadroomDb(factoryById('bass_boost')!), spatial: null, limiter: true, enabled: true));
+      await pb.applyAudio(const AudioSettings(gapless: true, replayGain: 'track', normalize: true));
     });
     debugPrint('AUDIO SUPPORT ${pb.audioSupport}');
     expect(pb.audioSupport.values.every((v) => v), isTrue, reason: '${pb.audioSupport}');
@@ -139,5 +144,146 @@ void main() {
       await hub.stop();
       await tmp.delete(recursive: true);
     });
+  });
+
+  testWidgets('Music Presets: live switches, rapid edits, bypass and spatial never stop playback', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final pb = PlaybackController();
+    final sp = SoundPresets(await tester.runAsync(SharedPreferences.getInstance) as SharedPreferences, pb, caps: DspCaps.forPlatform('linux'));
+    // A 12 s music-like test signal (chord + noise) so playback spans all changes.
+    final dir = Directory.systemTemp.createTempSync('rw_live');
+    final song = '${dir.path}/chord.flac';
+    Process.runSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i',
+      'aevalsrc=0.2*sin(2*PI*110*t)+0.15*sin(2*PI*440*t)+0.1*sin(2*PI*3000*t):s=44100:d=12', song]);
+    await tester.runAsync(() => pb.playQueue([Track.fromName(song, MediaKind.audio)], 0));
+    Future<void> wait(int ms) async {
+      await tester.runAsync(() => Future<void>.delayed(Duration(milliseconds: ms)));
+    }
+    // Audio output can take a moment to start here; wait (bounded) for it.
+    Future<bool> until(bool Function() ok, {int maxMs = 10000}) async {
+      for (var t = 0; t < maxMs && !ok(); t += 100) {
+        await wait(100);
+      }
+      return ok();
+    }
+
+    expect(await until(() => pb.position.value > const Duration(milliseconds: 300)), isTrue, reason: 'playback started');
+    final dynamic native = pb.player.nativePlayer!.platform;
+    final start = pb.position.value;
+    final rebuilds = pb.dspRebuilds;
+    for (final id in ['rock', 'jazz', 'speech', 'bass_boost', 'flat', 'pop']) {
+      sp.select(id);
+      await wait(60);
+    }
+    for (var i = 0; i < 20; i++) {
+      sp.setBand(i % 10, (i % 5) * 2.0 - 4);
+    }
+    sp.setBypass(true);
+    await wait(100);
+    sp.setBypass(false);
+    await wait(300);
+    expect(pb.dspRebuilds, rebuilds, reason: 'gain-only changes are live commands');
+    expect(pb.error, isNull);
+    expect(await until(() => pb.position.value > start + const Duration(milliseconds: 500)), isTrue, reason: 'music kept going, not restarted');
+    final beforeHall = pb.position.value;
+    sp.select('hall');
+    expect(await until(() => pb.position.value > beforeHall + const Duration(milliseconds: 300)), isTrue, reason: 'continues after the spatial rebuild');
+    final af = await tester.runAsync(() async => await native.getProperty('af') as String);
+    debugPrint('PRESET AF=$af');
+    expect(af, contains('aecho'));
+    expect(pb.error, isNull);
+    expect(pb.playing, isTrue);
+    await tester.runAsync(() => pb.stop());
+  });
+
+  testWidgets('Music Presets measured through the real engine output (ao=pcm)', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('rw_eq');
+    Future<double> runTone(String presetId, double hz) async {
+      final tone = '${dir.path}/tone_${hz.round()}.wav';
+      if (!File(tone).existsSync()) {
+        Process.runSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'sine=f=$hz:sample_rate=48000:d=2', '-af', 'volume=0.25', tone]);
+      }
+      final out = '${dir.path}/out_${presetId}_${hz.round()}.wav';
+      SharedPreferences.setMockInitialValues({});
+      final pb = PlaybackController();
+      final sp = SoundPresets(await tester.runAsync(SharedPreferences.getInstance) as SharedPreferences, pb, caps: DspCaps.forPlatform('linux'));
+      sp.select(presetId);
+      await tester.runAsync(() async {
+        await pb.player.setOption('ao', 'pcm');
+        await pb.player.setOption('ao-pcm-file', out);
+        await pb.player.setOption('audio-samplerate', '48000');
+        await pb.applyAudio(pb.audio);
+        await pb.playQueue([Track.fromName(tone, MediaKind.audio)], 0);
+      });
+      for (var i = 0; i < 80 && (pb.position.value < const Duration(milliseconds: 1900)); i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      }
+      await tester.runAsync(() => pb.player.dispose());
+      final r = Process.runSync('ffmpeg', ['-hide_banner', '-nostats', '-i', out, '-af', 'atrim=start=0.5:end=1.5,astats=metadata=0:measure_overall=RMS_level:measure_perchannel=none', '-f', 'null', '-']);
+      return double.parse(RegExp(r'RMS level dB: (-?[\d.]+)').firstMatch('${r.stderr}')!.group(1)!);
+    }
+
+    final report = StringBuffer();
+    for (final hz in [64.0, 1000.0, 8000.0]) {
+      final flat = await runTone('flat', hz);
+      for (final id in ['bass_boost', 'treble_boost']) {
+        final p = factoryById(id)!;
+        final got = await runTone(id, hz) - flat;
+        final model = responseDb(p, hz) + autoHeadroomDb(p);
+        report.writeln('ENGINE $id ${hz.round()} Hz: model ${model.toStringAsFixed(2)} dB, measured ${got.toStringAsFixed(2)} dB');
+        expect((got - model).abs(), lessThan(0.5), reason: '$id $hz Hz');
+      }
+    }
+    debugPrint('$report');
+  });
+
+  testWidgets('live preset change (af-command) really changes the engine output', (tester) async {
+    // Records the real-time PulseAudio output (ao=pcm is untimed, so it
+    // cannot show a change made mid-song).
+    final dir = Directory.systemTemp.createTempSync('rw_live_eq');
+    final tone = '${dir.path}/tone.wav';
+    Process.runSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'sine=f=1000:sample_rate=48000:d=10', '-af', 'volume=0.25', tone]);
+    final sink = (Process.runSync('pactl', ['get-default-sink']).stdout as String).trim();
+    final out = '${dir.path}/rec.wav';
+    final rec = await tester.runAsync(() => Process.start('parec', ['-d', '$sink.monitor', '--file-format=wav', '--rate=48000', '--channels=1', out]));
+    SharedPreferences.setMockInitialValues({});
+    final pb = PlaybackController();
+    final sp = SoundPresets((await tester.runAsync(SharedPreferences.getInstance))!, pb, caps: DspCaps.forPlatform('linux'));
+    Future<void> waitPos(Duration d) async {
+      for (var i = 0; i < 300 && pb.position.value < d; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      }
+    }
+
+    await tester.runAsync(() => pb.playQueue([Track.fromName(tone, MediaKind.audio)], 0));
+    await waitPos(const Duration(seconds: 4));
+    final rebuilds = pb.dspRebuilds;
+    sp.select('bass_boost'); // same topology → af-command only
+    final switchedAt = pb.position.value;
+    await waitPos(const Duration(milliseconds: 9500));
+    rec!.kill();
+    await tester.runAsync(() => rec.exitCode);
+    await tester.runAsync(() => pb.player.dispose());
+    expect(pb.dspRebuilds, rebuilds);
+    // RMS per 0.25 s window; ignore silence before/after the song.
+    final r = Process.runSync('ffmpeg', ['-hide_banner', '-nostats', '-i', out, '-af',
+      'asetnsamples=12000,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-', '-f', 'null', '-']);
+    final levels = [for (final m in RegExp(r'RMS_level=(-?[\d.]+)').allMatches('${r.stdout}')) double.parse(m.group(1)!)].where((v) => v > -60).toList();
+    expect(levels.length, greaterThan(12), reason: 'recording captured the song');
+    final before = levels.sublist(2, 6).reduce((a, b) => a + b) / 4;
+    final after = levels.sublist(levels.length - 6, levels.length - 2).reduce((a, b) => a + b) / 4;
+    final model = responseDb(factoryById('bass_boost')!, 1000) + autoHeadroomDb(factoryById('bass_boost')!);
+    debugPrint('LIVE-EQ switched at $switchedAt: before ${before.toStringAsFixed(2)} dB, after ${after.toStringAsFixed(2)} dB, change ${(after - before).toStringAsFixed(2)} dB, model ${model.toStringAsFixed(2)} dB');
+    expect((after - before - model).abs(), lessThan(0.5));
+    // Click check: no 10 ms window around the switch peaks above the steady
+    // pre-switch peak (a coefficient jump would show as a spike).
+    final p = Process.runSync('ffmpeg', ['-hide_banner', '-nostats', '-i', out, '-af',
+      'asetnsamples=480,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.Peak_level:file=-', '-f', 'null', '-']);
+    final peaks = [for (final m in RegExp(r'Peak_level=(-?[\d.]+|-inf)').allMatches('${p.stdout}')) double.tryParse(m.group(1)!) ?? -200];
+    final active = peaks.where((v) => v > -60).toList();
+    final steady = active.sublist(20, 120).reduce(math.max);
+    final worst = active.reduce(math.max);
+    debugPrint('CLICK-CHECK steady peak ${steady.toStringAsFixed(2)} dBFS, worst window ${worst.toStringAsFixed(2)} dBFS');
+    expect(worst - steady, lessThan(0.5), reason: 'no click/spike when the preset changed');
   });
 }

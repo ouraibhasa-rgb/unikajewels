@@ -33,6 +33,10 @@ class FakeEngine implements MediaEngine {
   }
 
   void emitError(String e) => _error.add(e);
+  final _sampleRate = StreamController<int>.broadcast(sync: true);
+  void emitSampleRate(int sr) => _sampleRate.add(sr);
+  @override
+  Stream<int> get sampleRate => _sampleRate.stream;
 
   @override
   Stream<bool> get playing => _playing.stream;
@@ -90,6 +94,14 @@ class FakeEngine implements MediaEngine {
     ids.insert(to, x);
     index = ids.indexOf(cur);
     _emitPlaylist();
+  }
+
+  final List<List<String>> commands = [];
+  @override
+  Future<bool> command(List<String> args) async {
+    if (rejectOptions) return false;
+    commands.add(args);
+    return true;
   }
 
   bool rejectOptions = false;

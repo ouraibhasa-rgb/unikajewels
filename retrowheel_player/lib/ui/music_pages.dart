@@ -19,6 +19,7 @@ import 'menus.dart';
 import 'pages/field_header.dart';
 import 'pages/menu_page.dart';
 import 'pages/text_page.dart';
+import 'preset_pages.dart' show musicPresetsMenu;
 
 // =========================================================== track options
 
@@ -668,10 +669,7 @@ MenuPage audioMenu() => MenuPage('Audio', (s) {
         // dynamic normalization is not offered there (ReplayGain is).
         if (!(defaultTargetPlatform == TargetPlatform.android && !kIsWeb))
           MenuEntry('Volume Normalization${note('filters')}', detail: a.normalize ? 'On' : 'Off', onSelect: () => set(a.copyWith(normalize: !a.normalize))),
-        MenuEntry('EQ${note('filters')}', detail: a.eq, chevron: true, onSelect: () => s.nav.push(MenuPage('EQ', (s) => [
-              for (final k in AudioSettings.eqPresets.keys)
-                MenuEntry(k[0].toUpperCase() + k.substring(1), checked: s.settings.audio.eq == k, onSelect: () => set(s.settings.audio.copyWith(eq: k))),
-            ]))),
+        MenuEntry('EQ & Sound Presets', chevron: true, onSelect: () => s.nav.push(musicPresetsMenu())),
         const MenuEntry('Crossfade', detail: 'not available'),
       ];
     });

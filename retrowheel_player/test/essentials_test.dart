@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_engine.dart';
 import 'support/harness.dart';
+import 'package:retrowheel/audio/dsp.dart';
 
 Track t(String title, {String artist = 'A', String album = 'Al', int? disc, int? no, String aa = '', String g = '', int dur = 200000}) =>
     Track(uri: '/m/$title.mp3', title: title, artist: artist, album: album, discNo: disc, trackNo: no, albumArtist: aa, genre: g, kind: MediaKind.audio, durationMs: dur);
@@ -321,7 +322,8 @@ void main() {
     test('audio settings map to libmpv options and report support', () async {
       pb.isAndroid = false; // desktop behaviour (Android has no dynaudnorm)
       await pb.playQueue(songs, 0);
-      await pb.applyAudio(const AudioSettings(gapless: true, replayGain: 'album', normalize: true, eq: 'bass'));
+      await pb.setDsp(DspGraph(bandGains: factoryById('bass_boost')!.bands, preampDb: -7, spatial: null, limiter: false, enabled: true));
+      await pb.applyAudio(const AudioSettings(gapless: true, replayGain: 'album', normalize: true));
       expect(e.options['gapless-audio'], 'yes');
       expect(e.options['replaygain'], 'album');
       expect(e.options['af'], contains('dynaudnorm'));
