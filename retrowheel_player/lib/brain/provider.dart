@@ -23,8 +23,7 @@ class BrainMessage {
   final List<ToolCall> toolCalls;
   final List<ToolResult> toolResults;
 
-  /// Provider-native assistant payload, replayed unchanged (e.g. Claude
-  /// content blocks including thinking blocks, OpenAI output items).
+  /// Engine-specific payload kept with the turn (unused by the local engine).
   final Object? raw;
 }
 
@@ -96,8 +95,6 @@ abstract class BrainProvider {
   String get id;
   String get name;
 
-  /// Calls nothing remote unless needed; never reports "ready" without a
-  /// real credential or reachable endpoint.
   Future<ProviderStatus> status();
 
   Future<ProviderTurn> turn(List<BrainMessage> history, List<ToolSpec> tools, String system, {CancelToken? cancel});

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Where provider secrets live. Never synced to other devices, never logged.
+/// Where device keys and server passwords live. Never synced to other devices, never logged.
 abstract class CredentialStore {
   bool get secure;
   Future<String?> read(String key);
@@ -11,7 +11,7 @@ abstract class CredentialStore {
 
 /// Keychain (iOS/macOS), Keystore-backed storage (Android), libsecret
 /// (Linux), DPAPI (Windows). Not used on the web: browser storage is not a
-/// safe place for API keys, so the web build requires a backend instead.
+/// safe place for secrets, so the web build cannot pair devices.
 class SecureCredentialStore implements CredentialStore {
   SecureCredentialStore() : _s = const FlutterSecureStorage();
   final FlutterSecureStorage _s;
@@ -31,7 +31,7 @@ class SecureCredentialStore implements CredentialStore {
 
   @override
   Future<void> write(String key, String value) async {
-    if (kIsWeb) throw UnsupportedError('API keys cannot be stored safely in a browser. Use the desktop/mobile app or an app backend.');
+    if (kIsWeb) throw UnsupportedError('Secrets cannot be stored safely in a browser. Use the desktop/mobile app.');
     await _s.write(key: 'rw.$key', value: value);
   }
 

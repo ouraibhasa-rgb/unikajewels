@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- HTTPS everywhere by default. Cleartext is allowed only because a home
-     hub or local Ollama server on the LAN usually has no TLS certificate;
+     hub or Subsonic server on the LAN usually has no TLS certificate;
      hub traffic is still authenticated with per-device tokens. -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true">

@@ -2,7 +2,7 @@
 
 Environment: Linux x86_64 cloud container, Flutter 3.50.1 / Dart 3.x,
 system libmpv 0.37 for desktop tests. No physical phones, no iOS/macOS
-hardware, no emulator (no KVM), no AI API keys, no second network.
+hardware, no emulator (no KVM), no second network.
 
 ## 1. Automated checks (run, passing)
 
@@ -15,7 +15,7 @@ hardware, no emulator (no KVM), no AI API keys, no second network.
 | Android release build (`flutter build apk --split-per-abi`) | builds (arm64 37.9 MB, armv7 35.1 MB, x86_64 42.7 MB) |
 | iOS, macOS, Windows, Linux, Web builds | built by GitHub Actions CI on every push (iOS unsigned) |
 
-### What the 224 tests cover
+### What the 226 tests cover
 
 - **Classic UI preserved**: root menu, wheel rotation (circular drag), tap
   zones, keyboard/remote keys, touch rows, 9 device sizes + 200% text, every
@@ -96,9 +96,6 @@ behaviour on synthetic data; they say nothing about mood or satisfaction.
 
 ## 2. Mocked (logic verified, live integration NOT verified)
 
-- Claude Messages API adapter (request shape, tool loop, refusal, 429/401/529)
-- OpenAI Responses API adapter (function calls, invalid JSON)
-- Ollama `/api/chat` and status
 - OpenSubsonic (mock server)
 
 ## 3. Not tested here
@@ -106,8 +103,6 @@ behaviour on synthetic data; they say nothing about mood or satisfaction.
 - Physical phones/tablets: lock screen, Bluetooth/headset, calls and audio
   focus, Android 13+ permission prompts, background limits, battery.
 - iOS/iPadOS/macOS/Windows at runtime (built in CI only).
-- Live AI providers, Sign in with ChatGPT, Claude Platform linking (not
-  available — see docs/BACKEND.md).
 - Two devices on separate real networks, restrictive NAT, Tailscale.
 - LAN discovery (UDP broadcast) between two machines; iOS may need Apple's
   multicast entitlement.

@@ -5,6 +5,9 @@ _Last updated: 28 November 2026_
 RetroWheel is a music and video player that works offline. It has no ads,
 no analytics, no tracking and no RetroWheel account.
 
+**Music Brain** runs entirely on your device. It does not send your
+requests or library to any AI service.
+
 **On your device only (by default)**
 - Your library index, playlists, favourites, settings and listening history.
 - Listening history records which song (by an internal id), when, and how
@@ -13,13 +16,6 @@ no analytics, no tracking and no RetroWheel account.
   or delete it all (Settings › Listening & Privacy).
 
 **Only when you turn a feature on**
-- *Music Brain with an AI provider you choose* (your OpenAI or Anthropic API
-  key, or your own local/self-hosted model): RetroWheel sends the request
-  you typed and the minimum song information needed to answer it (title,
-  artist, album, genre, length and an internal id — never file paths, audio
-  or listening history files). Your optional "music notes" are sent only if
-  you switch on sharing. The provider's own privacy terms apply.
-  Your API keys stay in your device's secure storage and are never synced.
 - *My Devices / Personal Music Hub*: devices you pair exchange your library
   list, playlists and playback state directly or through your own hub.
   Listening history is synced only if you opt in.
@@ -36,4 +32,4 @@ no analytics, no tracking and no RetroWheel account.
 - Internet and local network: only for the opt-in features above.
 - iOS photo library: only if you import a video from Photos.
 
-RetroWheel will never ask for your ChatGPT or Claude password.
+RetroWheel is free: no purchases, subscriptions or payment details, ever.

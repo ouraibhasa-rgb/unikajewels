@@ -24,20 +24,14 @@ void main() {
     await settle(tester);
   });
 
-  testWidgets('provider screens show honest states', (tester) async {
+  testWidgets('Music Brain settings: offline only, no AI providers or keys', (tester) async {
     final h = await pumpApp(tester);
     await go(tester, h, 'Settings');
     await go(tester, h, 'Music Brain');
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await tester.pump();
-    expect(find.text('Connect ChatGPT'), findsNothing, reason: 'unavailable integrations are not shown');
-    await go(tester, h, 'Claude (your API key)');
-    await go(tester, h, 'Enter API Key…');
-    await tester.enterText(find.byType(TextField), 'sk-ant-test-1234567890');
-    await go(tester, h, 'Save Securely');
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await tester.pump();
-    expect(find.text('sk-ant-test-1234567890'), findsNothing, reason: 'key never displayed');
+    for (final gone in ['Connect ChatGPT', 'Claude (your API key)', 'OpenAI (your API key)', 'Local / self-hosted (Ollama)', 'Limits & Usage', 'Enter API Key…']) {
+      expect(find.text(gone), findsNothing, reason: gone);
+    }
+    expect(find.text('Works offline'), findsOneWidget);
     await settle(tester);
   });
 
@@ -53,7 +47,7 @@ void main() {
         h.nav.popToRoot();
         await go(tester, h, 'Settings');
         await go(tester, h, 'Music Brain');
-        await go(tester, h, 'Limits & Usage');
+        await go(tester, h, 'What It Can Do');
         expect(tester.takeException(), isNull);
         h.services.playback.setSleepTimer(null);
         await settle(tester);

@@ -25,7 +25,7 @@ Windows, Linux and Web**.
 | Your Listening Profile, private session, retention, export, delete, multiple listeners | Settings › Listening & Privacy |
 | Sleep timer, gapless, ReplayGain, normalization, EQ | Now Playing options, Settings › Audio |
 | Text size, reduce motion, high contrast | Settings › Accessibility |
-| Music Brain (offline built-in, your own OpenAI or Claude API key, local Ollama) | Music Brain, Settings › Music Brain |
+| Music Brain (built-in, offline, no account or API key) | Music Brain, Settings › Music Brain |
 | Lyrics: import .lrc/.txt, paste, or find online (LRCLIB, opt-in); linked to the song | Song options › Add Lyrics…, Now Playing options, Lyrics screen (center) |
 | Open-source licences (incl. mpv/FFmpeg LGPL texts and source offer) | Settings › Open-Source Licences |
 | My Devices: pair a hub, play here, continue on another device, remote control, downloads, Prepare for Travel, Subsonic | Settings › My Devices, Now Playing › Play On… |
@@ -43,7 +43,6 @@ dart build cli -t bin/hub.dart -o build/hub              # native bundle: build/
 | Local playback, formats (libmpv) | ✓ | ✓ | ✓ | ✓ | ✓ (verified) | browser codecs |
 | Background & lock-screen controls | ✓ | ✓ | ✓ | — | — | media session (browser) |
 | Music Brain offline | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Bring-your-own API key | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ (needs backend) |
 | Pairing, streaming, downloads, handoff | ✓ | ✓ | ✓ | ✓ | ✓ (verified) | ✗ (use the app) |
 | Host a hub | headless or desktop app | — (background limits) | ✓ | ✓ | ✓ | ✗ |
 | Glass appearance | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -53,7 +52,7 @@ See docs/VERIFICATION.md for exactly what was tested.
 
 Docs: `docs/VERIFICATION.md` (what was tested), `docs/DEPENDENCIES.md`
 (licences, incl. the LGPL note for libmpv/FFmpeg), `docs/BACKEND.md`
-(ChatGPT/Claude Platform/app-managed AI, relay, cloud library),
+(relay, cloud library, operating costs),
 `.env.example`, `PRIVACY.md`.
 
 Web demo: `flutter build web --release --no-web-resources-cdn --dart-define=RW_DEMO=true`.
