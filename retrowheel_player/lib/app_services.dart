@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/settings.dart';
+import 'insights/insights_service.dart';
 import 'library/library_controller.dart';
 import 'library/playlist_store.dart';
 import 'nav/nav.dart';
@@ -33,5 +34,37 @@ AppServices buildServices(SharedPreferences prefs, {MediaEngine Function()? engi
     playlists: PlaylistStore(prefs, library, node: installNodeId(prefs)),
   );
   NavController(services, rootMenu());
+  services.register<InsightsService>(createInsights(services, prefs, currentListener(prefs)));
   return services;
+}
+
+/// Listening profiles ("who's listening") — each has its own history and
+/// mixes. Stored locally; never synced unless the user opts in.
+List<String> listeners(SharedPreferences prefs) => prefs.getStringList('listeners') ?? const ['Me'];
+String currentListener(SharedPreferences prefs) => prefs.getString('listeners.current') ?? 'Me';
+
+InsightsService createInsights(AppServices s, SharedPreferences prefs, String listener) {
+  final svc = InsightsService(
+    prefs: prefs,
+    library: s.library,
+    playlists: s.playlists,
+    settings: s.settings,
+    device: installNodeId(prefs),
+    profileName: listener.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_'),
+  );
+  svc.attach(s.playback);
+  return svc;
+}
+
+/// Switches listener: flushes the current listen into the old profile.
+InsightsService switchListener(AppServices s, SharedPreferences prefs, String name) {
+  final names = {...listeners(prefs), name}.toList();
+  prefs.setStringList('listeners', names);
+  prefs.setString('listeners.current', name);
+  s.maybe<InsightsService>()?.detach();
+  final svc = createInsights(s, prefs, name);
+  s.register<InsightsService>(svc);
+  svc.startScheduler();
+  s.nav.refresh();
+  return svc;
 }

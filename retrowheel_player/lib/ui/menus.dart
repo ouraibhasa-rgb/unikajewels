@@ -9,6 +9,7 @@ import 'pages/menu_page.dart';
 import 'pages/now_playing_page.dart';
 import 'pages/text_page.dart';
 import 'music_pages.dart';
+import 'insights_pages.dart';
 
 const appVersion = '1.0.0';
 
@@ -53,6 +54,7 @@ MenuPage musicMenu() => MenuPage('Music', (s) {
       return [
         MenuEntry('Search', chevron: true, icon: Icons.search_rounded, onSelect: () => s.nav.push(SearchPage())),
         MenuEntry('Playlists', chevron: true, detail: '${s.playlists.playlists.length}', onSelect: () => s.nav.push(playlistsMenu())),
+        MenuEntry('Mixes', chevron: true, onSelect: () => s.nav.push(mixesMenu())),
         MenuEntry('Songs', chevron: true, detail: '${lib.songs.length}', onSelect: () => s.nav.push(trackList('Songs', (s) => s.library.songs))),
         MenuEntry('Artists', chevron: true, onSelect: () => s.nav.push(groupMenu('Artists', (s) => s.library.artists))),
         MenuEntry('Albums', chevron: true, onSelect: () => s.nav.push(groupMenu('Albums', (s) => s.library.albums))),
@@ -125,6 +127,7 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
         MenuEntry('Audio', chevron: true, onSelect: () => s.nav.push(audioMenu())),
         MenuEntry('Sleep Timer', chevron: true, onSelect: () => s.nav.push(sleepMenu())),
         MenuEntry('Accessibility', chevron: true, onSelect: () => s.nav.push(accessibilityMenu())),
+        MenuEntry('Listening & Privacy', chevron: true, onSelect: () => s.nav.push(listeningMenu())),
         MenuEntry('Clicker', detail: th.clicker ? 'On' : 'Off', onSelect: () => th.setClicker(!th.clicker)),
         MenuEntry('Haptics', detail: th.haptics ? 'On' : 'Off', onSelect: () => th.setHaptics(!th.haptics)),
         MenuEntry('Library', detail: '${lib.songs.length} songs · ${lib.videos.length} videos'),
