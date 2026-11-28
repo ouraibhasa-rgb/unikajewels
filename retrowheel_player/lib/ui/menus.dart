@@ -10,6 +10,7 @@ import 'pages/now_playing_page.dart';
 import 'pages/text_page.dart';
 import 'music_pages.dart';
 import 'insights_pages.dart';
+import 'brain_pages.dart';
 
 const appVersion = '1.0.0';
 
@@ -39,6 +40,7 @@ MenuPage rootMenu() => MenuPage('RetroWheel', (s) => [
       }),
       if (s.playback.hasMedia) MenuEntry('Now Playing', chevron: true, onSelect: () => openNowPlaying(s)),
       if (s.playback.hasMedia) MenuEntry('Up Next', chevron: true, detail: '${s.playback.queue.length}', onSelect: () => s.nav.push(queueMenu())),
+      MenuEntry('Music Brain', chevron: true, onSelect: () => s.nav.push(BrainChatPage())),
       MenuEntry('Themes', chevron: true, onSelect: () => s.nav.push(themesMenu())),
       MenuEntry('Settings', chevron: true, onSelect: () => s.nav.push(settingsMenu())),
     ]);
@@ -128,6 +130,7 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
         MenuEntry('Sleep Timer', chevron: true, onSelect: () => s.nav.push(sleepMenu())),
         MenuEntry('Accessibility', chevron: true, onSelect: () => s.nav.push(accessibilityMenu())),
         MenuEntry('Listening & Privacy', chevron: true, onSelect: () => s.nav.push(listeningMenu())),
+        MenuEntry('Music Brain', chevron: true, onSelect: () => s.nav.push(brainSettingsMenu())),
         MenuEntry('Clicker', detail: th.clicker ? 'On' : 'Off', onSelect: () => th.setClicker(!th.clicker)),
         MenuEntry('Haptics', detail: th.haptics ? 'On' : 'Off', onSelect: () => th.setHaptics(!th.haptics)),
         MenuEntry('Library', detail: '${lib.songs.length} songs · ${lib.videos.length} videos'),

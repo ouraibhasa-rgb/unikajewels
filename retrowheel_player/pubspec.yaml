@@ -21,6 +21,8 @@ dependencies:
   audio_metadata_reader: ^1.8.1
   path: ^1.9.1
   crypto: ^3.0.6
+  http: ^1.6.0
+  flutter_secure_storage: ^11.2.0
   material_ui: ^1.11.1
 
 dev_dependencies:

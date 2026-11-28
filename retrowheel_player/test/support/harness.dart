@@ -1,4 +1,5 @@
 import 'package:retrowheel/app_services.dart';
+import 'package:retrowheel/brain/credentials.dart';
 import 'package:retrowheel/core/media_formats.dart';
 import 'package:retrowheel/library/track.dart';
 import 'package:retrowheel/nav/nav.dart';
@@ -17,7 +18,7 @@ Future<Harness> makeHarness({Map<String, Object> prefs = const {}, List<Track> t
   SharedPreferences.setMockInitialValues(prefs);
   final p = await SharedPreferences.getInstance();
   final engine = FakeEngine();
-  final services = buildServices(p, engineFactory: () => engine);
+  final services = buildServices(p, engineFactory: () => engine, credentials: MemoryCredentialStore());
   if (tracks.isNotEmpty) services.library.addTracks(tracks);
   return Harness(services, engine);
 }

@@ -57,6 +57,17 @@
 	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>RetroWheel can import videos you choose from your photo library to play them.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>RetroWheel finds and connects to your own devices and music hub on this network.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_retrowheel._tcp</string>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

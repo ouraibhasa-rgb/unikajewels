@@ -3,6 +3,9 @@ import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/settings.dart';
+import 'brain/brain_service.dart';
+import 'brain/credentials.dart';
+import 'brain/executor.dart';
 import 'insights/insights_service.dart';
 import 'library/library_controller.dart';
 import 'library/playlist_store.dart';
@@ -24,7 +27,7 @@ String installNodeId(SharedPreferences prefs) {
 }
 
 /// Builds the service graph shared by the app and tests.
-AppServices buildServices(SharedPreferences prefs, {MediaEngine Function()? engineFactory}) {
+AppServices buildServices(SharedPreferences prefs, {MediaEngine Function()? engineFactory, CredentialStore? credentials}) {
   final library = LibraryController(prefs);
   final services = AppServices(
     library: library,
@@ -35,6 +38,14 @@ AppServices buildServices(SharedPreferences prefs, {MediaEngine Function()? engi
   );
   NavController(services, rootMenu());
   services.register<InsightsService>(createInsights(services, prefs, currentListener(prefs)));
+  final executor = ToolExecutor(
+    library: library,
+    playback: services.playback,
+    playlists: services.playlists,
+    insightsOf: () => services.maybe<InsightsService>(),
+  );
+  services.register<ToolExecutor>(executor);
+  services.register<BrainService>(BrainService(prefs: prefs, executor: executor, credentials: credentials));
   return services;
 }
 
