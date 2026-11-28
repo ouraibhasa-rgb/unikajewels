@@ -13,17 +13,50 @@ Windows, Linux and Web**.
 | Ads / tracking | None. The Android release build has no INTERNET permission |
 | Themes | 11 presets + every colour slot customizable (HSV editor driven by the wheel or touch) |
 
-## Using it
-- **Drag around the wheel** to scroll (spin faster to accelerate). **Center** selects, **MENU** goes back.
-- **⏮ / ⏭** skip tracks; **hold** them to rewind or fast-forward. **⏯** plays or pauses.
-- **Now Playing:** the wheel sets volume; press center to scrub; long-press center to add a favorite.
-- **Videos:** press center (or tap the video) for fullscreen. Double-tap left or right to jump 10 s.
-- Touch works everywhere too: tap rows, swipe lists, tap or drag the progress bar.
-- Keyboard and TV remote: arrows, Enter, Esc/Back, Space, and media keys.
-- **Adding media:** Settings → *Scan Device* (Android/desktop), *Add Folder*, or *Add Files*.
-  On iOS, copy files into *Files → On My iPhone → RetroWheel* (or Finder file sharing), then *Scan Device*.
-- Background playback with lock-screen and notification controls, headset buttons, and Bluetooth.
-  Playback pauses when headphones unplug.
+## What's in it
+
+| Area | Where to find it |
+|---|---|
+| Classic click-wheel UI (default), 15 themes, custom colours | Themes |
+| Glass / Classic / Follow System, album-colour accents, reduced transparency, low-power effects, expanded iPad/desktop layout | Themes › Appearance |
+| Search, Playlists (Create Playlist, add songs/albums/artists with search, reorder, rename, duplicate, export .m3u, delete), Genres, Up Next | Music |
+| Long-press center (Shift+Enter / Menu key) on any song | Play Next, Add to Up Next, Add to Playlist, Favourites, Lyrics, Dislike, Play Less, Don't Recommend, Info |
+| Mixes: On Repeat, Morning, Evening Wind-down, Forgotten Favourites, Recent Discoveries, Mood/Activity, Balanced — with schedules, undo, save as playlist | Music › Mixes |
+| Your Listening Profile, private session, retention, export, delete, multiple listeners | Settings › Listening & Privacy |
+| Sleep timer, gapless, ReplayGain, normalization, EQ | Now Playing options, Settings › Audio |
+| Text size, reduce motion, high contrast | Settings › Accessibility |
+| Music Brain (offline built-in, your OpenAI/Claude key, local Ollama; account connections shown with exact requirements) | Music Brain, Settings › Music Brain |
+| My Devices: pair a hub, play here, continue on another device, remote control, downloads, Prepare for Travel, Subsonic | Settings › My Devices, Now Playing › Play On… |
+
+Headless **Personal Music Hub** for a computer or NAS:
+```bash
+dart run bin/hub.dart --music ~/Music --name "Home Hub"   # then type: pair
+dart build cli -t bin/hub.dart -o build/hub              # native bundle: build/hub/bundle/bin/hub
+```
+
+### Platform support
+
+| Capability | Android | iOS/iPadOS | macOS | Windows | Linux | Web |
+|---|---|---|---|---|---|---|
+| Local playback, formats (libmpv) | ✓ | ✓ | ✓ | ✓ | ✓ (verified) | browser codecs |
+| Background & lock-screen controls | ✓ | ✓ | ✓ | — | — | media session (browser) |
+| Music Brain offline | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Bring-your-own API key | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ (needs backend) |
+| Pairing, streaming, downloads, handoff | ✓ | ✓ | ✓ | ✓ | ✓ (verified) | ✗ (use the app) |
+| Host a hub | headless or desktop app | — (background limits) | ✓ | ✓ | ✓ | ✗ |
+| Glass appearance | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+"✓" means implemented for that platform; only Linux and web were run here.
+See docs/VERIFICATION.md for exactly what was tested.
+
+Docs: `docs/VERIFICATION.md` (what was tested), `docs/DEPENDENCIES.md`
+(licences, incl. the LGPL note for libmpv/FFmpeg), `docs/BACKEND.md`
+(ChatGPT/Claude Platform/app-managed AI, relay, cloud library),
+`.env.example`, `PRIVACY.md`.
+
+Web demo: `flutter build web --release --no-web-resources-cdn --dart-define=RW_DEMO=true`.
+Installing it as an app, offline storage and background audio depend on the
+browser; the web build has no device pairing, downloads or API-key storage.
 
 ## Project layout
 ```
@@ -36,7 +69,7 @@ lib/
   theme/                         theme model, presets, persistence
   nav/nav.dart                   page stack driven by the wheel
   ui/                            shell (device), click wheel, pages, menus
-test/                            58 unit + widget tests (9 device sizes)
+test/                            224 unit, widget and local-network tests
 integration_test/                real libmpv playback test across formats
 store/                           Play Store icon (512) + feature graphic
 ```
@@ -45,7 +78,7 @@ store/                           Play Store icon (512) + feature graphic
 ```bash
 flutter pub get
 flutter analyze          # 0 issues
-flutter test             # 58 tests
+flutter test             # 224 tests
 flutter build apk --release        # sideload / test on a device
 flutter build appbundle --release  # upload to Play Console
 

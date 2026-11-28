@@ -2,15 +2,35 @@
 
 _Last updated: 28 November 2026_
 
-RetroWheel is an offline music and video player.
+RetroWheel is a music and video player that works offline. It has no ads,
+no analytics, no tracking and no RetroWheel account.
 
-- **No data collection.** RetroWheel does not collect, store, sell or share any personal data.
-- **No ads, no analytics, no tracking, no accounts.** The app contains no advertising or analytics SDKs.
-- **No internet access.** The Android release build does not request the INTERNET permission. Your media never leaves your device.
-- **Permissions:**
-  - *Music and audio / Videos (Android `READ_MEDIA_AUDIO`, `READ_MEDIA_VIDEO`, or storage on Android 12 and older):* used only to find and play media files on your device.
-  - *Foreground service (media playback):* keeps music playing with the screen off and shows lock-screen / notification controls.
-  - *Photo library (iOS, only if you choose to import a video from Photos).*
-- **Local storage.** Your library index, favorites and theme choice are saved only on your device and are deleted when you uninstall the app.
+**On your device only (by default)**
+- Your library index, playlists, favourites, settings and listening history.
+- Listening history records which song (by an internal id), when, and how
+  much you actually listened. It never records file paths in history, and a
+  Private Session records nothing. You can set a retention period, export,
+  or delete it all (Settings › Listening & Privacy).
 
-Contact: use the support email on the store listing.
+**Only when you turn a feature on**
+- *Music Brain with an AI provider you choose* (your OpenAI or Anthropic API
+  key, or your own local/self-hosted model): RetroWheel sends the request
+  you typed and the minimum song information needed to answer it (title,
+  artist, album, genre, length and an internal id — never file paths, audio
+  or listening history files). Your optional "music notes" are sent only if
+  you switch on sharing. The provider's own privacy terms apply.
+  Your API keys stay in your device's secure storage and are never synced.
+- *My Devices / Personal Music Hub*: devices you pair exchange your library
+  list, playlists and playback state directly or through your own hub.
+  Listening history is synced only if you opt in.
+- *Subsonic server*: songs are streamed from the server you add.
+
+**Permissions**
+- Music and audio / Videos (or storage on older Android): to find and play
+  your media.
+- Foreground service (media playback) and notifications: background playback
+  and lock-screen controls.
+- Internet and local network: only for the opt-in features above.
+- iOS photo library: only if you import a video from Photos.
+
+RetroWheel will never ask for your ChatGPT or Claude password.

@@ -1,7 +1,7 @@
 // RetroWheel Personal Music Hub — headless, no UI required.
 //
 //   dart run bin/hub.dart --music ~/Music --name "Home Hub"
-//   dart compile exe bin/hub.dart -o retrowheel-hub   (single binary)
+//   dart build cli -t bin/hub.dart -o build/hub   (native bundle)
 //
 // Console commands while running:
 //   pair            show a new 8-character pairing code (valid 5 minutes)
