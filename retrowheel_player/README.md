@@ -25,7 +25,9 @@ Windows, Linux and Web**.
 | Your Listening Profile, private session, retention, export, delete, multiple listeners | Settings › Listening & Privacy |
 | Sleep timer, gapless, ReplayGain, normalization, EQ | Now Playing options, Settings › Audio |
 | Text size, reduce motion, high contrast | Settings › Accessibility |
-| Music Brain (offline built-in, your OpenAI/Claude key, local Ollama; account connections shown with exact requirements) | Music Brain, Settings › Music Brain |
+| Music Brain (offline built-in, your own OpenAI or Claude API key, local Ollama) | Music Brain, Settings › Music Brain |
+| Lyrics: import .lrc/.txt, paste, or find online (LRCLIB, opt-in); linked to the song | Song options › Add Lyrics…, Now Playing options, Lyrics screen (center) |
+| Open-source licences (incl. mpv/FFmpeg LGPL texts and source offer) | Settings › Open-Source Licences |
 | My Devices: pair a hub, play here, continue on another device, remote control, downloads, Prepare for Travel, Subsonic | Settings › My Devices, Now Playing › Play On… |
 
 Headless **Personal Music Hub** for a computer or NAS:

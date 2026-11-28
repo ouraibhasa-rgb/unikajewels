@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -120,6 +121,8 @@ void main() {
   });
 
   testWidgets('sleep timer, audio, accessibility menus work and persist', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux; // normalization is desktop-only
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final h = await pumpApp(tester);
     await go(tester, h, 'Settings');
     await go(tester, h, 'Sleep Timer');
@@ -139,6 +142,7 @@ void main() {
     expect(h.services.settings.prefs.getString('audio.v1'), contains('"n":true'));
     h.services.playback.setSleepTimer(null);
     await settle(tester);
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('theme change keeps playback, queue and navigation position', (tester) async {

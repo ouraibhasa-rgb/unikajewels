@@ -6,6 +6,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_platfor
 import 'app.dart';
 import 'app_services.dart';
 import 'core/demo.dart';
+import 'core/licenses.dart';
 import 'brain/credentials.dart';
 import 'brain/executor.dart';
 import 'devices/device_api.dart';
@@ -18,6 +19,7 @@ import 'ui/album_accent.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerNativeLicenses();
   MediaKit.ensureInitialized();
   SharedPreferences prefs;
   try {

@@ -8,7 +8,6 @@ import 'package:retrowheel/brain/credentials.dart';
 import 'package:retrowheel/brain/executor.dart';
 import 'package:retrowheel/brain/local_brain.dart';
 import 'package:retrowheel/brain/provider.dart';
-import 'package:retrowheel/brain/providers_account.dart';
 import 'package:retrowheel/brain/providers_http.dart';
 import 'package:retrowheel/brain/tools.dart';
 import 'package:retrowheel/core/media_formats.dart';
@@ -318,17 +317,11 @@ void main() {
       expect((await missing.status()).availability, ProviderAvailability.needsSetup);
     });
 
-    test('account connections never report a fake success', () async {
-      for (final p in [ChatGptSignInProvider(), ClaudePlatformProvider(), AppManagedProvider()]) {
-        final st = await p.status();
-        expect(st.ready, isFalse);
-        expect(st.detail, isNotEmpty);
-        await expectLater(p.turn([BrainMessage.user('x')], brainTools, ''), throwsA(isA<ProviderError>()));
-      }
-      final cp = (await ClaudePlatformProvider().status()).detail.join(' ');
-      expect(cp, contains('Pro or Max'));
-      final gpt = (await ChatGptSignInProvider().status()).detail.join(' ');
-      expect(gpt, contains('never ask for your ChatGPT password'));
+    test('only providers that can work are offered', () async {
+      final (_, b, _) = await brain();
+      expect(b.providers.keys.toSet(), {'local', 'anthropic', 'openai', 'ollama'});
+      (await SharedPreferences.getInstance()).setString('brain.provider', 'chatgpt'); // saved by an older version
+      expect(b.provider.id, 'local', reason: 'falls back safely');
     });
   });
 

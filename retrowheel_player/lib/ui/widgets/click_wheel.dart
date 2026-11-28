@@ -106,6 +106,14 @@ class ClickWheelState extends State<ClickWheel> {
     if (widget.clicker) SystemSound.play(SystemSoundType.click);
   }
 
+  Offset? _downPos;
+  Offset? _lastPos;
+
+  void _onPanDown(DragDownDetails d) {
+    _downPos = d.localPosition;
+    _lastPos = d.localPosition;
+  }
+
   void _onPanStart(DragStartDetails d) {
     _lastAngle = WheelMath.angleOf(d.localPosition, _size);
     _accum = 0;
@@ -113,6 +121,7 @@ class ClickWheelState extends State<ClickWheel> {
   }
 
   void _onPanUpdate(DragUpdateDetails d) {
+    _lastPos = d.localPosition;
     final p = d.localPosition - Offset(_size / 2, _size / 2);
     // Ignore jitter right at the hub where the angle is meaningless.
     if (p.distance < _size * 0.08) return;
@@ -137,6 +146,16 @@ class ClickWheelState extends State<ClickWheel> {
   void _onPanEnd(DragEndDetails d) {
     _lastAngle = null;
     _accum = 0;
+    // A click whose pointer moved a few pixels (common with mice and
+    // trackpads) starts a "pan" and cancels the tap. If the wheel never
+    // turned a notch and the pointer barely moved, it was a press.
+    final down = _downPos, last = _lastPos;
+    if (!_dragged && down != null && last != null && (last - down).distance < 18) {
+      _tap(WheelMath.zoneFor(down, _size));
+    }
+    _downPos = _lastPos = null;
+    _dragged = false;
+    if (_pressed != null) setState(() => _pressed = null);
   }
 
   void _tap(WheelZone z) {
@@ -202,6 +221,7 @@ class ClickWheelState extends State<ClickWheel> {
           height: s,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
+            onPanDown: _onPanDown,
             onPanStart: _onPanStart,
             onPanUpdate: _onPanUpdate,
             onPanEnd: _onPanEnd,

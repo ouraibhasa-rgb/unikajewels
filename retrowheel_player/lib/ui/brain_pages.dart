@@ -179,7 +179,7 @@ MenuPage brainSettingsMenu() {
       refreshStatuses(s);
     }
     final b = _b(s);
-    const order = ['local', 'chatgpt', 'claude_platform', 'openai', 'anthropic', 'ollama', 'app_managed'];
+    const order = ['local', 'openai', 'anthropic', 'ollama'];
     return [
       MenuEntry('Ask Music Brain', icon: Icons.auto_awesome_rounded, chevron: true, onSelect: () => s.nav.push(BrainChatPage())),
       for (final id in order)

@@ -319,6 +319,7 @@ void main() {
     });
 
     test('audio settings map to libmpv options and report support', () async {
+      pb.isAndroid = false; // desktop behaviour (Android has no dynaudnorm)
       await pb.playQueue(songs, 0);
       await pb.applyAudio(const AudioSettings(gapless: true, replayGain: 'album', normalize: true, eq: 'bass'));
       expect(e.options['gapless-audio'], 'yes');

@@ -26,13 +26,38 @@ constraints in `pubspec.yaml`; `pubspec.lock` pins exact versions.
 Bundled assets: Roboto (Apache-2.0) for the web build only; demo audio in
 `assets/demo` is original, generated with FFmpeg, CC0.
 
-## LGPL note (libmpv / FFmpeg)
+## libmpv / FFmpeg licences — verified and handled
 
-media_kit ships prebuilt libmpv and FFmpeg libraries. These are covered by
-LGPL-family licences (exact terms depend on the build configuration of
-the `media_kit_libs_*` packages). Before store release, confirm the
-configuration of the bundled binaries and meet the obligations: include
-the licence texts (Flutter's `NOTICES` already collects package licences),
-keep the libraries dynamically linked (they are, as `.so`/`.dylib`/`.dll`/
-frameworks), and offer the corresponding source. This has not been
-legally reviewed.
+Checked from the shipped binaries and the build projects:
+
+| Platform | mpv | FFmpeg | How verified |
+|---|---|---|---|
+| Android | LGPL-2.1+ | **LGPL-3.0+** (`--disable-gpl --disable-nonfree --enable-version3`) | configure flags and licence strings read from `libmpv.so` in our APK |
+| iOS / macOS | LGPL-2.1+ (`-Dgpl=false`) | LGPL-2.1+ (`--enable-gpl`, `--enable-nonfree` omitted) | media-kit/libmpv-darwin-build README, "default" flavor |
+| Linux | system `libmpv` from the distribution | distribution build | your distro's licence |
+| Windows | **not verified** | **not verified** | the build repo (archived fork of a project that ships GPL builds) states no licence |
+| Web | not used | not used | browser decoders |
+
+No GPL or non-free code is in the Android, iOS or macOS builds, so RetroWheel
+itself can use any licence. The LGPL obligations are met by:
+- **Notices**: Settings › Open-Source Licences shows every Dart package
+  licence plus mpv/FFmpeg/dav1d/Mbed TLS/libxml2 with the full LGPL-2.1,
+  LGPL-3.0 and GPL-3.0 texts (`assets/licenses/`).
+- **Source offer**: a written offer and links to the exact build scripts
+  (`assets/licenses/NATIVE_COMPONENTS.txt`, also in THIRD_PARTY_NOTICES.md).
+- **Replaceability**: the libraries are separate shared libraries
+  (`libmpv.so`, frameworks), and the app's own source and build steps are
+  published, so users can rebuild with a modified library.
+
+Remaining decisions for you:
+- **Windows**: before publishing a Windows build, verify the libmpv DLL's
+  licence (run `strings libmpv-2.dll | grep -i "license:"`); if it is GPL,
+  either release RetroWheel's Windows build under the GPL or rebuild libmpv
+  without GPL options.
+- **Apple App Store and LGPL-3.0**: only the Android FFmpeg is LGPL-3.0; the
+  iOS build is LGPL-2.1, which is widely shipped on the App Store.
+- **App licence**: the repository has no licence file for RetroWheel yet.
+  Choosing one (e.g. MIT, Apache-2.0 or GPL-3.0) is your decision; any of
+  them is compatible with the LGPL components above.
+
+This is a technical compliance check, not legal advice.

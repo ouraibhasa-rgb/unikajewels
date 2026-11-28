@@ -24,6 +24,9 @@ no analytics, no tracking and no RetroWheel account.
   list, playlists and playback state directly or through your own hub.
   Listening history is synced only if you opt in.
 - *Subsonic server*: songs are streamed from the server you add.
+- *Find Lyrics Online* (off by default): when you ask for lyrics, the song's
+  title, artist, album and length are sent to LRCLIB (lrclib.net), a free
+  public lyrics database. Lyrics you add are saved on this device only.
 
 **Permissions**
 - Music and audio / Videos (or storage on older Android): to find and play

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
 import '../nav/nav.dart';
+import 'menus.dart' show appVersion;
 import '../theme/wheel_theme.dart';
 import 'widgets/click_wheel.dart';
 import 'widgets/format.dart';
@@ -77,6 +78,7 @@ class _PlayerShellState extends State<PlayerShell> {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
+    s.nav.licensesOpener = () => showLicensePage(context: context, applicationName: 'RetroWheel', applicationVersion: appVersion);
     return ListenableBuilder(
       listenable: s.nav,
       builder: (context, _) {

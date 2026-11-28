@@ -7,7 +7,6 @@ import 'credentials.dart';
 import 'executor.dart';
 import 'local_brain.dart';
 import 'provider.dart';
-import 'providers_account.dart';
 import 'providers_http.dart';
 import 'tools.dart';
 
@@ -76,9 +75,6 @@ class BrainService extends ChangeNotifier {
           'anthropic': AnthropicProvider(creds, model: prefs.getString('brain.model.anthropic') ?? 'claude-opus-5-5'),
           'openai': OpenAIProvider(creds, model: prefs.getString('brain.model.openai') ?? 'gpt-5-mini'),
           'ollama': OllamaProvider(baseUrl: prefs.getString('brain.ollama.url') ?? 'http://localhost:11434', model: prefs.getString('brain.model.ollama') ?? 'llama3.2'),
-          'chatgpt': ChatGptSignInProvider(),
-          'claude_platform': ClaudePlatformProvider(),
-          'app_managed': AppManagedProvider(),
         };
     _loadHistory();
   }

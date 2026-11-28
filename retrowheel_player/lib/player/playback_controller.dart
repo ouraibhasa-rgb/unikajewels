@@ -60,10 +60,14 @@ class AudioSettings {
   };
 
   /// libmpv audio-filter chain for these settings.
-  String get filterChain {
+  String get filterChain => filterChainFor(normalizeAvailable: true);
+
+  /// [normalizeAvailable] is false on Android, whose FFmpeg build lacks
+  /// `dynaudnorm`; requesting it there would break the filter chain.
+  String filterChainFor({required bool normalizeAvailable}) {
     final parts = <String>[
       if (eqPresets[eq]?.isNotEmpty ?? false) eqPresets[eq]!,
-      if (normalize) 'dynaudnorm=f=250:g=15',
+      if (normalize && normalizeAvailable) 'dynaudnorm=f=250:g=15',
     ];
     return parts.isEmpty ? '' : 'lavfi=[${parts.join(',')}]';
   }
@@ -510,6 +514,9 @@ class PlaybackController extends ChangeNotifier {
 
   // ------------------------------------------------------- audio settings
   AudioSettings _audio = const AudioSettings();
+
+  /// Overridable for tests.
+  bool isAndroid = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   AudioSettings get audio => _audio;
 
   /// Which options the engine accepted on the last apply (verified, not assumed).
@@ -520,7 +527,7 @@ class PlaybackController extends ChangeNotifier {
     final p = player;
     audioSupport['gapless'] = await p.setOption('gapless-audio', a.gapless ? 'yes' : 'no');
     audioSupport['replayGain'] = await p.setOption('replaygain', a.replayGain == 'off' ? 'no' : a.replayGain);
-    audioSupport['filters'] = await p.setOption('af', a.filterChain);
+    audioSupport['filters'] = await p.setOption('af', a.filterChainFor(normalizeAvailable: !isAndroid));
     notifyListeners();
   }
 

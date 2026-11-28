@@ -146,6 +146,11 @@ class NavController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Flutter's licence screen (all Dart packages + native components).
+  /// Set by the shell, which has a Navigator context.
+  void Function()? licensesOpener;
+  void openLicenses() => licensesOpener?.call();
+
   void toast(String message) {
     _toast = message;
     _toastTimer?.cancel();

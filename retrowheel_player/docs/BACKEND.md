@@ -2,8 +2,9 @@
 
 Local playback, the built-in Music Brain, bring-your-own-key AI, local
 models, pairing, the Personal Music Hub, downloads and handoff all work
-without anything here. The options below stay **disabled with an honest
-explanation** in the app until the listed setup exists.
+without anything here. **The options below are not included in the app**
+(they were removed from Settings because they cannot work yet). This file
+records what it would take to add them later.
 
 ## 1. Connect ChatGPT (Sign in with ChatGPT)
 

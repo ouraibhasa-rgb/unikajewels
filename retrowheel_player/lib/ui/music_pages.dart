@@ -3,10 +3,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
-import '../library/fs_scan.dart' show readLyricsRaw;
 import '../library/lyrics.dart';
+import '../library/lyrics_service.dart';
 import '../library/playlist_store.dart';
 import '../library/track.dart';
 import '../nav/nav.dart';
@@ -42,6 +43,7 @@ MenuPage trackOptions(Track t, {List<Track>? context, int? index}) => MenuPage(t
       if (!t.isVideo && t.artist.isNotEmpty)
         MenuEntry('Go to Artist', chevron: true, onSelect: () => s.nav.push(trackList(t.displayArtist, (s) => s.library.artists[t.displayArtist] ?? const []))),
       MenuEntry('Lyrics', chevron: true, onSelect: () => s.nav.push(LyricsPage(t))),
+      if (!t.isVideo) MenuEntry('Add Lyrics…', chevron: true, onSelect: () => s.nav.push(addLyricsMenu(t))),
       ...feedbackEntries(s, t),
       MenuEntry('Info', chevron: true, onSelect: () => s.nav.push(trackInfo(t, s))),
     ]);
@@ -435,6 +437,7 @@ MenuPage nowPlayingOptions() => MenuPage('Now Playing', (s) {
         MenuEntry('Add to Playlist…', icon: Icons.playlist_add_rounded, chevron: true, onSelect: () => s.nav.push(addToPlaylistMenu([t]))),
         MenuEntry('Up Next', icon: Icons.queue_music_rounded, chevron: true, onSelect: () => s.nav.push(queueMenu())),
         MenuEntry('Lyrics', icon: Icons.lyrics_outlined, chevron: true, onSelect: () => s.nav.push(LyricsPage(t))),
+        MenuEntry('Add Lyrics…', icon: Icons.post_add_rounded, chevron: true, onSelect: () => s.nav.push(addLyricsMenu(t))),
         MenuEntry('Sleep Timer', icon: Icons.bedtime_outlined, chevron: true,
             detail: _sleepLabel(s.playback.sleepTimer), onSelect: () => s.nav.push(sleepMenu())),
         MenuEntry('Play On…', icon: Icons.cast_rounded, chevron: true, onSelect: () => s.nav.push(playOnMenu())),
@@ -489,26 +492,14 @@ class LyricsPage extends WheelPage {
 
   Future<void> _load() async {
     loaded = true;
-    final imported = services.settings.prefs.getString('lyrics.${track.stableId}');
-    if (imported != null) {
-      lyrics = Lyrics.parse(imported, source: 'imported');
-    } else {
-      final raw = await readLyricsRaw(track.uri);
-      if (raw != null) lyrics = Lyrics.parse(raw.$1, source: raw.$2);
-    }
+    lyrics = await services.get<LyricsService>().load(track);
     nav.refresh();
   }
 
-  Future<String> importLyrics() async {
-    final f = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['lrc', 'txt']);
-    if (f == null) return 'Cancelled';
-    final bytes = await f.readAsBytes();
-    if (bytes.length > 256 * 1024) return 'File too large';
-    final text = utf8.decode(bytes, allowMalformed: true);
-    await services.settings.prefs.setString('lyrics.${track.stableId}', text);
-    lyrics = Lyrics.parse(text, source: 'imported');
-    nav.refresh();
-    return 'Lyrics imported';
+  /// Reload after lyrics were added or removed elsewhere.
+  void reload() {
+    loaded = false;
+    lyrics = null;
   }
 
   @override
@@ -518,8 +509,9 @@ class LyricsPage extends WheelPage {
     }
   }
 
+  /// Center: lyrics options (add from file, paste, find online, remove).
   @override
-  void onCenter() => services.run(importLyrics);
+  void onCenter() => nav.push(addLyricsMenu(track, onChanged: reload));
 
   @override
   Widget build(BuildContext context) {
@@ -531,7 +523,7 @@ class LyricsPage extends WheelPage {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Text(loaded ? 'No lyrics found.\nPress center to import a .lrc or .txt file.' : 'Loading…',
+          child: Text(loaded ? 'No lyrics for this song yet.\nPress center to add lyrics from a file, paste them, or find them online.' : 'Loading…',
               textAlign: TextAlign.center, style: TextStyle(color: t.screenText.withValues(alpha: 0.75))),
         ),
       );
@@ -578,6 +570,83 @@ class LyricsPage extends WheelPage {
   }
 }
 
+// ======================================================== add lyrics
+
+MenuPage addLyricsMenu(Track t, {VoidCallback? onChanged}) => MenuPage('Add Lyrics', (s) {
+      final ls = s.get<LyricsService>();
+      void done(String m) {
+        onChanged?.call();
+        s.nav.toast(m);
+        s.nav.refresh();
+      }
+
+      return [
+        MenuEntry('Import .lrc or .txt File…', icon: Icons.file_open_outlined, onSelect: () => s.run(() async {
+              final f = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['lrc', 'txt']);
+              if (f == null) return 'Cancelled';
+              final bytes = await f.readAsBytes();
+              if (bytes.length > LyricsService.maxBytes) return 'File too large (max 256 KB)';
+              final m = await ls.save(t, utf8.decode(bytes, allowMalformed: true), source: 'file ${f.name}');
+              onChanged?.call();
+              return m;
+            })),
+        MenuEntry('Paste Lyrics…', icon: Icons.content_paste_rounded, chevron: true, onSelect: () => s.nav.push(_PasteLyricsPage(t, onChanged))),
+        if (ls.onlineEnabled)
+          MenuEntry('Find Online (LRCLIB)', icon: Icons.travel_explore_rounded, onSelect: () => s.run(() async {
+                final m = await ls.fetchOnline(t);
+                onChanged?.call();
+                return m;
+              }))
+        else
+          MenuEntry('Find Lyrics Online', detail: 'Off', onSelect: () {
+            ls.onlineEnabled = true;
+            s.nav.refresh();
+            s.nav.toast('On: song title, artist, album and length are sent to lrclib.net');
+          }),
+        if (ls.hasSaved(t))
+          MenuEntry('Remove Added Lyrics', icon: Icons.delete_outline_rounded, onSelect: () async {
+            await ls.remove(t);
+            done('Removed (the song file is unchanged)');
+          }),
+        MenuEntry('Lyrics are saved on this device and linked to "${t.title}".'),
+      ];
+    });
+
+class _PasteLyricsPage extends MenuPage {
+  _PasteLyricsPage(this.track, this.onChanged) : super('Paste Lyrics', (s) => const []);
+  final Track track;
+  final VoidCallback? onChanged;
+  String text = '';
+
+  @override
+  List<MenuEntry> get entries => [
+        MenuEntry('Save Lyrics', icon: Icons.check_rounded, onSelect: () => services.run(() async {
+              final m = await services.get<LyricsService>().save(track, text, source: 'pasted');
+              onChanged?.call();
+              nav.back();
+              return m;
+            })),
+        MenuEntry('Cancel', onSelect: nav.back),
+        const MenuEntry('Timed lyrics use [mm:ss.xx] at the start of each line.'),
+      ];
+
+  @override
+  Widget Function(BuildContext)? get header => (c) {
+        final th = AppScope.of(c).theme.theme;
+        return Padding(
+          padding: const EdgeInsets.all(8),
+          child: TextField(
+            maxLines: 5,
+            minLines: 3,
+            autofocus: true,
+            onChanged: (v) => text = v,
+            style: TextStyle(color: th.screenText, fontSize: 13),
+            decoration: const InputDecoration(isDense: true, labelText: 'Lyrics', border: OutlineInputBorder()),
+          ),
+        );
+      };
+}
+
 // ======================================================= audio settings
 
 MenuPage audioMenu() => MenuPage('Audio', (s) {
@@ -595,7 +664,10 @@ MenuPage audioMenu() => MenuPage('Audio', (s) {
           const order = ['off', 'track', 'album'];
           set(a.copyWith(replayGain: order[(order.indexOf(a.replayGain) + 1) % 3]));
         }),
-        MenuEntry('Volume Normalization${note('filters')}', detail: a.normalize ? 'On' : 'Off', onSelect: () => set(a.copyWith(normalize: !a.normalize))),
+        // The Android libmpv build ships only the equalizer filter, so
+        // dynamic normalization is not offered there (ReplayGain is).
+        if (!(defaultTargetPlatform == TargetPlatform.android && !kIsWeb))
+          MenuEntry('Volume Normalization${note('filters')}', detail: a.normalize ? 'On' : 'Off', onSelect: () => set(a.copyWith(normalize: !a.normalize))),
         MenuEntry('EQ${note('filters')}', detail: a.eq, chevron: true, onSelect: () => s.nav.push(MenuPage('EQ', (s) => [
               for (final k in AudioSettings.eqPresets.keys)
                 MenuEntry(k[0].toUpperCase() + k.substring(1), checked: s.settings.audio.eq == k, onSelect: () => set(s.settings.audio.copyWith(eq: k))),

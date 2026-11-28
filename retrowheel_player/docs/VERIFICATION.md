@@ -9,7 +9,7 @@ hardware, no emulator (no KVM), no AI API keys, no second network.
 | Check | Result |
 |---|---|
 | `flutter analyze` | 0 issues |
-| `flutter test` | **224 passed, 0 failed** |
+| `flutter test` | **231 passed, 0 failed** |
 | Real-engine integration test on Linux (`integration_test/formats_test.dart`, Xvfb + PulseAudio null sink) | 4/4 passed |
 | Web release build (`flutter build web`) | builds; demo loads and plays in headless Chromium with 0 console errors and 0 external requests |
 | Android release build (`flutter build apk --split-per-abi`) | builds (arm64 37.9 MB, armv7 35.1 MB, x86_64 42.7 MB) |
@@ -82,6 +82,17 @@ most-played 68–72%, recent 68–88%); artist variety 0.44 (most-played
 0.24–0.28); early skips 0.8–3.5%. "Recent" wins raw hits on two seeds by
 repeating 100% of last week's songs. These numbers describe listening
 behaviour on synthetic data; they say nothing about mood or satisfaction.
+
+### Fixes in this round (tested)
+
+- Click wheel: center/MENU presses with a few pixels of pointer movement
+  (mouse, trackpad — the Artifact bug) now register; real drags still only
+  scroll. Reproduced in Chromium before the fix, covered by a widget test.
+- Lyrics: add from file, paste, or LRCLIB (opt-in), stored per stable id;
+  LRCLIB `/api/get` and `/api/search` were queried live once to confirm
+  the response format; app tests use a mock.
+- Android: volume normalization hidden and never requested (filter absent
+  from the Android FFmpeg build).
 
 ## 2. Mocked (logic verified, live integration NOT verified)
 

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/settings.dart';
+import '../library/lyrics_service.dart';
 import '../library/track.dart';
 import '../nav/nav.dart';
 import '../theme/wheel_theme.dart';
@@ -144,6 +145,11 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
           MenuEntry('Add Folder', icon: Icons.create_new_folder_outlined, onSelect: () => s.run(lib.addFolder)),
         MenuEntry('Audio', chevron: true, onSelect: () => s.nav.push(audioMenu())),
         MenuEntry('Sleep Timer', chevron: true, onSelect: () => s.nav.push(sleepMenu())),
+        MenuEntry('Find Lyrics Online', detail: s.get<LyricsService>().onlineEnabled ? 'On' : 'Off', onSelect: () {
+          final ls = s.get<LyricsService>();
+          ls.onlineEnabled = !ls.onlineEnabled;
+          s.nav.toast(ls.onlineEnabled ? 'On: title, artist, album and length are sent to lrclib.net when you ask' : 'Off');
+        }),
         MenuEntry('Appearance', chevron: true, onSelect: () => s.nav.push(appearanceMenu())),
         MenuEntry('Accessibility', chevron: true, onSelect: () => s.nav.push(accessibilityMenu())),
         MenuEntry('Listening & Privacy', chevron: true, onSelect: () => s.nav.push(listeningMenu())),
@@ -162,6 +168,7 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
               }),
             ]))),
         MenuEntry('About', chevron: true, onSelect: () => s.nav.push(aboutPage())),
+        MenuEntry('Open-Source Licences', chevron: true, onSelect: () => s.nav.openLicenses()),
       ];
     });
 

@@ -9,6 +9,7 @@ import 'brain/credentials.dart';
 import 'brain/executor.dart';
 import 'insights/insights_service.dart';
 import 'library/library_controller.dart';
+import 'library/lyrics_service.dart';
 import 'library/playlist_store.dart';
 import 'nav/nav.dart';
 import 'player/media_engine.dart';
@@ -47,6 +48,7 @@ AppServices buildServices(SharedPreferences prefs, {MediaEngine Function()? engi
     availableOffline: (t) => services.maybe<DeviceApi>()?.availableOffline(t) ?? !(t.uri.startsWith('hub:') || t.uri.startsWith('subsonic:')),
   );
   services.register<ToolExecutor>(executor);
+  services.register<LyricsService>(LyricsService(prefs));
   services.register<BrainService>(BrainService(prefs: prefs, executor: executor, credentials: credentials));
   return services;
 }

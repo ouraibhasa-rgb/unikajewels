@@ -30,12 +30,7 @@ void main() {
     await go(tester, h, 'Music Brain');
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump();
-    await go(tester, h, 'Connect ChatGPT');
-    expect(find.text('Use This Provider'), findsNothing, reason: 'cannot select an unavailable provider');
-    await go(tester, h, 'Details');
-    expect(find.textContaining('needs an OAuth client issued to this app by OpenAI'), findsOneWidget);
-    h.nav.back();
-    h.nav.back();
+    expect(find.text('Connect ChatGPT'), findsNothing, reason: 'unavailable integrations are not shown');
     await go(tester, h, 'Claude (your API key)');
     await go(tester, h, 'Enter API Key…');
     await tester.enterText(find.byType(TextField), 'sk-ant-test-1234567890');
