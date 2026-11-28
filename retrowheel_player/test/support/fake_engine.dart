@@ -53,11 +53,13 @@ class FakeEngine implements MediaEngine {
 
   Duration? openedAt;
   final options = <String, String>{};
+  List<String> openedUris = [];
 
   @override
-  Future<void> open(List<String> uris, int i, {bool play = true, Duration? start}) async {
+  Future<void> open(List<String> uris, int i, {bool play = true, Duration? start, List<String>? ids}) async {
     calls.add('open');
-    ids = List.of(uris);
+    openedUris = List.of(uris);
+    this.ids = List.of(ids ?? uris);
     index = i;
     isPlaying = play;
     openedAt = start;
@@ -67,8 +69,8 @@ class FakeEngine implements MediaEngine {
   }
 
   @override
-  Future<void> add(String uri) async {
-    ids.add(uri);
+  Future<void> add(String uri, {String? id}) async {
+    ids.add(id ?? uri);
     _emitPlaylist();
   }
 

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/settings.dart';
+import 'devices/device_api.dart';
 import 'brain/brain_service.dart';
 import 'brain/credentials.dart';
 import 'brain/executor.dart';
@@ -43,6 +44,7 @@ AppServices buildServices(SharedPreferences prefs, {MediaEngine Function()? engi
     playback: services.playback,
     playlists: services.playlists,
     insightsOf: () => services.maybe<InsightsService>(),
+    availableOffline: (t) => services.maybe<DeviceApi>()?.availableOffline(t) ?? !(t.uri.startsWith('hub:') || t.uri.startsWith('subsonic:')),
   );
   services.register<ToolExecutor>(executor);
   services.register<BrainService>(BrainService(prefs: prefs, executor: executor, credentials: credentials));

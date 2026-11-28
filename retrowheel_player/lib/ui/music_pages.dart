@@ -11,7 +11,9 @@ import '../library/playlist_store.dart';
 import '../library/track.dart';
 import '../nav/nav.dart';
 import '../player/playback_controller.dart';
+import 'devices_pages.dart' show playOnMenu;
 import 'insights_pages.dart' show feedbackEntries, moodMenu;
+import '../devices/device_api.dart';
 import 'menus.dart';
 import 'pages/field_header.dart';
 import 'pages/menu_page.dart';
@@ -41,7 +43,7 @@ MenuPage trackOptions(Track t, {List<Track>? context, int? index}) => MenuPage(t
         MenuEntry('Go to Artist', chevron: true, onSelect: () => s.nav.push(trackList(t.displayArtist, (s) => s.library.artists[t.displayArtist] ?? const []))),
       MenuEntry('Lyrics', chevron: true, onSelect: () => s.nav.push(LyricsPage(t))),
       ...feedbackEntries(s, t),
-      MenuEntry('Info', chevron: true, onSelect: () => s.nav.push(trackInfo(t))),
+      MenuEntry('Info', chevron: true, onSelect: () => s.nav.push(trackInfo(t, s))),
     ]);
 
 /// Options for a group of tracks (album, artist, genre, playlist).
@@ -64,7 +66,8 @@ MenuPage groupOptions(String name, List<Track> Function(AppServices) tracks) => 
       ];
     });
 
-TextPage trackInfo(Track t) => TextPage('Info', [
+TextPage trackInfo(Track t, [AppServices? s]) => TextPage('Info', [
+      if (s?.maybe<DeviceApi>() != null) 'Source: ${s!.get<DeviceApi>().sourceLabel(t)}',
       'Title: ${t.title}',
       if (!t.isVideo) 'Artist: ${t.displayArtist}',
       if (t.albumArtist.isNotEmpty) 'Album artist: ${t.albumArtist}',
@@ -434,6 +437,7 @@ MenuPage nowPlayingOptions() => MenuPage('Now Playing', (s) {
         MenuEntry('Lyrics', icon: Icons.lyrics_outlined, chevron: true, onSelect: () => s.nav.push(LyricsPage(t))),
         MenuEntry('Sleep Timer', icon: Icons.bedtime_outlined, chevron: true,
             detail: _sleepLabel(s.playback.sleepTimer), onSelect: () => s.nav.push(sleepMenu())),
+        MenuEntry('Play On…', icon: Icons.cast_rounded, chevron: true, onSelect: () => s.nav.push(playOnMenu())),
         MenuEntry('Mood or Activity…', icon: Icons.mood_rounded, chevron: true, onSelect: () => s.nav.push(moodMenu())),
         MenuEntry('Song Options…', chevron: true, onSelect: () => s.nav.push(trackOptions(t))),
       ];

@@ -11,6 +11,7 @@ import 'pages/text_page.dart';
 import 'music_pages.dart';
 import 'insights_pages.dart';
 import 'brain_pages.dart';
+import 'devices_pages.dart';
 
 const appVersion = '1.0.0';
 
@@ -131,6 +132,7 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
         MenuEntry('Accessibility', chevron: true, onSelect: () => s.nav.push(accessibilityMenu())),
         MenuEntry('Listening & Privacy', chevron: true, onSelect: () => s.nav.push(listeningMenu())),
         MenuEntry('Music Brain', chevron: true, onSelect: () => s.nav.push(brainSettingsMenu())),
+        MenuEntry('My Devices', chevron: true, onSelect: () => s.nav.push(myDevicesMenu())),
         MenuEntry('Clicker', detail: th.clicker ? 'On' : 'Off', onSelect: () => th.setClicker(!th.clicker)),
         MenuEntry('Haptics', detail: th.haptics ? 'On' : 'Off', onSelect: () => th.setHaptics(!th.haptics)),
         MenuEntry('Library', detail: '${lib.songs.length} songs · ${lib.videos.length} videos'),

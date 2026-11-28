@@ -192,6 +192,16 @@ class PlaybackController extends ChangeNotifier {
 
   MediaEngine get player => _player ??= _create();
 
+  /// Where a track actually plays from (local file, offline copy, hub or
+  /// Subsonic stream). Returns null when it cannot play on this device now.
+  String? Function(Track t)? resolveUri;
+
+  /// Songs skipped by the last queue operation because no source was
+  /// available (shown to the user, never silently dropped).
+  int lastUnavailable = 0;
+
+  String? _uriFor(Track t) => resolveUri == null ? t.uri : resolveUri!(t);
+
   /// Lazily created video surface (only when a video is shown).
   VideoController get videoController => _video ??= VideoController(player.nativePlayer!);
 
@@ -307,6 +317,19 @@ class PlaybackController extends ChangeNotifier {
   /// Replaces the queue and starts at [start].
   Future<void> playQueue(List<Track> tracks, int start, {bool shuffle = false}) async {
     if (tracks.isEmpty) return;
+    // Drop songs with no reachable source, keeping the chosen start song if
+    // it can play (else the next playable one).
+    final chosen = tracks[start.clamp(0, tracks.length - 1)];
+    final playable = tracks.where((t) => _uriFor(t) != null).toList();
+    lastUnavailable = tracks.length - playable.length;
+    if (playable.isEmpty) {
+      _error = 'None of these songs are available right now';
+      notifyListeners();
+      return;
+    }
+    final startIdx = playable.contains(chosen) ? playable.indexOf(chosen) : playable.indexWhere((t) => tracks.indexOf(t) > start).clamp(0, playable.length - 1);
+    tracks = playable;
+    start = startIdx;
     var list = List<Track>.of(tracks);
     var i = start.clamp(0, list.length - 1);
     if (shuffle) {
@@ -326,7 +349,7 @@ class PlaybackController extends ChangeNotifier {
     if (_queue.any((t) => t.isVideo) && p.nativePlayer != null) videoController;
     await p.setShuffle(false);
     _emit(PlaybackEventType.trackStart, pos: Duration.zero);
-    await p.open([for (final t in _queue) t.uri], i);
+    await p.open([for (final t in _queue) _uriFor(t)!], i, ids: [for (final t in _queue) t.uri]);
     await _applyRepeat();
   }
 
@@ -426,6 +449,8 @@ class PlaybackController extends ChangeNotifier {
   Future<void> playNext(List<Track> tracks) async {
     if (tracks.isEmpty) return;
     if (!hasMedia) return playQueue(tracks, 0);
+    tracks = tracks.where((t) => _uriFor(t) != null).toList();
+    if (tracks.isEmpty) return;
     for (final t in tracks) {
       _pending[t.uri] = t;
     }
@@ -433,7 +458,7 @@ class PlaybackController extends ChangeNotifier {
     final base = _queue.length;
     final insertAt = _index + 1;
     for (var k = 0; k < tracks.length; k++) {
-      await player.add(tracks[k].uri);
+      await player.add(_uriFor(tracks[k])!, id: tracks[k].uri);
       await player.move(base + k, insertAt + k);
     }
     _pending.clear();
@@ -443,9 +468,9 @@ class PlaybackController extends ChangeNotifier {
   Future<void> addToQueue(List<Track> tracks) async {
     if (tracks.isEmpty) return;
     if (!hasMedia) return playQueue(tracks, 0);
-    for (final t in tracks) {
+    for (final t in tracks.where((t) => _uriFor(t) != null)) {
       _pending[t.uri] = t;
-      await player.add(t.uri);
+      await player.add(_uriFor(t)!, id: t.uri);
     }
     _pending.clear();
   }
@@ -521,7 +546,7 @@ class PlaybackController extends ChangeNotifier {
     var idx = 0;
     for (var i = 0; i < s.trackIds.length; i++) {
       final t = resolve(s.trackIds[i]);
-      if (t == null) {
+      if (t == null || _uriFor(t) == null) {
         missing.add(s.trackIds[i]);
         continue;
       }
@@ -539,7 +564,7 @@ class PlaybackController extends ChangeNotifier {
     bridge?.onTrackChanged(current, _index, _queue);
     notifyListeners();
     final p = player;
-    await p.open([for (final t in tracks) t.uri], _index, play: play, start: start > Duration.zero ? start : null);
+    await p.open([for (final t in tracks) _uriFor(t)!], _index, play: play, start: start > Duration.zero ? start : null, ids: [for (final t in tracks) t.uri]);
     await p.setVolume(_volume);
     await _applyRepeat();
     if (s.shuffle) {

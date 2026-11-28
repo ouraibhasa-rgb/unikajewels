@@ -21,10 +21,12 @@ abstract class MediaEngine {
   Stream<String> get error;
 
   /// Opens [uris] at [index]. [start] seeks the first item (resume).
-  Future<void> open(List<String> uris, int index, {bool play = true, Duration? start});
+  /// [ids] (default: the uris) identify items in playlist events, so a
+  /// resolved stream URL still maps back to the library track.
+  Future<void> open(List<String> uris, int index, {bool play = true, Duration? start, List<String>? ids});
 
   /// Queue editing. [move] uses *final index* semantics.
-  Future<void> add(String uri);
+  Future<void> add(String uri, {String? id});
   Future<void> remove(int index);
   Future<void> move(int from, int to);
 
@@ -76,14 +78,14 @@ class MpvEngine implements MediaEngine {
       ));
 
   @override
-  Future<void> open(List<String> uris, int index, {bool play = true, Duration? start}) => _p.open(
+  Future<void> open(List<String> uris, int index, {bool play = true, Duration? start, List<String>? ids}) => _p.open(
       Playlist([
         for (var i = 0; i < uris.length; i++)
-          Media(uris[i], extras: {'id': uris[i]}, start: i == index ? start : null),
+          Media(uris[i], extras: {'id': ids?[i] ?? uris[i]}, start: i == index ? start : null),
       ], index: index),
       play: play);
   @override
-  Future<void> add(String uri) => _p.add(Media(uri, extras: {'id': uri}));
+  Future<void> add(String uri, {String? id}) => _p.add(Media(uri, extras: {'id': id ?? uri}));
   @override
   Future<void> remove(int index) => _p.remove(index);
   @override

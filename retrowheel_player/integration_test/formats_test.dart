@@ -15,6 +15,10 @@ import 'package:retrowheel/core/media_formats.dart';
 import 'package:retrowheel/library/fs_scan.dart';
 import 'package:retrowheel/library/track.dart';
 import 'package:retrowheel/player/playback_controller.dart';
+import 'package:retrowheel/devices/hub_client.dart';
+import 'package:retrowheel/devices/hub_server.dart';
+import 'package:retrowheel/devices/identity.dart';
+import 'dart:io';
 
 const mediaDir = String.fromEnvironment('MEDIA_DIR');
 
@@ -102,5 +106,38 @@ void main() {
     debugPrint('GAPLESS index=${pb.index} err=${pb.error}');
     expect(pb.index, 1);
     await tester.runAsync(() => pb.stop());
+  });
+
+  testWidgets('hub streaming: real libmpv plays an authorized hub stream and seeks via Range', (tester) async {
+    final tmp = await Directory.systemTemp.createTemp('rwit');
+    final hub = HubServer(dataDir: tmp.path, musicDirs: [mediaDir], port: 0, name: 'IT Hub');
+    final pb = PlaybackController();
+    await tester.runAsync(() async {
+      await hub.start(address: InternetAddress.loopbackIPv4);
+      final client = HubClient(await DeviceIdentity.generate());
+      final link = await client.pair('http://127.0.0.1:${hub.boundPort}', hub.newPairingCode().code, name: 'IT', type: 'desktop');
+      final lib = await client.call(link, 'GET', '/library');
+      final mp3 = (lib['tracks'] as List).cast<Map>().firstWhere((t) => t['ext'] == 'mp3');
+      final tok = await client.streamToken(link);
+      final track = tracks.firstWhere((t) => t.stableId == mp3['id']);
+      pb.resolveUri = (_) => HubClient.streamUrl(link.addresses.first, mp3['id'] as String, tok);
+      await pb.playQueue([track], 0);
+    });
+    var ok = false;
+    for (var i = 0; i < 60 && !ok; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      ok = pb.position.value > const Duration(milliseconds: 600) && pb.duration > Duration.zero;
+    }
+    debugPrint('HUB STREAM pos=${pb.position.value} dur=${pb.duration} err=${pb.error}');
+    expect(ok, isTrue);
+    await tester.runAsync(() => pb.seek(const Duration(milliseconds: 2200)));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
+    debugPrint('HUB SEEK pos=${pb.position.value}');
+    expect(pb.position.value, greaterThan(const Duration(milliseconds: 2000)));
+    await tester.runAsync(() async {
+      await pb.stop();
+      await hub.stop();
+      await tmp.delete(recursive: true);
+    });
   });
 }

@@ -4,7 +4,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'app_services.dart';
+import 'brain/credentials.dart';
+import 'brain/executor.dart';
+import 'devices/device_api.dart';
+import 'devices/devices.dart';
 import 'insights/insights_service.dart';
+import 'library/fs_scan.dart' show appSupportDir;
 import 'player/playback_persistence.dart';
 import 'player/system_media.dart';
 
@@ -19,6 +24,22 @@ Future<void> main() async {
   await persistence.restore();
   persistence.start();
   services.get<InsightsService>().startScheduler();
+  // Devices, hub, downloads (native only; the web build gets a stub).
+  final devices = DeviceService(
+    library: services.library,
+    playback: services.playback,
+    playlists: services.playlists,
+    credentials: SecureCredentialStore(),
+    prefs: prefs,
+    appDir: await appSupportDir(),
+  );
+  try {
+    await devices.init();
+    services.register<DeviceApi>(devices);
+    services.get<ToolExecutor>().devices = devices;
+  } catch (e) {
+    debugPrint('Devices unavailable: $e');
+  }
   // Audio processing preferences: applied lazily once the engine exists.
   if (services.playback.hasMedia) await services.playback.applyAudio(services.settings.audio);
   runApp(RetroWheelApp(services: services));

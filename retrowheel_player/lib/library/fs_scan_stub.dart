@@ -15,3 +15,5 @@ Future<String?> persistPickedFile(String sourcePath, String name) async => sourc
 Future<Uint8List?> readArtwork(String uri) async => null;
 
 Future<(String, String)?> readLyricsRaw(String uri) async => null;
+
+Future<String> appSupportDir() async => '';

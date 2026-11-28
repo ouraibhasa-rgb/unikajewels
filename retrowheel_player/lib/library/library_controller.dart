@@ -160,6 +160,18 @@ class LibraryController extends ChangeNotifier {
     _changed();
   }
 
+  /// Replaces every track whose uri starts with [prefix] (one remote
+  /// source, e.g. a hub) with [tracks]. Local files are untouched.
+  void replaceSource(String prefix, List<Track> tracks) {
+    final keepAdded = {for (final e in _byUri.entries) if (e.key.startsWith(prefix)) e.key: e.value.addedAt};
+    _byUri.removeWhere((uri, _) => uri.startsWith(prefix));
+    for (final t in tracks) {
+      final at = keepAdded[t.uri];
+      _byUri[t.uri] = at == null ? t : t.withAddedAt(at);
+    }
+    _changed();
+  }
+
   void toggleFavorite(Track t) {
     if (!_favorites.remove(t.uri)) _favorites.add(t.uri);
     _changed();
