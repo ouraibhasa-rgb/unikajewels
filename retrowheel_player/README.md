@@ -7,11 +7,11 @@ Windows, Linux and Web**.
 
 | | |
 |---|---|
-| Playback engine | libmpv + FFmpeg (via `media_kit`), so it plays virtually every format |
+| Playback engine | libmpv + FFmpeg (via `media_kit`); formats below were checked on Linux, device playback still needs physical testing |
 | Audio | MP3, AAC/M4A, FLAC, ALAC, WAV, AIFF, OGG/Vorbis, Opus, WMA, APE, WavPack, DSD (DSF/DFF), AC3/DTS, MKA, AMR, MIDI and more |
 | Video | MP4, MKV, WebM, AVI, MOV, WMV, FLV, TS/M2TS, MPEG/VOB, 3GP, OGV, RMVB, HEVC/AV1/VP9 streams and more |
-| Ads / tracking | None. The Android release build has no INTERNET permission |
-| Themes | 11 presets + every colour slot customizable (HSV editor driven by the wheel or touch) |
+| Ads / tracking / purchases | None. Network is used only for features you turn on (hub, Subsonic, Link & Play, online lyrics) |
+| Themes | Presets incl. Classic Silver, Midnight, Monochrome, High Contrast; Glass; album-colour accents; custom colours; Winamp classic skin colours; per-zone backgrounds |
 
 ## What's in it
 
@@ -26,6 +26,9 @@ Windows, Linux and Web**.
 | Sleep timer, gapless, ReplayGain, normalization, EQ | Now Playing options, Settings › Audio |
 | Text size, reduce motion, high contrast | Settings › Accessibility |
 | Music Brain (built-in, offline, no account or API key) | Music Brain, Settings › Music Brain |
+| Library Health (missing/unreadable/damaged files, locate, remove), Welcome with CC0 sample music | Settings › Library Health, Settings › Welcome & Help |
+| Link & Play (TV plays, phone controls; opt-in), TV layout with D-pad | My Devices › a device › Link & Play; Settings › Appearance › TV Layout |
+| Winamp classic skins (.wsz colours), backgrounds for display/app/side panel, theme undo | Themes › Winamp Skins, Themes › Backgrounds |
 | Lyrics: import .lrc/.txt, paste, or find online (LRCLIB, opt-in); linked to the song | Song options › Add Lyrics…, Now Playing options, Lyrics screen (center) |
 | Open-source licences (incl. mpv/FFmpeg LGPL texts and source offer) | Settings › Open-Source Licences |
 | My Devices: pair a hub, play here, continue on another device, remote control, downloads, Prepare for Travel, Subsonic | Settings › My Devices, Now Playing › Play On… |
@@ -50,7 +53,7 @@ dart build cli -t bin/hub.dart -o build/hub              # native bundle: build/
 "✓" means implemented for that platform; only Linux and web were run here.
 See docs/VERIFICATION.md for exactly what was tested.
 
-Docs: `docs/VERIFICATION.md` (what was tested), `docs/DEPENDENCIES.md`
+Docs: `docs/RELEASE.md` (release candidate checklist, store drafts, rollout), `docs/TEST_MATRIX.md`, `docs/REVIEW.md` (feature review), `docs/NAMING.md`, `docs/TV.md`, `docs/VERIFICATION.md` (what was tested), `docs/DEPENDENCIES.md`
 (licences, incl. the LGPL note for libmpv/FFmpeg), `docs/BACKEND.md`
 (relay, cloud library, operating costs),
 `.env.example`, `PRIVACY.md`.

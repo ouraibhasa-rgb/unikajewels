@@ -9,8 +9,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
-    <!-- Network is used only for features the user turns on: their own AI
-         provider (Music Brain), paired devices and a Personal Music Hub.
+    <!-- Network is used only for features the user turns on: paired
+         devices, a Personal Music Hub, Subsonic servers and online lyrics.
          No ads, no analytics. Local playback never needs the network. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>

@@ -13,6 +13,7 @@ import 'widgets/format.dart';
 import 'expanded_panel.dart';
 import 'glass.dart';
 import 'backgrounds.dart';
+import '../core/branding.dart';
 
 /// The device: a display above (or beside) a click wheel. Adapts to any
 /// size from small phones to tablets, desktops, foldables and landscape.
@@ -104,7 +105,7 @@ class _PlayerShellState extends State<PlayerShell> {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    s.nav.licensesOpener = () => showLicensePage(context: context, applicationName: 'RetroWheel', applicationVersion: appVersion);
+    s.nav.licensesOpener = () => showLicensePage(context: context, applicationName: appName, applicationVersion: appVersion);
     return ListenableBuilder(
       listenable: s.nav,
       builder: (context, _) {

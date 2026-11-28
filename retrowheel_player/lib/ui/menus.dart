@@ -17,8 +17,9 @@ import 'devices_pages.dart';
 import 'library_pages.dart';
 import 'look_pages.dart';
 import '../library/library_health.dart';
+import '../core/branding.dart';
 
-const appVersion = '1.0.0';
+const appVersion = '1.1.0';
 
 bool get _isIOS => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
@@ -34,7 +35,7 @@ void openNowPlaying(AppServices s) {
   s.nav.push(NowPlayingPage());
 }
 
-MenuPage rootMenu() => MenuPage('RetroWheel', (s) => [
+MenuPage rootMenu() => MenuPage(appName, (s) => [
       MenuEntry('Music', chevron: true, onSelect: () => s.nav.push(musicMenu())),
       MenuEntry('Videos', chevron: true, onSelect: () => s.nav.push(videosMenu())),
       MenuEntry('Shuffle Songs', onSelect: () {
@@ -193,7 +194,7 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
     });
 
 TextPage aboutPage() => TextPage('About', [
-      'RetroWheel $appVersion',
+      '$appName $appVersion',
       'A click-wheel music & video player. No ads. No tracking. No accounts. Your files never leave your device.',
       'Plays MP3, AAC, M4A, FLAC, ALAC, WAV, AIFF, OGG, Opus, WMA, APE, WavPack, DSD and more; MP4, MKV, WebM, AVI, MOV, WMV, FLV, TS/M2TS, MPEG, 3GP and more — powered by libmpv & FFmpeg.',
       'Controls: drag around the wheel to scroll. Center selects; long-press center for options (Play Next, Add to Playlist, Favorites, Lyrics). MENU goes back. ⏮ ⏭ skip, hold to seek. On Now Playing press center to scrub.',

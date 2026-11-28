@@ -2,20 +2,45 @@
 
 Environment: Linux x86_64 cloud container, Flutter 3.50.1 / Dart 3.x,
 system libmpv 0.37 for desktop tests. No physical phones, no iOS/macOS
-hardware, no emulator (no KVM), no second network.
+hardware, no emulator (no KVM), no TV, no second network. Last run: 28 Nov 2026, version 1.1.0+2.
 
 ## 1. Automated checks (run, passing)
 
 | Check | Result |
 |---|---|
 | `flutter analyze` | 0 issues |
-| `flutter test` | **231 passed, 0 failed** |
+| `flutter test` | **261 passed, 0 failed** |
 | Real-engine integration test on Linux (`integration_test/formats_test.dart`, Xvfb + PulseAudio null sink) | 4/4 passed |
 | Web release build (`flutter build web`) | builds; demo loads and plays in headless Chromium with 0 console errors and 0 external requests |
-| Android release build (`flutter build apk --split-per-abi`) | builds (arm64 37.9 MB, armv7 35.1 MB, x86_64 42.7 MB) |
+| Android release build (`flutter build apk --split-per-abi`) | builds (arm64 39.9 MB, armv7 37.2 MB, x86_64 44.7 MB), unsigned locally |
 | iOS, macOS, Windows, Linux, Web builds | built by GitHub Actions CI on every push (iOS unsigned) |
 
-### What the 226 tests cover
+### Added in 1.1 (release candidate)
+
+- **External AI removed**: no provider code or endpoints remain (a test
+  scans `lib/` for AI endpoints); upgrade migration deletes saved provider
+  keys and AI settings but keeps device keys.
+- **Library Health** (real temp files): missing, empty, storage unmounted,
+  playback failure recorded against the right song, relink keeps
+  favourites/playlists, remove never deletes files, issues persist;
+  rescans keep songs on unavailable storage.
+- **Welcome**: shown once on a fresh install, skipped for upgrades; sample
+  music adds no invented history and is removable.
+- **Mixes**: custom weekly time via the UI, freshness lowers overlap with
+  the previous version, plays bucketed by local hour across time zones.
+- **Link & Play** (real hub on 127.0.0.1): validation, guest limits,
+  duplicate ids applied once, expiry, stale queue edits refused, acks
+  visible only to the sender, rate limits (429), out-of-order state
+  ignored, end-to-end play on the player, controller revoked → music keeps
+  playing; opt-in default off.
+- **TV layout**: auto on TV, D-pad, hold-OK options, dimming and wake.
+- **Skins**: colour mapping, contrast fixes, refusal of traversal paths,
+  drive paths, DLL/MAKI files, too many entries, modern skins, oversized
+  or invalid bitmaps, high-ratio and lying-size zip bombs.
+- **Backgrounds**: image validation, per-zone persistence and reset,
+  playback/queue/navigation unchanged by look changes, theme undo.
+
+### What the earlier tests cover
 
 - **Classic UI preserved**: root menu, wheel rotation (circular drag), tap
   zones, keyboard/remote keys, touch rows, 9 device sizes + 200% text, every
@@ -73,7 +98,17 @@ hardware, no emulator (no KVM), no second network.
   playing; the next track starts gaplessly without error.
 - Hub streaming: an authorized hub stream plays and seeks via HTTP Range.
 
-### Recommendation backtest (`dart run tool/backtest.dart`)
+### Recommendation backtest (`dart run tool/backtest.dart`, rerun 28 Nov 2026)
+
+New columns: *rediscover* (share of picks not played in the month before
+the split that were then played) and *overlap* (share also in the previous
+refresh). The next balanced refresh overlapped 52/56/64% with the first
+(freshness Medium) while keeping a 60–64% hit rate. Forgotten Favourites
+scores low (16–32%) on this 120-day synthetic history because few songs
+have a 60-day gap; that strategy is untested on realistic long histories.
+Rediscovery counts are based on very few songs per seed and are noisy.
+
+### Earlier backtest summary
 
 Synthetic, non-personal listener with a taste change; recommendations built
 from the first 80% of history, scored on the last 20% (no future data).
@@ -97,6 +132,7 @@ behaviour on synthetic data; they say nothing about mood or satisfaction.
 ## 2. Mocked (logic verified, live integration NOT verified)
 
 - OpenSubsonic (mock server)
+- Link & Play between two real devices (hub on loopback only)
 
 ## 3. Not tested here
 
@@ -108,3 +144,11 @@ behaviour on synthetic data; they say nothing about mood or satisfaction.
   multicast entitlement.
 - The Claude Artifact rendering inside the Claude viewer (published; local
   wrapped copy loads, but the viewer's CSP for WebAssembly is unverified).
+- Android TV / Google TV hardware (TV layout tested as a widget only);
+  Samsung Tizen and LG webOS clients are not built.
+- Screen readers (TalkBack, VoiceOver) on real devices.
+- Real Winamp skins from the wild (tests use generated skins).
+- Large libraries (10,000+ songs), memory and battery over long sessions.
+- The Linux integration test needed a local-only change: GitHub downloads
+  are blocked in this sandbox, so mimalloc was linked from the system for
+  that run (not committed). CI uses the normal static build.

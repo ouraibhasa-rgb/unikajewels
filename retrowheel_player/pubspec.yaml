@@ -1,7 +1,7 @@
 name: retrowheel
 description: "RetroWheel - an ad-free click-wheel music & video player for every platform."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.8.0

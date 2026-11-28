@@ -16,10 +16,11 @@ constraints in `pubspec.yaml`; `pubspec.lock` pins exact versions.
 | path | Path handling | — | BSD-3 | All | — | — |
 | material_ui | Flutter 3.50's decoupled Material widgets | — | BSD-3 | All | — | — |
 | crypto | SHA-1/SHA-256/HMAC/MD5 (stable ids, integrity checks, stream tokens, Subsonic salted token) | cryptography (also used) | BSD-3 | All | none | MD5 only where the Subsonic protocol requires it |
-| http | HTTP client for AI providers, hub API, Subsonic | dio | BSD-3 | All | — | TLS via platform |
+| http | HTTP client for the hub API, Subsonic and LRCLIB lyrics | dio | BSD-3 | All | — | TLS via platform |
 | flutter_secure_storage | Subsonic password, device private key | — | BSD-3 | Android (Keystore-backed), iOS/macOS Keychain, Linux libsecret, Windows DPAPI; **not used on web** | Linux build needs `libsecret-1-dev` | Keys never synced or logged |
 | cryptography | Ed25519 device identity and request signatures | pointycastle | Apache-2.0 | All (pure Dart) | none | Pure-Dart implementation, adequate for signatures at this request rate |
 | connectivity_plus | "Download on Wi-Fi only" | — | BSD-3 | All | — | — |
+| archive | Inflate (DEFLATE) for Winamp skin import; zip structure is parsed by our own strict reader | dart:io ZLibDecoder (not on web) | MIT | All (pure Dart) | none | Output is capped per entry; skins are never written to disk or executed |
 | integration_test (dev) | Real-engine tests on a desktop/device | — | BSD-3 | — | — | Excluded from release builds |
 | fake_async (dev) | Deterministic timer tests | — | Apache-2.0 | — | — | — |
 

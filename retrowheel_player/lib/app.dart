@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'nav/nav.dart';
 import 'ui/shell.dart';
+import 'core/branding.dart';
 
 class RetroWheelApp extends StatelessWidget {
   const RetroWheelApp({super.key, required this.services});
@@ -18,7 +19,7 @@ class RetroWheelApp extends StatelessWidget {
         builder: (context, _) {
           final t = services.theme.theme;
           return MaterialApp(
-            title: 'RetroWheel',
+            title: appName,
             debugShowCheckedModeBanner: false,
             theme: ThemeData(
               useMaterial3: true,

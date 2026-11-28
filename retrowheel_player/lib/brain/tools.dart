@@ -1,4 +1,4 @@
-/// The only actions an AI provider may request. Everything is validated
+/// The only actions Music Brain may take. Everything is validated
 /// against the real library before execution; nothing here can delete
 /// files, overwrite metadata, spend money or run commands.
 library;
