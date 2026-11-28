@@ -29,6 +29,8 @@ class Sim {
 Track song(String id, {int dur = 200000, String artist = 'A'}) =>
     Track(uri: '/$id.mp3', title: id, artist: artist, album: 'Al', kind: MediaKind.audio, durationMs: dur);
 
+ListeningProfile _profile(List<ListenSession> s) => ListeningProfile()..update(s, const [], generation: 0);
+
 ListenSession ls(Object track, int startDay, {int listened = 180000, int covered = 180000, int dur = 200000, String ended = 'end', int hour = 20, String app = 'a', bool r1 = false, String? mood, int minuteOffset = 0}) =>
     ListenSession(
       id: '${track is Track ? track.title : track}-$startDay-$hour-$minuteOffset-$app',
@@ -372,10 +374,57 @@ void main() {
       final latest = p.tracks.values.map((s) => s.lastPlayed).reduce((a, b) => a > b ? a : b);
       expect(latest, lessThan(split), reason: 'profile only sees pre-split history');
       final res = bt.run();
-      expect(res.map((m) => m.name), ['shuffle', 'most-played', 'recent', 'balanced-mix']);
-      final mix = res.last, shuffle = res.first;
+      expect(res.map((m) => m.name).take(4), ['shuffle', 'most-played', 'recent', 'balanced-mix']);
+      final mix = res[3], shuffle = res.first;
       expect(mix.hitRate, greaterThan(shuffle.hitRate));
       expect(mix.artistVariety, greaterThan(res[1].artistVariety), reason: 'more varied than most-played');
+    });
+
+    test('freshness: the next refresh overlaps less with the last one; rediscovery is measured', () {
+      final data = syntheticHistory(seed: 4, days: 80);
+      final split = data.sessions[(data.sessions.length * 0.75).floor()].startedAtUtc;
+      final res = {for (final m in Backtest(data.library, data.sessions, split).run()) m.name: m};
+      expect(res.keys, containsAll(['balanced-next', 'forgotten-favs']));
+      expect(res['balanced-next']!.overlapWithPrevious, lessThan(0.8), reason: 'not the same small set again');
+      for (final m in res.values) {
+        expect(m.rediscovery, inInclusiveRange(0, 1));
+      }
+      // Print for the verification report (synthetic, not user satisfaction).
+      // ignore: avoid_print
+      for (final m in res.values) {
+        print(m); // ignore: avoid_print
+      }
+    });
+
+    test('freshness setting reduces repeats without dropping explanations', () {
+      final lib = [for (var i = 0; i < 40; i++) song('f$i', artist: 'Ar${i % 10}')];
+      final s = [for (var d = 0; d < 20; d++) for (var i = 0; i < 40; i += 3) ls(lib[i], d, app: 'x$d', minuteOffset: i)];
+      final p = _profile(s);
+      List<String> build(double fresh, Map<String, int> recent) => Recommender(profile: p, favorites: const {})
+          .build(MixKind.balanced, lib, DateTime(2026, 2, 1, 20), RecOptions(size: 10, seed: 3, freshness: fresh, recentlyMixed: recent))
+          .items
+          .map((r) => r.track.stableId)
+          .toList();
+      final first = build(0.5, const {});
+      final recent = {for (final id in first) id: 2};
+      int overlap(List<String> l) => l.where(first.contains).length;
+      expect(overlap(build(1.0, recent)), lessThan(overlap(build(0.0, recent))));
+      expect(overlap(build(0.0, recent)), first.length, reason: 'freshness off = same picks');
+    });
+
+    test('time zones: plays are bucketed by the local hour they happened', () {
+      final t = song('tz');
+      // 01:30 UTC with +05:30 = 07:00 local.
+      final s = [
+        for (var d = 0; d < 6; d++)
+          ListenSession(
+            id: 'tz$d', trackId: t.stableId,
+            startedAtUtc: DateTime.utc(2026, 1, 1 + d, 1, 30).millisecondsSinceEpoch,
+            tzOffsetMin: 330, listenedMs: 190000, coveredMs: 190000, durationMs: 200000, endedBy: 'end', appSession: 'tz$d'),
+      ];
+      final st = _profile(s).tracks[t.stableId]!;
+      expect(st.hours[7], 6);
+      expect(st.hours[1], 0);
     });
   });
 }

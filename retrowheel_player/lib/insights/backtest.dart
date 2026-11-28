@@ -7,7 +7,8 @@ import 'profile.dart';
 import 'recommender.dart';
 
 class BacktestMetrics {
-  BacktestMetrics(this.name, this.hitRate, this.completedRate, this.skipRate, this.repetition, this.artistVariety, this.n);
+  BacktestMetrics(this.name, this.hitRate, this.completedRate, this.skipRate, this.repetition, this.artistVariety, this.n,
+      {this.rediscovery = 0, this.overlapWithPrevious = 0});
   final String name;
 
   /// Share of recommended tracks the listener actually played later.
@@ -26,10 +27,19 @@ class BacktestMetrics {
   final double artistVariety;
   final int n;
 
+  /// Share of recommendations not played in the 30 days before the split
+  /// that the listener then played (qualifying) afterwards.
+  final double rediscovery;
+
+  /// Share of this list that was also in the previous refresh (lower =
+  /// fresher). Only measured for strategies that refresh.
+  final double overlapWithPrevious;
+
   @override
   String toString() =>
       '${name.padRight(14)} hit ${(hitRate * 100).toStringAsFixed(1).padLeft(5)}%  complete ${(completedRate * 100).toStringAsFixed(1).padLeft(5)}%  '
-      'early-skip ${(skipRate * 100).toStringAsFixed(1).padLeft(5)}%  repeat ${(repetition * 100).toStringAsFixed(1).padLeft(5)}%  variety ${artistVariety.toStringAsFixed(2)}  (n=$n)';
+      'early-skip ${(skipRate * 100).toStringAsFixed(1).padLeft(5)}%  repeat ${(repetition * 100).toStringAsFixed(1).padLeft(5)}%  variety ${artistVariety.toStringAsFixed(2)}  '
+      'rediscover ${(rediscovery * 100).toStringAsFixed(1).padLeft(5)}%  overlap ${(overlapWithPrevious * 100).toStringAsFixed(1).padLeft(5)}%  (n=$n)';
 }
 
 /// Time-split evaluation: build recommendations from history strictly
@@ -50,7 +60,7 @@ class Backtest {
 
   ListeningProfile trainProfile() => ListeningProfile()..update(train, const [], generation: 0);
 
-  BacktestMetrics evaluate(String name, List<Track> recs) {
+  BacktestMetrics evaluate(String name, List<Track> recs, {List<Track>? previous}) {
     final ids = {for (final t in recs) t.stableId};
     final later = test.where((s) => ids.contains(s.trackId)).toList();
     final hit = ids.where((id) => later.any((s) => s.trackId == id && rules.qualifies(s))).length;
@@ -60,6 +70,11 @@ class Backtest {
     final recent = {for (final s in train.where((s) => s.startedAtUtc >= weekBefore)) s.trackId};
     final rep = ids.where(recent.contains).length;
     final artists = recs.map((t) => t.displayArtist).toSet().length;
+    final monthBefore = splitUtc - 30 * 86400000;
+    final lastMonth = {for (final s in train.where((s) => s.startedAtUtc >= monthBefore)) s.trackId};
+    final dormant = ids.where((id) => !lastMonth.contains(id)).toList();
+    final rediscovered = dormant.where((id) => later.any((s) => s.trackId == id && rules.qualifies(s))).length;
+    final prevIds = previous == null ? null : {for (final t in previous) t.stableId};
     return BacktestMetrics(
       name,
       ids.isEmpty ? 0 : hit / ids.length,
@@ -68,6 +83,8 @@ class Backtest {
       ids.isEmpty ? 0 : rep / ids.length,
       recs.isEmpty ? 0 : artists / recs.length,
       recs.length,
+      rediscovery: dormant.isEmpty ? 0 : rediscovered / dormant.length,
+      overlapWithPrevious: prevIds == null || ids.isEmpty ? 0 : ids.where(prevIds.contains).length / ids.length,
     );
   }
 
@@ -81,16 +98,23 @@ class Backtest {
     final recentlyPlayed = List.of(audio)
       ..sort((a, b) => (profile.tracks[b.stableId]?.lastPlayed ?? 0).compareTo(profile.tracks[a.stableId]?.lastPlayed ?? 0));
     final nowLocal = DateTime.fromMillisecondsSinceEpoch(splitUtc, isUtc: true);
-    final rec = Recommender(profile: profile, favorites: favorites)
-        .build(MixKind.balanced, audio, nowLocal, RecOptions(size: k, seed: seed))
-        .items
-        .map((r) => r.track)
-        .toList();
+    List<Track> mix(MixKind kind, {int seedOffset = 0, Map<String, int> recent = const {}, double freshness = 0.5}) =>
+        Recommender(profile: profile, favorites: favorites)
+            .build(kind, audio, nowLocal, RecOptions(size: k, seed: seed + seedOffset, recentlyMixed: recent, freshness: freshness))
+            .items
+            .map((r) => r.track)
+            .toList();
+    final rec = mix(MixKind.balanced);
+    // A second refresh the next day, with the freshness rule applied.
+    final next = mix(MixKind.balanced, seedOffset: 1, recent: {for (final t in rec) t.stableId: 1});
+    final forgotten = mix(MixKind.forgotten);
     return [
       evaluate('shuffle', shuffle),
       evaluate('most-played', mostPlayed.take(k).toList()),
       evaluate('recent', recentlyPlayed.take(k).toList()),
       evaluate('balanced-mix', rec),
+      evaluate('balanced-next', next, previous: rec),
+      evaluate('forgotten-favs', forgotten),
     ];
   }
 }

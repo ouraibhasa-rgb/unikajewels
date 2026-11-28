@@ -88,6 +88,7 @@ class MixStore extends ChangeNotifier {
 
   bool paused = false; // pause personalization
   double familiarity = 0.7;
+  double freshness = 0.5; // 0 low, 0.5 medium, 1 high
   int maxPerArtist = 3;
   String? mood; // selected mood for the Mood mix
   final Set<String> excludeTracks = {};
@@ -110,6 +111,7 @@ class MixStore extends ChangeNotifier {
       }
       paused = raw['paused'] == true;
       familiarity = (raw['fam'] is num) ? (raw['fam'] as num).toDouble().clamp(0, 1).toDouble() : 0.7;
+      freshness = (raw['fresh'] is num) ? (raw['fresh'] as num).toDouble().clamp(0, 1).toDouble() : 0.5;
       maxPerArtist = raw['mpa'] is int ? (raw['mpa'] as int).clamp(1, 50) : 3;
       mood = raw['mood'] as String?;
       excludeTracks.addAll(((raw['xt'] as List?) ?? const []).whereType<String>());
@@ -125,6 +127,7 @@ class MixStore extends ChangeNotifier {
           'mixes': {for (final e in _mixes.entries) e.key.name: e.value.toJson()},
           'paused': paused,
           'fam': familiarity,
+          'fresh': freshness,
           'mpa': maxPerArtist,
           'mood': mood,
           'xt': excludeTracks.toList(),
@@ -157,6 +160,11 @@ class MixStore extends ChangeNotifier {
         excludeTracks: {...excludeTracks, ...playlistTrackIds},
         excludeArtists: excludeArtists,
         mood: mood,
+        freshness: freshness,
+        recentlyMixed: {
+          for (final id in {...?st.current?.trackIds, ...?st.previous?.trackIds})
+            id: (st.current?.trackIds.contains(id) ?? false ? 1 : 0) + (st.previous?.trackIds.contains(id) ?? false ? 1 : 0),
+        },
       ),
     );
     final v = MixVersion(

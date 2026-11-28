@@ -132,8 +132,38 @@ MenuPage scheduleMenu(MixKind k) => MenuPage('Refresh Schedule', (s) {
         MenuEntry('Weekly (Monday 07:00)', checked: cur.kind == 'weekly', onSelect: () => set(const RefreshSchedule.weekly(weekday: 1, hour: 7))),
         for (final i in const [6, 12, 48])
           MenuEntry('Every $i hours', checked: cur.kind == 'interval' && cur.intervalHours == i, onSelect: () => set(RefreshSchedule.interval(i))),
+        MenuEntry('Custom Daily Time…', chevron: true, onSelect: () => s.nav.push(_hourPicker(k, (h) => _minutePicker(k, (m) => RefreshSchedule.daily(hour: h, minute: m))))),
+        MenuEntry('Custom Weekly…', chevron: true, onSelect: () => s.nav.push(_dayPicker(k))),
+        MenuEntry('Custom Interval…', chevron: true, onSelect: () => s.nav.push(MenuPage('Every…', (s) => [
+              for (final i in const [1, 2, 3, 4, 8, 24, 72, 168, 336])
+                MenuEntry(i < 24 ? 'Every $i hour${i == 1 ? '' : 's'}' : 'Every ${i ~/ 24} days', onSelect: () => _setAndClose(s, k, RefreshSchedule.interval(i), 2)),
+            ]))),
+        MenuEntry('Current: ${cur.label}'),
       ];
     });
+
+const _days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+void _setAndClose(AppServices s, MixKind k, RefreshSchedule r, int depth) {
+  _ins(s).mixes.setSchedule(k, r, DateTime.now().toUtc());
+  for (var i = 0; i < depth; i++) {
+    s.nav.back();
+  }
+  s.nav.toast('Refresh: ${r.label} (local time)');
+}
+
+MenuPage _dayPicker(MixKind k) => MenuPage('Day', (s) => [
+      for (var d = 1; d <= 7; d++)
+        MenuEntry(_days[d - 1], chevron: true, onSelect: () => s.nav.push(_hourPicker(k, (h) => _minutePicker(k, (m) => RefreshSchedule.weekly(weekday: d, hour: h, minute: m), depth: 4)))),
+    ]);
+
+MenuPage _hourPicker(MixKind k, MenuPage Function(int hour) next) => MenuPage('Hour', (s) => [
+      for (var h = 0; h < 24; h++) MenuEntry('${h.toString().padLeft(2, '0')}:__', chevron: true, onSelect: () => s.nav.push(next(h))),
+    ]);
+
+MenuPage _minutePicker(MixKind k, RefreshSchedule Function(int minute) make, {int depth = 3}) => MenuPage('Minute', (s) => [
+      for (var m = 0; m < 60; m += 5) MenuEntry(':${m.toString().padLeft(2, '0')}', onSelect: () => _setAndClose(s, k, make(m), depth)),
+    ]);
 
 MenuPage mixPrefsMenu() => MenuPage('Mix Preferences', (s) {
       final m = _ins(s).mixes;
@@ -146,6 +176,10 @@ MenuPage mixPrefsMenu() => MenuPage('Mix Preferences', (s) {
           const steps = [0.3, 0.5, 0.7, 0.9];
           final i = steps.indexWhere((x) => (x - m.familiarity).abs() < 0.05);
           m.familiarity = steps[(i + 1) % steps.length];
+          m.save();
+        }),
+        MenuEntry('Freshness (avoid repeats)', detail: m.freshness < 0.25 ? 'Low' : m.freshness < 0.75 ? 'Medium' : 'High', onSelect: () {
+          m.freshness = m.freshness < 0.25 ? 0.5 : m.freshness < 0.75 ? 1.0 : 0.0;
           m.save();
         }),
         MenuEntry('Songs per Artist (max)', detail: '${m.maxPerArtist}', onSelect: () {

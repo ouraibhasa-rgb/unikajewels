@@ -27,7 +27,15 @@ class RecOptions {
     this.mood,
     this.targetMinutes,
     this.seed,
+    this.freshness = 0.5,
+    this.recentlyMixed = const {},
   });
+
+  /// 0 = repeats are fine, 1 = strongly avoid songs this mix showed lately.
+  final double freshness;
+
+  /// stable id → how many of the last mix versions included it.
+  final Map<String, int> recentlyMixed;
 
   final int size;
 
@@ -87,7 +95,11 @@ class Recommender {
     final scored = <Rec>[];
     for (final t in candidates) {
       final r = _score(kind, t, profile.tracks[t.stableId], nowLocal, nowUtc, o, rng);
-      if (r != null) scored.add(r);
+      if (r == null) continue;
+      // Keep mixes from cycling the same small set: songs shown in recent
+      // versions lose score in proportion to the freshness setting.
+      final seen = o.recentlyMixed[t.stableId] ?? 0;
+      scored.add(seen == 0 ? r : Rec(r.track, r.score * (1 - o.freshness * 0.35 * seen.clamp(0, 2)), r.reason, confidence: r.confidence));
     }
     String? note;
     if (scored.length < min(o.size, candidates.length) ~/ 2 || sparse) {

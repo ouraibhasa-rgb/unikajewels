@@ -29,6 +29,23 @@ void main() {
     await settle(tester);
   });
 
+  testWidgets('custom refresh time and freshness from the UI', (tester) async {
+    final h = await pumpApp(tester);
+    await go(tester, h, 'Music');
+    await go(tester, h, 'Mixes');
+    await go(tester, h, 'Your Balanced Mix');
+    await go(tester, h, 'Refresh Schedule');
+    await go(tester, h, 'Custom Weekly…');
+    await go(tester, h, 'Friday');
+    await go(tester, h, '21:__');
+    await go(tester, h, ':45');
+    final st = h.services.get<InsightsService>().mixes[MixKind.balanced];
+    expect(st.schedule.label, 'Weekly, Fri 21:45');
+    expect(st.nextRunUtc, isNotNull);
+    expect(h.nav.top.title, 'Your Balanced Mix');
+    await settle(tester);
+  });
+
   testWidgets('feedback, private session, delete history from the UI', (tester) async {
     final h = await pumpApp(tester);
     final ins = h.services.get<InsightsService>();
