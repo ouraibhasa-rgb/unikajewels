@@ -159,13 +159,8 @@ class PlaybackController extends ChangeNotifier {
     final p = player;
     // Attach the video surface *before* opening, so the very first video
     // renders frames instead of starting audio-only.
-    if (_queue.any((t) => t.isVideo) && p.nativePlayer != null) {
-      try {
-        await videoController.platform.future.timeout(const Duration(seconds: 3));
-      } catch (_) {
-        // Surface not ready in time; playback still proceeds.
-      }
-    }
+    // (Creation is synchronous; the native texture attaches in the background.)
+    if (_queue.any((t) => t.isVideo) && p.nativePlayer != null) videoController;
     await p.setShuffle(false);
     await p.open([for (final t in _queue) t.uri], i);
     await _applyRepeat();

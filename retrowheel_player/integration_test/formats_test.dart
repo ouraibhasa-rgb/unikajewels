@@ -49,7 +49,9 @@ void main() {
     final failures = <String>[];
     for (final t in tracks) {
       final name = t.uri.split('/').last;
-      await tester.runAsync(() => pb.playQueue([t], 0));
+      // Don't block: like the real app, keep rendering frames while the
+      // engine opens the file (video surfaces initialise on a frame).
+      final opening = pb.playQueue([t], 0);
       final native = pb.player.nativePlayer!;
       bool videoOk() => !t.isVideo || ((native.state.width ?? 0) > 0);
       var ok = false;
@@ -61,6 +63,7 @@ void main() {
         ok = pb.duration > Duration.zero && pb.position.value > const Duration(milliseconds: 1500) &&
             pb.error == null && videoOk();
       }
+      await tester.runAsync(() => opening.timeout(const Duration(seconds: 2), onTimeout: () {}));
       final w = native.state.width;
       final line = '${ok ? 'PASS' : 'FAIL'} $name dur=${pb.duration.inMilliseconds}ms '
           'pos=${pb.position.value.inMilliseconds}ms video=${t.isVideo ? '${w}x${native.state.height}' : '-'} err=${pb.error}';

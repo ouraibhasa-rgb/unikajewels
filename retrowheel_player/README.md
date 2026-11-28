@@ -36,7 +36,8 @@ lib/
   theme/                         theme model, presets, persistence
   nav/nav.dart                   page stack driven by the wheel
   ui/                            shell (device), click wheel, pages, menus
-test/                            56 unit + widget tests (9 device sizes)
+test/                            58 unit + widget tests (9 device sizes)
+integration_test/                real libmpv playback test across formats
 store/                           Play Store icon (512) + feature graphic
 ```
 
@@ -44,9 +45,13 @@ store/                           Play Store icon (512) + feature graphic
 ```bash
 flutter pub get
 flutter analyze          # 0 issues
-flutter test             # 56 tests
+flutter test             # 58 tests
 flutter build apk --release        # sideload / test on a device
 flutter build appbundle --release  # upload to Play Console
+
+# Real-engine playback test (desktop; plays every file in a folder):
+flutter test integration_test/formats_test.dart -d linux \
+  --dart-define=MEDIA_DIR=/path/to/samples
 ```
 
 ### Release signing (required before uploading to Play)
