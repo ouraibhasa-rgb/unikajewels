@@ -36,6 +36,7 @@ class PlaybackController extends ChangeNotifier {
   bool _shuffle = false;
   LoopMode _repeat = LoopMode.off;
   String? _error;
+  Duration _errorAt = Duration.zero;
 
   /// High-frequency position updates live in their own notifier so the
   /// whole UI does not rebuild ~10x per second.
@@ -75,6 +76,13 @@ class PlaybackController extends ChangeNotifier {
       }),
       p.position.listen((v) {
         position.value = v;
+        // libmpv reports some recoverable problems (e.g. a hardware decoder
+        // probe failing before software fallback) as errors. If playback
+        // keeps advancing, the file is fine: clear the warning.
+        if (_error != null && v - _errorAt > const Duration(seconds: 1)) {
+          _error = null;
+          notifyListeners();
+        }
         _emitState();
       }),
       p.duration.listen((v) {
@@ -88,7 +96,11 @@ class PlaybackController extends ChangeNotifier {
       }),
       p.playlist.listen(_onPlaylist),
       p.error.listen((e) {
+        // Output-device hiccups (e.g. Bluetooth headset disconnecting) are
+        // not decode failures; don't flag the file as unplayable for them.
+        if (isDeviceError(e)) return;
         _error = e;
+        _errorAt = position.value;
         notifyListeners();
       }),
     ]);
@@ -115,6 +127,12 @@ class PlaybackController extends ChangeNotifier {
     notifyListeners();
   }
 
+  @visibleForTesting
+  static bool isDeviceError(String e) {
+    final l = e.toLowerCase();
+    return l.contains('audio device') || l.contains('audio output') || l.contains('ao:');
+  }
+
   DateTime _lastEmit = DateTime.fromMillisecondsSinceEpoch(0);
   void _emitState({bool force = false}) {
     final now = DateTime.now();
@@ -139,6 +157,15 @@ class PlaybackController extends ChangeNotifier {
     bridge?.onTrackChanged(current, _index, _queue);
     notifyListeners();
     final p = player;
+    // Attach the video surface *before* opening, so the very first video
+    // renders frames instead of starting audio-only.
+    if (_queue.any((t) => t.isVideo) && p.nativePlayer != null) {
+      try {
+        await videoController.platform.future.timeout(const Duration(seconds: 3));
+      } catch (_) {
+        // Surface not ready in time; playback still proceeds.
+      }
+    }
     await p.setShuffle(false);
     await p.open([for (final t in _queue) t.uri], i);
     await _applyRepeat();

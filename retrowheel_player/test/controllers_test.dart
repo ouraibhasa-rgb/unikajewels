@@ -159,6 +159,22 @@ void main() {
       expect(pb.error, isNull);
     });
 
+    test('audio-device errors do not mark a file unplayable', () async {
+      await pb.playQueue(songs, 0);
+      e.emitError('Could not open/initialize audio device -> no sound.');
+      expect(pb.error, isNull);
+    });
+
+    test('recoverable engine errors clear once playback advances', () async {
+      await pb.playQueue(songs, 0);
+      e.emitError('Could not open codec.');
+      expect(pb.error, isNotNull);
+      e.emitPosition(const Duration(milliseconds: 600));
+      expect(pb.error, isNotNull);
+      e.emitPosition(const Duration(milliseconds: 1500));
+      expect(pb.error, isNull);
+    });
+
     test('stop clears the queue', () async {
       await pb.playQueue(songs, 0);
       await pb.stop();

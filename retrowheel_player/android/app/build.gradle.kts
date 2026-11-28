@@ -19,7 +19,7 @@ val hasReleaseKey = signingValue("storeFile", "RW_KEYSTORE_PATH") != null
 
 android {
     namespace = "com.unika.retrowheel"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
