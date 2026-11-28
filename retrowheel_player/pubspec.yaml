@@ -1,0 +1,31 @@
+name: retrowheel
+description: "RetroWheel - an ad-free click-wheel music & video player for every platform."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  media_kit: ^1.2.6
+  media_kit_video: ^2.0.1
+  media_kit_libs_video: ^1.0.7
+  audio_service: ^0.18.19
+  audio_session: ^0.2.4
+  permission_handler: ^13.0.2
+  file_picker: ^13.4.1
+  shared_preferences: ^2.5.6
+  path_provider: ^2.1.6
+  audio_metadata_reader: ^1.8.1
+  path: ^1.9.1
+  material_ui: ^1.11.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

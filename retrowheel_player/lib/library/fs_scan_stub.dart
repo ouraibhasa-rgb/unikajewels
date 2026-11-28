@@ -1,0 +1,15 @@
+import 'dart:typed_data';
+
+import 'track.dart';
+
+/// Web: there is no file system to walk.
+Future<List<Track>> scanRoots(List<String> roots) async => const [];
+
+Future<List<String>> defaultScanRoots() async => const [];
+
+
+Future<bool> fileExists(String uri) async => true;
+
+Future<String?> persistPickedFile(String sourcePath, String name) async => sourcePath;
+
+Future<Uint8List?> readArtwork(String uri) async => null;
