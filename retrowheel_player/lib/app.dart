@@ -13,7 +13,7 @@ class RetroWheelApp extends StatelessWidget {
     return AppScope(
       services: services,
       child: ListenableBuilder(
-        listenable: services.theme,
+        listenable: Listenable.merge([services.theme, services.settings]),
         builder: (context, _) {
           final t = services.theme.theme;
           return MaterialApp(
@@ -23,6 +23,16 @@ class RetroWheelApp extends StatelessWidget {
               useMaterial3: true,
               colorScheme: ColorScheme.fromSeed(seedColor: t.accent, brightness: t.systemBrightness),
             ),
+            // Large-text setting multiplies (never overrides) the OS scale.
+            builder: (context, child) {
+              final mq = MediaQuery.of(context);
+              final scale = services.settings.textScale;
+              if (scale == 1.0) return child!;
+              return MediaQuery(
+                data: mq.copyWith(textScaler: TextScaler.linear(mq.textScaler.scale(1) * scale)),
+                child: child!,
+              );
+            },
             home: const PlayerShell(),
           );
         },

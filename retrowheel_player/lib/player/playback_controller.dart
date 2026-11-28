@@ -16,6 +16,129 @@ abstract class SystemMediaBridge {
   void onStateChanged({required bool playing, required Duration position, required Duration duration});
 }
 
+/// Receives fine-grained playback events (listening history, sync).
+abstract class PlaybackObserver {
+  void onPlaybackEvent(PlaybackEvent e);
+}
+
+enum PlaybackEventType { trackStart, play, pause, buffering, resumed, seek, ended, skip, stop }
+
+class PlaybackEvent {
+  const PlaybackEvent(this.type, this.track, this.position, {this.from, this.repeatOne = false});
+  final PlaybackEventType type;
+  final Track? track;
+  final Duration position;
+
+  /// For seeks: where the seek started.
+  final Duration? from;
+  final bool repeatOne;
+}
+
+/// Sleep timer: a fixed duration or "after the current track".
+class SleepTimerState {
+  const SleepTimerState({this.endsAt, this.endOfTrack = false});
+  final DateTime? endsAt;
+  final bool endOfTrack;
+  bool get active => endsAt != null || endOfTrack;
+}
+
+/// Audio processing options applied through libmpv properties. Each is
+/// only offered on engines that accept it (see [PlaybackController.applyAudio]).
+class AudioSettings {
+  const AudioSettings({this.gapless = true, this.replayGain = 'off', this.normalize = false, this.eq = 'flat'});
+  final bool gapless;
+  final String replayGain; // off | track | album
+  final bool normalize;
+  final String eq; // preset name, see [eqPresets]
+
+  static const eqPresets = <String, String>{
+    'flat': '',
+    'bass': 'equalizer=f=60:t=q:w=1:g=6,equalizer=f=150:t=q:w=1:g=3',
+    'treble': 'equalizer=f=8000:t=q:w=1:g=4,equalizer=f=14000:t=q:w=1:g=5',
+    'vocal': 'equalizer=f=250:t=q:w=1:g=-2,equalizer=f=2500:t=q:w=1:g=4',
+    'loudness': 'equalizer=f=60:t=q:w=1:g=4,equalizer=f=12000:t=q:w=1:g=3',
+  };
+
+  /// libmpv audio-filter chain for these settings.
+  String get filterChain {
+    final parts = <String>[
+      if (eqPresets[eq]?.isNotEmpty ?? false) eqPresets[eq]!,
+      if (normalize) 'dynaudnorm=f=250:g=15',
+    ];
+    return parts.isEmpty ? '' : 'lavfi=[${parts.join(',')}]';
+  }
+
+  AudioSettings copyWith({bool? gapless, String? replayGain, bool? normalize, String? eq}) => AudioSettings(
+        gapless: gapless ?? this.gapless,
+        replayGain: replayGain ?? this.replayGain,
+        normalize: normalize ?? this.normalize,
+        eq: eq ?? this.eq,
+      );
+
+  Map<String, Object?> toJson() => {'g': gapless, 'rg': replayGain, 'n': normalize, 'eq': eq};
+
+  static AudioSettings fromJson(Object? raw) {
+    if (raw is! Map) return const AudioSettings();
+    final rg = raw['rg'];
+    final eq = raw['eq'];
+    return AudioSettings(
+      gapless: raw['g'] != false,
+      replayGain: const {'off', 'track', 'album'}.contains(rg) ? rg as String : 'off',
+      normalize: raw['n'] == true,
+      eq: eqPresets.containsKey(eq) ? eq as String : 'flat',
+    );
+  }
+}
+
+/// Serializable snapshot to resume playback after a restart (and for
+/// handoff). Uses stable track ids — never file paths.
+class PlaybackSnapshot {
+  const PlaybackSnapshot({
+    required this.trackIds,
+    required this.index,
+    required this.position,
+    required this.shuffle,
+    required this.repeat,
+    required this.volume,
+    this.savedAt,
+  });
+
+  final List<String> trackIds;
+  final int index;
+  final Duration position;
+  final bool shuffle;
+  final LoopMode repeat;
+  final double volume;
+  final DateTime? savedAt;
+
+  Map<String, Object?> toJson() => {
+        'q': trackIds,
+        'i': index,
+        'p': position.inMilliseconds,
+        's': shuffle,
+        'r': repeat.name,
+        'v': volume,
+        'at': (savedAt ?? DateTime.now()).toUtc().toIso8601String(),
+      };
+
+  static PlaybackSnapshot? tryFromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final q = raw['q'], i = raw['i'], p = raw['p'];
+    if (q is! List || i is! int || p is! int) return null;
+    final ids = q.whereType<String>().toList();
+    if (ids.isEmpty) return null;
+    return PlaybackSnapshot(
+      trackIds: ids,
+      index: i.clamp(0, ids.length - 1),
+      position: Duration(milliseconds: p < 0 ? 0 : p),
+      shuffle: raw['s'] == true,
+      repeat: LoopMode.values.firstWhere((m) => m.name == raw['r'], orElse: () => LoopMode.off),
+      volume: raw['v'] is num ? (raw['v'] as num).toDouble().clamp(0, 100).toDouble() : 100,
+      savedAt: raw['at'] is String ? DateTime.tryParse(raw['at'] as String) : null,
+    );
+  }
+}
+
 /// Single source of truth for playback, backed by libmpv via media_kit,
 /// which decodes essentially every audio/video format (FFmpeg inside).
 class PlaybackController extends ChangeNotifier {
@@ -26,6 +149,19 @@ class PlaybackController extends ChangeNotifier {
   VideoController? _video;
   final List<StreamSubscription<dynamic>> _subs = [];
   SystemMediaBridge? bridge;
+  final List<PlaybackObserver> observers = [];
+
+  void _emit(PlaybackEventType type, {Duration? pos, Duration? from, Track? track}) {
+    if (observers.isEmpty) return;
+    final e = PlaybackEvent(type, track ?? current, pos ?? position.value, from: from, repeatOne: _repeat == LoopMode.one);
+    for (final o in List.of(observers)) {
+      try {
+        o.onPlaybackEvent(e);
+      } catch (_) {
+        // An observer must never break playback.
+      }
+    }
+  }
 
   List<Track> _queue = const [];
   int _index = -1;
@@ -66,15 +202,24 @@ class PlaybackController extends ChangeNotifier {
     final p = _factory();
     _subs.addAll([
       p.playing.listen((v) {
+        if (v != _playing && hasMedia) _emit(v ? PlaybackEventType.play : PlaybackEventType.pause);
         _playing = v;
         _emitState();
         notifyListeners();
       }),
       p.buffering.listen((v) {
+        if (v != _buffering && hasMedia) _emit(v ? PlaybackEventType.buffering : PlaybackEventType.resumed);
         _buffering = v;
         notifyListeners();
       }),
       p.position.listen((v) {
+        final prev = position.value;
+        if (!_seeking && _repeat == LoopMode.one && hasMedia && prev > const Duration(seconds: 2) &&
+            v < const Duration(milliseconds: 800) && _duration > Duration.zero) {
+          // Repeat-one wrapped around: the previous run ended naturally.
+          _emit(PlaybackEventType.ended, pos: _duration);
+          _emit(PlaybackEventType.trackStart, pos: Duration.zero);
+        }
         position.value = v;
         // libmpv reports some recoverable problems (e.g. a hardware decoder
         // probe failing before software fallback) as errors. If playback
@@ -107,10 +252,14 @@ class PlaybackController extends ChangeNotifier {
     return p;
   }
 
+  bool _userSkip = false;
+  bool _seeking = false;
+  final Map<String, Track> _pending = {}; // tracks added but not yet mirrored
+
   /// The engine owns queue order (it reorders on shuffle), so mirror it.
   void _onPlaylist(EnginePlaylist pl) {
     if (pl.ids.isEmpty) return;
-    final byId = {for (final t in _queue) t.uri: t};
+    final byId = {for (final t in _queue) t.uri: t, ..._pending};
     final mapped = <Track>[];
     for (final id in pl.ids) {
       final t = byId[id];
@@ -120,8 +269,22 @@ class PlaybackController extends ChangeNotifier {
     final changedOrder = !listEquals(mapped, _queue);
     final changedIndex = pl.index != _index;
     if (!changedOrder && !changedIndex) return;
+    final before = current;
     _queue = List.unmodifiable(mapped);
     _index = pl.index.clamp(0, _queue.length - 1);
+    if (current != before) {
+      if (before != null) {
+        // Natural end if we were within 2 s of the end; otherwise a skip.
+        final nearEnd = _duration > Duration.zero && _duration - position.value < const Duration(seconds: 2);
+        _emit(_userSkip || !nearEnd ? PlaybackEventType.skip : PlaybackEventType.ended, track: before);
+      }
+      _userSkip = false;
+      _emit(PlaybackEventType.trackStart, pos: Duration.zero);
+      if (_sleep.endOfTrack && before != null) {
+        _sleep = const SleepTimerState();
+        pause();
+      }
+    }
     if (changedIndex) _error = null;
     bridge?.onTrackChanged(current, _index, _queue);
     notifyListeners();
@@ -162,6 +325,7 @@ class PlaybackController extends ChangeNotifier {
     // (Creation is synchronous; the native texture attaches in the background.)
     if (_queue.any((t) => t.isVideo) && p.nativePlayer != null) videoController;
     await p.setShuffle(false);
+    _emit(PlaybackEventType.trackStart, pos: Duration.zero);
     await p.open([for (final t in _queue) t.uri], i);
     await _applyRepeat();
   }
@@ -181,6 +345,7 @@ class PlaybackController extends ChangeNotifier {
 
   Future<void> stop() async {
     if (_player == null) return;
+    if (hasMedia) _emit(PlaybackEventType.stop);
     await player.stop();
     _queue = const [];
     _index = -1;
@@ -191,6 +356,7 @@ class PlaybackController extends ChangeNotifier {
   Future<void> next() async {
     if (!hasMedia) return;
     if (_index >= _queue.length - 1 && _repeat == LoopMode.off) return;
+    _userSkip = true;
     await player.next();
   }
 
@@ -200,12 +366,14 @@ class PlaybackController extends ChangeNotifier {
     if (position.value > const Duration(seconds: 3) || _index == 0) {
       await player.seek(Duration.zero);
     } else {
+      _userSkip = true;
       await player.previous();
     }
   }
 
   Future<void> jumpTo(int i) async {
     if (i < 0 || i >= _queue.length) return;
+    if (i != _index) _userSkip = true;
     await player.jump(i);
   }
 
@@ -213,8 +381,15 @@ class PlaybackController extends ChangeNotifier {
     if (!hasMedia) return;
     final max = _duration > Duration.zero ? _duration : to;
     final clamped = to < Duration.zero ? Duration.zero : (to > max ? max : to);
+    final from = position.value;
+    _seeking = true;
     position.value = clamped;
-    await player.seek(clamped);
+    _emit(PlaybackEventType.seek, pos: clamped, from: from);
+    try {
+      await player.seek(clamped);
+    } finally {
+      _seeking = false;
+    }
   }
 
   Future<void> seekBy(Duration d) => seek(position.value + d);
@@ -246,8 +421,137 @@ class PlaybackController extends ChangeNotifier {
     });
   }
 
+  // ------------------------------------------------------------ queue edits
+  /// Inserts [tracks] right after the current item.
+  Future<void> playNext(List<Track> tracks) async {
+    if (tracks.isEmpty) return;
+    if (!hasMedia) return playQueue(tracks, 0);
+    for (final t in tracks) {
+      _pending[t.uri] = t;
+    }
+    // Capture positions up front: the mirrored queue may update mid-loop.
+    final base = _queue.length;
+    final insertAt = _index + 1;
+    for (var k = 0; k < tracks.length; k++) {
+      await player.add(tracks[k].uri);
+      await player.move(base + k, insertAt + k);
+    }
+    _pending.clear();
+  }
+
+  /// Appends [tracks] to the end of the queue.
+  Future<void> addToQueue(List<Track> tracks) async {
+    if (tracks.isEmpty) return;
+    if (!hasMedia) return playQueue(tracks, 0);
+    for (final t in tracks) {
+      _pending[t.uri] = t;
+      await player.add(t.uri);
+    }
+    _pending.clear();
+  }
+
+  Future<void> removeFromQueue(int i) async {
+    if (i < 0 || i >= _queue.length || i == _index) return; // never yank the playing item
+    await player.remove(i);
+  }
+
+  Future<void> moveInQueue(int from, int to) async {
+    if (from < 0 || from >= _queue.length || to < 0 || to >= _queue.length || from == to) return;
+    await player.move(from, to);
+  }
+
+  // ------------------------------------------------------------ sleep timer
+  SleepTimerState _sleep = const SleepTimerState();
+  Timer? _sleepTimer;
+  SleepTimerState get sleepTimer => _sleep;
+
+  void setSleepTimer(Duration? d, {bool endOfTrack = false, DateTime Function()? clock}) {
+    _sleepTimer?.cancel();
+    final now = (clock ?? DateTime.now)();
+    if (endOfTrack) {
+      _sleep = const SleepTimerState(endOfTrack: true);
+    } else if (d == null || d <= Duration.zero) {
+      _sleep = const SleepTimerState();
+    } else {
+      _sleep = SleepTimerState(endsAt: now.add(d));
+      _sleepTimer = Timer(d, () {
+        _sleep = const SleepTimerState();
+        pause();
+        notifyListeners();
+      });
+    }
+    notifyListeners();
+  }
+
+  // ------------------------------------------------------- audio settings
+  AudioSettings _audio = const AudioSettings();
+  AudioSettings get audio => _audio;
+
+  /// Which options the engine accepted on the last apply (verified, not assumed).
+  final Map<String, bool> audioSupport = {};
+
+  Future<void> applyAudio(AudioSettings a) async {
+    _audio = a;
+    final p = player;
+    audioSupport['gapless'] = await p.setOption('gapless-audio', a.gapless ? 'yes' : 'no');
+    audioSupport['replayGain'] = await p.setOption('replaygain', a.replayGain == 'off' ? 'no' : a.replayGain);
+    audioSupport['filters'] = await p.setOption('af', a.filterChain);
+    notifyListeners();
+  }
+
+  // ------------------------------------------------------- resume / handoff
+  PlaybackSnapshot? snapshot() {
+    if (!hasMedia) return null;
+    return PlaybackSnapshot(
+      trackIds: [for (final t in _queue) t.stableId],
+      index: _index,
+      position: position.value,
+      shuffle: _shuffle,
+      repeat: _repeat,
+      volume: _volume,
+      savedAt: DateTime.now(),
+    );
+  }
+
+  /// Restores a snapshot without starting playback (unless [play]).
+  /// Tracks that no longer resolve are dropped and reported.
+  Future<List<String>> restore(PlaybackSnapshot s, Track? Function(String id) resolve, {bool play = false}) async {
+    final tracks = <Track>[];
+    final missing = <String>[];
+    var idx = 0;
+    for (var i = 0; i < s.trackIds.length; i++) {
+      final t = resolve(s.trackIds[i]);
+      if (t == null) {
+        missing.add(s.trackIds[i]);
+        continue;
+      }
+      if (i == s.index) idx = tracks.length;
+      tracks.add(t);
+    }
+    if (tracks.isEmpty) return missing;
+    final currentMissing = missing.contains(s.trackIds[s.index]);
+    _queue = List.unmodifiable(tracks);
+    _index = idx.clamp(0, tracks.length - 1);
+    _repeat = s.repeat;
+    _volume = s.volume;
+    final start = currentMissing ? Duration.zero : s.position;
+    position.value = start;
+    bridge?.onTrackChanged(current, _index, _queue);
+    notifyListeners();
+    final p = player;
+    await p.open([for (final t in tracks) t.uri], _index, play: play, start: start > Duration.zero ? start : null);
+    await p.setVolume(_volume);
+    await _applyRepeat();
+    if (s.shuffle) {
+      _shuffle = true;
+      await p.setShuffle(true);
+    }
+    return missing;
+  }
+
   @override
   void dispose() {
+    _sleepTimer?.cancel();
     for (final s in _subs) {
       s.cancel();
     }

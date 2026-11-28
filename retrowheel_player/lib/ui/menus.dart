@@ -8,6 +8,7 @@ import 'pages/color_edit_page.dart';
 import 'pages/menu_page.dart';
 import 'pages/now_playing_page.dart';
 import 'pages/text_page.dart';
+import 'music_pages.dart';
 
 const appVersion = '1.0.0';
 
@@ -36,6 +37,7 @@ MenuPage rootMenu() => MenuPage('RetroWheel', (s) => [
         }
       }),
       if (s.playback.hasMedia) MenuEntry('Now Playing', chevron: true, onSelect: () => openNowPlaying(s)),
+      if (s.playback.hasMedia) MenuEntry('Up Next', chevron: true, detail: '${s.playback.queue.length}', onSelect: () => s.nav.push(queueMenu())),
       MenuEntry('Themes', chevron: true, onSelect: () => s.nav.push(themesMenu())),
       MenuEntry('Settings', chevron: true, onSelect: () => s.nav.push(settingsMenu())),
     ]);
@@ -49,11 +51,14 @@ MenuPage musicMenu() => MenuPage('Music', (s) {
       final lib = s.library;
       if (lib.songs.isEmpty) return _addMediaEntries(s);
       return [
+        MenuEntry('Search', chevron: true, icon: Icons.search_rounded, onSelect: () => s.nav.push(SearchPage())),
+        MenuEntry('Playlists', chevron: true, detail: '${s.playlists.playlists.length}', onSelect: () => s.nav.push(playlistsMenu())),
         MenuEntry('Songs', chevron: true, detail: '${lib.songs.length}', onSelect: () => s.nav.push(trackList('Songs', (s) => s.library.songs))),
         MenuEntry('Artists', chevron: true, onSelect: () => s.nav.push(groupMenu('Artists', (s) => s.library.artists))),
         MenuEntry('Albums', chevron: true, onSelect: () => s.nav.push(groupMenu('Albums', (s) => s.library.albums))),
+        MenuEntry('Genres', chevron: true, onSelect: () => s.nav.push(groupMenu('Genres', (s) => s.library.genres))),
         MenuEntry('Favorites', chevron: true, onSelect: () => s.nav.push(trackList('Favorites', (s) => s.library.favorites,
-            empty: 'Long-press the center button on Now Playing to add favorites'))),
+            empty: 'Long-press the center button on a song for options, including Add to Favorites'))),
         MenuEntry('Recently Added', chevron: true, onSelect: () => s.nav.push(trackList('Recently Added', (s) => s.library.recentlyAdded))),
       ];
     }, emptyHint: 'No music yet');
@@ -63,7 +68,7 @@ MenuPage videosMenu() => MenuPage('Videos', (s) {
       if (vids.isEmpty) return _addMediaEntries(s);
       return [
         for (var i = 0; i < vids.length; i++)
-          MenuEntry(vids[i].title, onSelect: () => playFrom(s, s.library.videos, i)),
+          MenuEntry(vids[i].title, onSelect: () => playFrom(s, s.library.videos, i), onLong: () => s.nav.push(trackOptions(vids[i]))),
       ];
     });
 
@@ -77,6 +82,7 @@ MenuPage trackList(String title, List<Track> Function(AppServices) source, {Stri
             list[i].title,
             icon: current == list[i] ? Icons.volume_up_rounded : null,
             onSelect: () => playFrom(s, source(s), i),
+            onLong: () => s.nav.push(trackOptions(list[i])),
           ),
       ];
     }, emptyHint: empty);
@@ -86,7 +92,8 @@ MenuPage groupMenu(String title, Map<String, List<Track>> Function(AppServices) 
       return [
         for (final e in groups.entries)
           MenuEntry(e.key, chevron: true, detail: '${e.value.length}',
-              onSelect: () => s.nav.push(trackList(e.key, (s) => source(s)[e.key] ?? const []))),
+              onSelect: () => s.nav.push(trackList(e.key, (s) => source(s)[e.key] ?? const [])),
+              onLong: () => s.nav.push(groupOptions(e.key, (s) => source(s)[e.key] ?? const []))),
       ];
     });
 
@@ -115,6 +122,9 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
         ..._addMediaEntries(s),
         if (!kIsWeb && !_isIOS)
           MenuEntry('Add Folder', icon: Icons.create_new_folder_outlined, onSelect: () => s.run(lib.addFolder)),
+        MenuEntry('Audio', chevron: true, onSelect: () => s.nav.push(audioMenu())),
+        MenuEntry('Sleep Timer', chevron: true, onSelect: () => s.nav.push(sleepMenu())),
+        MenuEntry('Accessibility', chevron: true, onSelect: () => s.nav.push(accessibilityMenu())),
         MenuEntry('Clicker', detail: th.clicker ? 'On' : 'Off', onSelect: () => th.setClicker(!th.clicker)),
         MenuEntry('Haptics', detail: th.haptics ? 'On' : 'Off', onSelect: () => th.setHaptics(!th.haptics)),
         MenuEntry('Library', detail: '${lib.songs.length} songs · ${lib.videos.length} videos'),
@@ -135,7 +145,7 @@ TextPage aboutPage() => TextPage('About', [
       'RetroWheel $appVersion',
       'A click-wheel music & video player. No ads. No tracking. No accounts. Your files never leave your device.',
       'Plays MP3, AAC, M4A, FLAC, ALAC, WAV, AIFF, OGG, Opus, WMA, APE, WavPack, DSD and more; MP4, MKV, WebM, AVI, MOV, WMV, FLV, TS/M2TS, MPEG, 3GP and more — powered by libmpv & FFmpeg.',
-      'Controls: drag around the wheel to scroll. Center selects. MENU goes back. ⏮ ⏭ skip, hold to seek. On Now Playing press center to scrub, long-press to favorite.',
+      'Controls: drag around the wheel to scroll. Center selects; long-press center for options (Play Next, Add to Playlist, Favorites, Lyrics). MENU goes back. ⏮ ⏭ skip, hold to seek. On Now Playing press center to scrub.',
       if (_isIOS) 'Tip: copy media into "On My iPhone › RetroWheel" with the Files app or Finder, then Scan Device.',
-      'Keyboard: arrows scroll, Enter selects, Esc/Backspace back, Space play/pause.',
+      'Keyboard: arrows scroll, Enter selects, Shift+Enter or the Menu key for options, Esc/Backspace back, Space play/pause.',
     ]);

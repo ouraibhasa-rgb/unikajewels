@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../core/settings.dart';
 import '../library/library_controller.dart';
+import '../library/playlist_store.dart';
 import '../player/playback_controller.dart';
 import '../theme/theme_controller.dart';
 
@@ -27,12 +29,27 @@ abstract class WheelPage {
 
 /// Everything a page may need, handed around as one object.
 class AppServices {
-  AppServices({required this.library, required this.playback, required this.theme});
+  AppServices({
+    required this.library,
+    required this.playback,
+    required this.theme,
+    required this.settings,
+    required this.playlists,
+  });
 
   final LibraryController library;
   final PlaybackController playback;
   final ThemeController theme;
+  final SettingsController settings;
+  final PlaylistStore playlists;
   late final NavController nav;
+
+  /// Feature modules attach here (insights, brain, devices) so pages can
+  /// reach them without widening every constructor.
+  final Map<Type, Object> _extras = {};
+  void register<T extends Object>(T service) => _extras[T] = service;
+  T? maybe<T extends Object>() => _extras[T] as T?;
+  T get<T extends Object>() => _extras[T]! as T;
 
   /// Runs a long action and toasts its result line.
   Future<void> run(Future<String> Function() action) async {
@@ -48,7 +65,7 @@ class NavController extends ChangeNotifier {
   NavController(this.services, WheelPage root) {
     services.nav = this;
     push(root);
-    _sources = Listenable.merge([services.library, services.playback, services.theme]);
+    _sources = Listenable.merge([services.library, services.playback, services.theme, services.settings, services.playlists]);
     _sources.addListener(_bump);
   }
 

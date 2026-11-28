@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import '../core/media_formats.dart';
@@ -12,6 +15,11 @@ class Track {
     this.album = '',
     this.durationMs,
     this.trackNo,
+    this.albumArtist = '',
+    this.genre = '',
+    this.discNo,
+    this.year,
+    this.compilation = false,
     int? addedAt,
   }) : addedAt = addedAt ?? DateTime.now().millisecondsSinceEpoch;
 
@@ -24,8 +32,49 @@ class Track {
   final int? durationMs;
   final int? trackNo;
   final int addedAt;
+  final String albumArtist;
+  final String genre;
+  final int? discNo;
+  final int? year;
 
+  /// Various-artists album (tag or detected); sorts under album artist.
+  final bool compilation;
+
+  /// Local handle (path / content uri). Never synchronised between devices.
   String get id => uri;
+
+  /// Device-independent identity used for history, sync, handoff and AI
+  /// tool calls. Derived from normalised metadata (not the file path), so
+  /// the same song resolves to the same id on every device.
+  late final String stableId = computeStableId(
+      artist: albumArtist.isNotEmpty && compilation ? albumArtist : artist,
+      album: album,
+      title: title,
+      disc: discNo,
+      track: trackNo,
+      durationMs: durationMs,
+      kind: kind);
+
+  static String _norm(String s) => s.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ').trim();
+
+  static String computeStableId({
+    required String artist,
+    required String album,
+    required String title,
+    int? disc,
+    int? track,
+    int? durationMs,
+    required MediaKind kind,
+  }) {
+    // Duration rounded to 2 s absorbs encoder padding differences.
+    final dur = durationMs == null ? '' : '${(durationMs / 2000).round()}';
+    final key = [kind.name, _norm(artist), _norm(album), _norm(title), disc ?? 1, track ?? '', dur].join('|');
+    return 't_${sha1.convert(utf8.encode(key)).toString().substring(0, 20)}';
+  }
+
+  /// Artist used for album grouping: album artist, else track artist.
+  String get groupArtist => albumArtist.isNotEmpty ? albumArtist : (compilation ? 'Various Artists' : artist);
+  String get displayGenre => genre.isEmpty ? 'Unknown Genre' : genre;
   bool get isVideo => kind == MediaKind.video;
 
   /// Session-only sources (web blobs) cannot survive an app restart.
@@ -61,7 +110,19 @@ class Track {
     );
   }
 
-  Track copyWith({String? title, String? artist, String? album, int? durationMs, int? trackNo}) =>
+  Track copyWith({
+    String? title,
+    String? artist,
+    String? album,
+    int? durationMs,
+    int? trackNo,
+    String? albumArtist,
+    String? genre,
+    int? discNo,
+    int? year,
+    bool? compilation,
+    int? addedAt,
+  }) =>
       Track(
         uri: uri,
         title: title ?? this.title,
@@ -70,8 +131,25 @@ class Track {
         kind: kind,
         durationMs: durationMs ?? this.durationMs,
         trackNo: trackNo ?? this.trackNo,
-        addedAt: addedAt,
+        albumArtist: albumArtist ?? this.albumArtist,
+        genre: genre ?? this.genre,
+        discNo: discNo ?? this.discNo,
+        year: year ?? this.year,
+        compilation: compilation ?? this.compilation,
+        addedAt: addedAt ?? this.addedAt,
       );
+
+  /// Multi-disc aware album order: disc, then track number, then title.
+  static int albumOrder(Track a, Track b) {
+    final d = (a.discNo ?? 1).compareTo(b.discNo ?? 1);
+    if (d != 0) return d;
+    final n = (a.trackNo ?? 9999).compareTo(b.trackNo ?? 9999);
+    if (n != 0) return n;
+    return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+  }
+
+  /// Lower-cased haystack for search.
+  late final String searchText = '$title $artist $album $albumArtist $genre'.toLowerCase();
 
   Map<String, Object?> toJson() => {
         'u': uri,
@@ -82,6 +160,11 @@ class Track {
         if (durationMs != null) 'd': durationMs,
         if (trackNo != null) 'n': trackNo,
         'at': addedAt,
+        if (albumArtist.isNotEmpty) 'aa': albumArtist,
+        if (genre.isNotEmpty) 'g': genre,
+        if (discNo != null) 'dn': discNo,
+        if (year != null) 'y': year,
+        if (compilation) 'c': true,
       };
 
   static Track? tryFromJson(Object? raw) {
@@ -101,6 +184,12 @@ class Track {
       durationMs: raw['d'] is int ? raw['d'] as int : null,
       trackNo: raw['n'] is int ? raw['n'] as int : null,
       addedAt: raw['at'] is int ? raw['at'] as int : null,
+      // v1.1 fields: absent in older stores, so every one is optional.
+      albumArtist: raw['aa'] is String ? raw['aa'] as String : '',
+      genre: raw['g'] is String ? raw['g'] as String : '',
+      discNo: raw['dn'] is int ? raw['dn'] as int : null,
+      year: raw['y'] is int ? raw['y'] as int : null,
+      compilation: raw['c'] == true,
     );
   }
 

@@ -32,6 +32,17 @@ class _PlayerShellState extends State<PlayerShell> {
     if (e is KeyUpEvent) return KeyEventResult.ignored;
     final k = e.logicalKey;
     final nav = s.nav;
+    // While typing in a field, only Escape (back) and arrows (move through
+    // results) are wheel keys; everything else belongs to the text field.
+    final typing = FocusManager.instance.primaryFocus?.context?.widget is EditableText;
+    if (typing && k != LogicalKeyboardKey.escape && k != LogicalKeyboardKey.arrowDown && k != LogicalKeyboardKey.arrowUp) {
+      return KeyEventResult.ignored;
+    }
+    if (k == LogicalKeyboardKey.contextMenu ||
+        ((k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.numpadEnter) && HardwareKeyboard.instance.isShiftPressed)) {
+      if (e is! KeyRepeatEvent) nav.centerLong();
+      return KeyEventResult.handled;
+    }
     if (k == LogicalKeyboardKey.arrowDown) {
       nav.rotate(1);
     } else if (k == LogicalKeyboardKey.arrowUp) {
@@ -192,7 +203,9 @@ class _Screen extends StatelessWidget {
               child: Stack(children: [
                 Positioned.fill(
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 160),
+                    duration: (s.settings.reduceMotion || MediaQuery.disableAnimationsOf(context))
+                        ? Duration.zero
+                        : const Duration(milliseconds: 160),
                     transitionBuilder: (child, anim) => FadeTransition(
                       opacity: anim,
                       child: SlideTransition(

@@ -20,7 +20,16 @@ abstract class MediaEngine {
   Stream<EnginePlaylist> get playlist;
   Stream<String> get error;
 
-  Future<void> open(List<String> uris, int index);
+  /// Opens [uris] at [index]. [start] seeks the first item (resume).
+  Future<void> open(List<String> uris, int index, {bool play = true, Duration? start});
+
+  /// Queue editing. [move] uses *final index* semantics.
+  Future<void> add(String uri);
+  Future<void> remove(int index);
+  Future<void> move(int from, int to);
+
+  /// Raw engine option (libmpv property). Returns false if unsupported.
+  Future<bool> setOption(String name, String value);
   Future<void> playOrPause();
   Future<void> play();
   Future<void> pause();
@@ -67,8 +76,30 @@ class MpvEngine implements MediaEngine {
       ));
 
   @override
-  Future<void> open(List<String> uris, int index) =>
-      _p.open(Playlist([for (final u in uris) Media(u, extras: {'id': u})], index: index), play: true);
+  Future<void> open(List<String> uris, int index, {bool play = true, Duration? start}) => _p.open(
+      Playlist([
+        for (var i = 0; i < uris.length; i++)
+          Media(uris[i], extras: {'id': uris[i]}, start: i == index ? start : null),
+      ], index: index),
+      play: play);
+  @override
+  Future<void> add(String uri) => _p.add(Media(uri, extras: {'id': uri}));
+  @override
+  Future<void> remove(int index) => _p.remove(index);
+  @override
+  Future<void> move(int from, int to) => _p.move(from, to > from ? to + 1 : to); // mpv inserts *before* target
+  @override
+  Future<bool> setOption(String name, String value) async {
+    // NativePlayer (libmpv) exposes setProperty; the web player does not.
+    // Called dynamically so the web build never links native code.
+    try {
+      final dynamic platform = _p.platform;
+      await platform.setProperty(name, value);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
   @override
   Future<void> playOrPause() => _p.playOrPause();
   @override

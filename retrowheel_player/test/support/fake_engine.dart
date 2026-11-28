@@ -51,14 +51,51 @@ class FakeEngine implements MediaEngine {
   @override
   Player? get nativePlayer => null;
 
+  Duration? openedAt;
+  final options = <String, String>{};
+
   @override
-  Future<void> open(List<String> uris, int i) async {
+  Future<void> open(List<String> uris, int i, {bool play = true, Duration? start}) async {
     calls.add('open');
     ids = List.of(uris);
     index = i;
-    isPlaying = true;
+    isPlaying = play;
+    openedAt = start;
+    if (start != null) emitPosition(start);
     _emitPlaylist();
-    _playing.add(true);
+    _playing.add(play);
+  }
+
+  @override
+  Future<void> add(String uri) async {
+    ids.add(uri);
+    _emitPlaylist();
+  }
+
+  @override
+  Future<void> remove(int i) async {
+    if (i < 0 || i >= ids.length) return;
+    ids.removeAt(i);
+    if (i < index) index--;
+    if (index >= ids.length) index = ids.length - 1;
+    _emitPlaylist();
+  }
+
+  @override
+  Future<void> move(int from, int to) async {
+    final cur = ids[index];
+    final x = ids.removeAt(from);
+    ids.insert(to, x);
+    index = ids.indexOf(cur);
+    _emitPlaylist();
+  }
+
+  bool rejectOptions = false;
+  @override
+  Future<bool> setOption(String name, String value) async {
+    if (rejectOptions) return false;
+    options[name] = value;
+    return true;
   }
 
   @override

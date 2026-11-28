@@ -74,4 +74,33 @@ void main() {
     await tester.runAsync(() => pb.stop());
     expect(failures, isEmpty);
   });
+
+  testWidgets('gapless, ReplayGain, EQ and normalization are accepted by libmpv and audio keeps playing', (tester) async {
+    final pb = PlaybackController();
+    final audio = tracks.where((t) => !t.isVideo).toList();
+    await tester.runAsync(() async {
+      await pb.playQueue(audio.take(3).toList(), 0);
+      await pb.applyAudio(const AudioSettings(gapless: true, replayGain: 'track', normalize: true, eq: 'bass'));
+    });
+    debugPrint('AUDIO SUPPORT ${pb.audioSupport}');
+    expect(pb.audioSupport.values.every((v) => v), isTrue, reason: '${pb.audioSupport}');
+    final dynamic native = pb.player.nativePlayer!.platform;
+    final af = await tester.runAsync(() async => await native.getProperty('af') as String);
+    debugPrint('AF=$af');
+    expect(af, contains('dynaudnorm'));
+    var advanced = false;
+    for (var i = 0; i < 40 && !advanced; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      advanced = pb.position.value > const Duration(milliseconds: 1200);
+    }
+    expect(advanced, isTrue, reason: 'filters must not stall playback');
+    // Gapless: the next track starts when the first ends, with no error.
+    await tester.runAsync(() => pb.seek(pb.duration - const Duration(milliseconds: 400)));
+    for (var i = 0; i < 40 && pb.index == 0; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    }
+    debugPrint('GAPLESS index=${pb.index} err=${pb.error}');
+    expect(pb.index, 1);
+    await tester.runAsync(() => pb.stop());
+  });
 }

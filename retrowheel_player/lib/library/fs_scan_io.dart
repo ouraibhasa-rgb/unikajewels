@@ -65,6 +65,10 @@ Track _describe(File file, MediaKind kind) {
       album: _clean(tags.album) ?? base.album,
       durationMs: tags.duration?.inMilliseconds,
       trackNo: tags.trackNumber ?? base.trackNo,
+      albumArtist: _clean(tags.albumArtist) ?? '',
+      genre: tags.genres.map(_clean).whereType<String>().firstOrNull ?? '',
+      discNo: tags.discNumber,
+      year: tags.year?.year,
     );
   } catch (_) {
     return base; // Untagged or exotic container: filename info is enough.
@@ -142,3 +146,22 @@ Future<Uint8List?> readArtwork(String uri) async {
   }
 }
 
+
+/// Sidecar `.lrc` (preferred) or `.txt` next to the file, else the embedded
+/// lyrics tag. Returns raw text plus a source label; parsing happens in
+/// [Lyrics.parse].
+Future<(String, String)?> readLyricsRaw(String uri) async {
+  if (uri.contains('://')) return null;
+  try {
+    final base = p.withoutExtension(uri);
+    for (final ext in const ['.lrc', '.LRC', '.txt']) {
+      final f = File('$base$ext');
+      if (await f.exists() && await f.length() < 512 * 1024) {
+        return (await f.readAsString(), 'file $ext');
+      }
+    }
+    final embedded = await Isolate.run(() => readMetadata(File(uri), getImage: false).lyrics);
+    if (embedded != null && embedded.trim().isNotEmpty) return (embedded, 'embedded tag');
+  } catch (_) {}
+  return null;
+}

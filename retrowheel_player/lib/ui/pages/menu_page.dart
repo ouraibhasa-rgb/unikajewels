@@ -14,7 +14,13 @@ class MenuEntry {
     this.checked = false,
     this.swatch,
     this.icon,
+    this.onLong,
+    this.semanticHint,
   });
+
+  /// Long-press center (or long-press row / context key): item options.
+  final VoidCallback? onLong;
+  final String? semanticHint;
 
   final String label;
   final String? detail;
@@ -27,7 +33,10 @@ class MenuEntry {
 
 /// Scrollable list page — the bread and butter of the player UI.
 class MenuPage extends WheelPage {
-  MenuPage(this.title, this.builder, {this.emptyHint = 'Nothing here yet'});
+  MenuPage(this.title, this.builder, {this.emptyHint = 'Nothing here yet', this.header});
+
+  /// Optional widget above the list (e.g. a search field).
+  final Widget Function(BuildContext context)? header;
 
   @override
   final String title;
@@ -67,6 +76,14 @@ class MenuPage extends WheelPage {
     invalidate();
   }
 
+  @override
+  void onCenterLong() {
+    final e = entries;
+    if (e.isEmpty) return;
+    e[selected].onLong?.call();
+    invalidate();
+  }
+
   void _ensureVisible(int count) {
     if (selected < _top) _top = selected;
     if (selected >= _top + _visible) _top = selected - _visible + 1;
@@ -74,7 +91,11 @@ class MenuPage extends WheelPage {
   }
 
   @override
-  Widget build(BuildContext context) => _MenuView(page: this);
+  Widget build(BuildContext context) {
+    final view = _MenuView(page: this);
+    if (header == null) return view;
+    return Column(children: [header!(context), Expanded(child: view)]);
+  }
 }
 
 class _MenuView extends StatefulWidget {
@@ -142,6 +163,12 @@ class _MenuViewState extends State<_MenuView> {
                     page.selected = i;
                     s.nav.center();
                   },
+                  onLong: items[i].onLong == null
+                      ? null
+                      : () {
+                          page.selected = i;
+                          s.nav.centerLong();
+                        },
                 ),
             ]),
             if (showBar)
@@ -167,7 +194,10 @@ class _Row extends StatelessWidget {
     required this.selected,
     required this.onTap,
     required this.rightInset,
+    this.onLong,
   });
+
+  final VoidCallback? onLong;
 
   final MenuEntry entry;
   final double height;
@@ -183,9 +213,12 @@ class _Row extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: entry.label,
+      label: [entry.label, if (entry.detail != null) entry.detail!, if (entry.checked) 'selected'].join(', '),
+      hint: entry.semanticHint ?? (onLong != null ? 'Long press for options' : null),
+      onLongPress: onLong,
       child: GestureDetector(
         onTap: onTap,
+        onLongPress: onLong,
         child: Container(
           height: height,
           margin: EdgeInsets.only(right: rightInset),

@@ -1,10 +1,7 @@
+import 'package:retrowheel/app_services.dart';
 import 'package:retrowheel/core/media_formats.dart';
-import 'package:retrowheel/library/library_controller.dart';
 import 'package:retrowheel/library/track.dart';
 import 'package:retrowheel/nav/nav.dart';
-import 'package:retrowheel/player/playback_controller.dart';
-import 'package:retrowheel/theme/theme_controller.dart';
-import 'package:retrowheel/ui/menus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_engine.dart';
@@ -20,12 +17,7 @@ Future<Harness> makeHarness({Map<String, Object> prefs = const {}, List<Track> t
   SharedPreferences.setMockInitialValues(prefs);
   final p = await SharedPreferences.getInstance();
   final engine = FakeEngine();
-  final services = AppServices(
-    library: LibraryController(p),
-    playback: PlaybackController(engineFactory: () => engine),
-    theme: ThemeController(p),
-  );
-  NavController(services, rootMenu());
+  final services = buildServices(p, engineFactory: () => engine);
   if (tracks.isNotEmpty) services.library.addTracks(tracks);
   return Harness(services, engine);
 }

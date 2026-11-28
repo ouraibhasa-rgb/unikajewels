@@ -39,6 +39,8 @@ class ThemeController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void applyById(String id) => apply(WheelPresets.byId(id));
+
   void setColor(ThemeSlot slot, Color c) => apply(_theme.withColor(slot, c));
 
   void setGloss(bool g) => apply(_theme.withGloss(g));

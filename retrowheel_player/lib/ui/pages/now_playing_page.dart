@@ -7,6 +7,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 import '../../library/track.dart';
 import '../../nav/nav.dart';
 import '../../player/playback_controller.dart';
+import '../music_pages.dart' show nowPlayingOptions;
 import '../widgets/fit_box.dart';
 import '../widgets/format.dart';
 
@@ -58,12 +59,12 @@ class NowPlayingPage extends WheelPage {
     _touch();
   }
 
+  /// Long-press center: Now Playing options (favorite, add to playlist,
+  /// lyrics, up next, sleep timer). Same gesture as on every list item.
   @override
   void onCenterLong() {
-    final cur = _pb.current;
-    if (cur == null) return;
-    services.library.toggleFavorite(cur);
-    nav.toast(services.library.isFavorite(cur) ? 'Added to Favorites' : 'Removed from Favorites');
+    if (_pb.current == null) return;
+    nav.push(nowPlayingOptions());
   }
 
   @override

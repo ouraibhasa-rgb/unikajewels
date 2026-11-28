@@ -106,10 +106,13 @@ void main() {
     expect(np.mode, WheelMode.volume);
     expect(h.nav.top, same(np));
 
-    // Long-press center → favorite.
+    // Long-press center → Now Playing options → Add to Favorites.
     h.nav.centerLong();
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(h.nav.top.title, 'Now Playing');
+    await go(tester, h, 'Add to Favorites');
     expect(h.services.library.favorites.single.title, 'Coastline');
+    expect(h.nav.top, isA<NowPlayingPage>(), reason: 'returns to Now Playing');
 
     // Touch controls on screen.
     await tester.tap(find.bySemanticsLabel('Repeat'));

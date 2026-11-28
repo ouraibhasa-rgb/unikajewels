@@ -13,3 +13,5 @@ Future<bool> fileExists(String uri) async => true;
 Future<String?> persistPickedFile(String sourcePath, String name) async => sourcePath;
 
 Future<Uint8List?> readArtwork(String uri) async => null;
+
+Future<(String, String)?> readLyricsRaw(String uri) async => null;

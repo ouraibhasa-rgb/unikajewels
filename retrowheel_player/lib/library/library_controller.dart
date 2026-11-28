@@ -51,14 +51,50 @@ class LibraryController extends ChangeNotifier {
       .take(100)
       .toList();
 
-  Map<String, List<Track>> get artists => _artists ??= _group(songs, (t) => t.displayArtist);
+  Map<String, List<Track>> get artists => _artists ??= _group(songs, (t) => t.displayArtist)
+    ..updateAll((_, list) => list..sort((a, b) {
+      final al = _cmp(a.album, b.album);
+      return al != 0 ? al : Track.albumOrder(a, b);
+    }));
 
+  /// Albums keyed by title; multi-disc sets merge and sort disc → track.
+  /// Compilations (many artists, one album title) stay one album.
   Map<String, List<Track>> get albums => _albums ??= _group(songs, (t) => t.displayAlbum)
-    ..updateAll((_, list) => list
+    ..updateAll((_, list) => list..sort(Track.albumOrder));
+
+  Map<String, List<Track>>? _genres;
+  Map<String, List<Track>> get genres => _genres ??= _group(songs, (t) => t.displayGenre);
+
+  /// True when an album's tracks span several artists without an album artist.
+  bool isCompilation(String album) {
+    final list = albums[album];
+    if (list == null || list.isEmpty) return false;
+    if (list.any((t) => t.compilation)) return true;
+    return list.every((t) => t.albumArtist.isEmpty) && list.map((t) => t.artist).toSet().length > 2;
+  }
+
+  Track? byStableId(String id) => _byStable[id];
+  Map<String, Track> get _byStable => __byStable ??= {for (final t in _byUri.values) t.stableId: t};
+  Map<String, Track>? __byStable;
+  Iterable<Track> get all => _byUri.values;
+
+  /// Case-insensitive search across title/artist/album/genre; every word
+  /// must match. Titles that start with the query rank first.
+  List<Track> search(String query, {bool includeVideos = true, int limit = 200}) {
+    final words = query.toLowerCase().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    if (words.isEmpty) return const [];
+    final hits = _byUri.values
+        .where((t) => includeVideos || !t.isVideo)
+        .where((t) => words.every(t.searchText.contains))
+        .toList()
       ..sort((a, b) {
-        final n = (a.trackNo ?? 9999).compareTo(b.trackNo ?? 9999);
-        return n != 0 ? n : _cmp(a.title, b.title);
-      }));
+        final q = words.first;
+        final pa = a.title.toLowerCase().startsWith(q) ? 0 : 1;
+        final pb = b.title.toLowerCase().startsWith(q) ? 0 : 1;
+        return pa != pb ? pa - pb : _cmp(a.title, b.title);
+      });
+    return hits.take(limit).toList();
+  }
 
   bool isFavorite(Track t) => _favorites.contains(t.uri);
 
@@ -101,7 +137,8 @@ class LibraryController extends ChangeNotifier {
 
   void _changed({bool save = true}) {
     _songs = _videos = _recent = null;
-    _artists = _albums = null;
+    _artists = _albums = _genres = null;
+    __byStable = null;
     _revision++;
     notifyListeners();
     if (save) _save();
@@ -248,14 +285,5 @@ class LibraryController extends ChangeNotifier {
 }
 
 extension on Track {
-  Track withAddedAt(int at) => Track(
-        uri: uri,
-        title: title,
-        artist: artist,
-        album: album,
-        kind: kind,
-        durationMs: durationMs,
-        trackNo: trackNo,
-        addedAt: at,
-      );
+  Track withAddedAt(int at) => copyWith(addedAt: at);
 }
