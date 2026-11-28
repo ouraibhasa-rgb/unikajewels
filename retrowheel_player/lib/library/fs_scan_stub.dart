@@ -10,6 +10,10 @@ Future<List<String>> defaultScanRoots() async => const [];
 
 Future<bool> fileExists(String uri) async => true;
 
+Future<String?> fileProblem(String uri) async => null;
+
+Future<bool> dirExists(String path) async => true;
+
 Future<String?> persistPickedFile(String sourcePath, String name) async => sourcePath;
 
 Future<Uint8List?> readArtwork(String uri) async => null;

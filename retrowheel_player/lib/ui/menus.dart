@@ -14,6 +14,8 @@ import 'music_pages.dart';
 import 'insights_pages.dart';
 import 'brain_pages.dart';
 import 'devices_pages.dart';
+import 'library_pages.dart';
+import '../library/library_health.dart';
 
 const appVersion = '1.0.0';
 
@@ -62,14 +64,15 @@ MenuPage appearanceMenu() => MenuPage('Appearance', (s) {
       ];
     });
 
-List<MenuEntry> _addMediaEntries(AppServices s) => [
+List<MenuEntry> _addMediaEntries(AppServices s, {bool sample = false}) => [
       if (!kIsWeb) MenuEntry('Scan Device', icon: Icons.search_rounded, onSelect: () => s.run(s.library.scanDevice)),
       MenuEntry('Add Files', icon: Icons.add_rounded, onSelect: () => s.run(s.library.addFiles)),
+      if (sample && !hasSampleMusic(s)) MenuEntry('Try Sample Music', icon: Icons.music_note_rounded, onSelect: () => s.nav.toast(addSampleMusic(s))),
     ];
 
 MenuPage musicMenu() => MenuPage('Music', (s) {
       final lib = s.library;
-      if (lib.songs.isEmpty) return _addMediaEntries(s);
+      if (lib.songs.isEmpty) return _addMediaEntries(s, sample: true);
       return [
         MenuEntry('Search', chevron: true, icon: Icons.search_rounded, onSelect: () => s.nav.push(SearchPage())),
         MenuEntry('Playlists', chevron: true, detail: '${s.playlists.playlists.length}', onSelect: () => s.nav.push(playlistsMenu())),
@@ -158,6 +161,13 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
         MenuEntry('Clicker', detail: th.clicker ? 'On' : 'Off', onSelect: () => th.setClicker(!th.clicker)),
         MenuEntry('Haptics', detail: th.haptics ? 'On' : 'Off', onSelect: () => th.setHaptics(!th.haptics)),
         MenuEntry('Library', detail: '${lib.songs.length} songs · ${lib.videos.length} videos'),
+        MenuEntry('Library Health', chevron: true, detail: switch (s.get<LibraryHealth>().issues.length) { 0 => 'OK', final n => '$n issue${n == 1 ? '' : 's'}' },
+            onSelect: () => s.nav.push(libraryHealthMenu())),
+        if (hasSampleMusic(s))
+          MenuEntry('Remove Sample Music', onSelect: () => s.nav.toast(removeSampleMusic(s)))
+        else
+          MenuEntry('Add Sample Music', onSelect: () => s.nav.toast(addSampleMusic(s))),
+        MenuEntry('Welcome & Help', chevron: true, onSelect: () => s.nav.push(welcomePage())),
         MenuEntry('Clear Library', chevron: true, onSelect: () => s.nav.push(MenuPage('Clear Library?', (s) => [
               MenuEntry('Cancel', onSelect: s.nav.back),
               MenuEntry('Clear', onSelect: () {

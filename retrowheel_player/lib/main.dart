@@ -16,6 +16,7 @@ import 'library/fs_scan.dart' show appSupportDir;
 import 'player/playback_persistence.dart';
 import 'player/system_media.dart';
 import 'ui/album_accent.dart';
+import 'ui/library_pages.dart' show maybeShowOnboarding;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -54,7 +55,11 @@ Future<void> main() async {
   }
   // Audio processing preferences: applied lazily once the engine exists.
   if (services.playback.hasMedia) await services.playback.applyAudio(services.settings.audio);
-  if (demoMode) seedDemo(services);
+  if (demoMode) {
+    seedDemo(services);
+    services.settings.prefs.setBool('onboarding.done', true);
+  }
+  maybeShowOnboarding(services);
   AlbumAccentController(playback: services.playback, library: services.library, theme: services.theme, settings: services.settings);
   runApp(RetroWheelApp(services: services));
 }

@@ -6,6 +6,8 @@ import 'package:audio_metadata_reader/audio_metadata_reader.dart';
 
 export 'scanner_core.dart' show scanRoots;
 import 'package:path/path.dart' as p;
+
+import 'track.dart' show isLocalPath;
 import 'package:path_provider/path_provider.dart';
 
 
@@ -34,6 +36,33 @@ Future<List<String>> defaultScanRoots() async {
     }
   }
   return roots;
+}
+
+/// Why a library file cannot be opened, or null when it looks fine.
+/// Only checks what the file system can tell us; decoding problems are
+/// learned from real playback attempts.
+Future<String?> fileProblem(String uri) async {
+  if (!isLocalPath(uri)) return null; // content://, hub:, asset: — checked on play.
+  try {
+    final f = File(uri);
+    if (!await f.exists()) {
+      return await Directory(p.dirname(uri)).exists() ? 'missing' : 'storage';
+    }
+    if (await f.length() == 0) return 'empty';
+    final r = await f.open();
+    await r.close();
+    return null;
+  } on FileSystemException {
+    return 'unreadable';
+  }
+}
+
+Future<bool> dirExists(String path) async {
+  try {
+    return await Directory(path).exists();
+  } catch (_) {
+    return false;
+  }
 }
 
 Future<bool> fileExists(String uri) async {

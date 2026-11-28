@@ -184,6 +184,18 @@ class LibraryController extends ChangeNotifier {
     _changed();
   }
 
+  /// Points [t] at a new file (the user located a moved file). Favourites
+  /// follow; playlists and history use the stable id, so they keep working
+  /// as long as the tags match.
+  Track relink(Track t, String newUri) {
+    final moved = t.copyWith(uri: newUri);
+    _byUri.remove(t.uri);
+    _byUri[newUri] = moved;
+    if (_favorites.remove(t.uri)) _favorites.add(newUri);
+    _changed();
+    return moved;
+  }
+
   void remove(Track t) {
     _byUri.remove(t.uri);
     _favorites.remove(t.uri);
@@ -210,6 +222,10 @@ class LibraryController extends ChangeNotifier {
     return _scan(roots, prune: true);
   }
 
+  /// Rescans [roots] with pruning (Scan Device without the permission
+  /// prompt and default roots). Used by tests and the hub.
+  Future<String> scanDeviceRoots(List<String> roots) => _scan(roots, prune: true);
+
   Future<String> addFolder() async {
     if (kIsWeb) return 'Folders are not available on the web';
     if (!await _ensureMediaPermission()) return 'Permission denied';
@@ -227,10 +243,18 @@ class LibraryController extends ChangeNotifier {
       final found = await scanRoots(roots);
       final foundUris = found.map((t) => t.uri).toSet();
       var removed = 0;
+      var kept = 0;
       if (prune) {
-        // Drop files that lived under a scanned root but are gone now.
+        // Drop files that lived under a scanned root but are gone now —
+        // unless that storage is unavailable (SD card or USB drive not
+        // mounted): those stay, so playlists and history are not lost.
+        final present = <String>[];
+        for (final r in roots) {
+          if (await dirExists(r)) present.add(r);
+        }
+        kept = _byUri.keys.where((u) => roots.any((r) => u.startsWith(r)) && !present.any((r) => u.startsWith(r))).length;
         final stale = _byUri.keys
-            .where((u) => roots.any((r) => u.startsWith(r)) && !foundUris.contains(u))
+            .where((u) => present.any((r) => u.startsWith(r)) && !foundUris.contains(u))
             .toList();
         for (final u in stale) {
           _byUri.remove(u);
@@ -244,7 +268,8 @@ class LibraryController extends ChangeNotifier {
       }
       final added = _byUri.length - before;
       _changed();
-      return 'Found ${found.length} files ($added new${removed > 0 ? ', $removed removed' : ''})';
+      return 'Found ${found.length} files ($added new${removed > 0 ? ', $removed removed' : ''}'
+          '${kept > 0 ? ', $kept kept on unavailable storage' : ''})';
     } catch (e) {
       return 'Scan failed: $e';
     } finally {

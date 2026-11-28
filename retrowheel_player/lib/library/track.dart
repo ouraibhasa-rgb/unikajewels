@@ -6,6 +6,10 @@ import 'package:path/path.dart' as p;
 import '../core/media_formats.dart';
 
 /// A playable item in the library (song or video).
+/// True for plain file paths (incl. Windows `C:\`), false for `hub:`,
+/// `subsonic:`, `content://`, `asset:` and other URIs.
+bool isLocalPath(String uri) => !RegExp(r'^[a-zA-Z][a-zA-Z0-9+.\-]+:').hasMatch(uri);
+
 class Track {
   Track({
     required this.uri,
@@ -111,6 +115,7 @@ class Track {
   }
 
   Track copyWith({
+    String? uri,
     String? title,
     String? artist,
     String? album,
@@ -124,7 +129,7 @@ class Track {
     int? addedAt,
   }) =>
       Track(
-        uri: uri,
+        uri: uri ?? this.uri,
         title: title ?? this.title,
         artist: artist ?? this.artist,
         album: album ?? this.album,

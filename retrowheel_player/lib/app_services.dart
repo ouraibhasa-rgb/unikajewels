@@ -9,6 +9,7 @@ import 'brain/credentials.dart';
 import 'brain/executor.dart';
 import 'insights/insights_service.dart';
 import 'library/library_controller.dart';
+import 'library/library_health.dart';
 import 'library/lyrics_service.dart';
 import 'library/playlist_store.dart';
 import 'nav/nav.dart';
@@ -49,6 +50,7 @@ AppServices buildServices(SharedPreferences prefs, {MediaEngine Function()? engi
   );
   services.register<ToolExecutor>(executor);
   services.register<LyricsService>(LyricsService(prefs));
+  services.register<LibraryHealth>(LibraryHealth(prefs, library, services.playback));
   services.register<BrainService>(BrainService(prefs: prefs, executor: executor, credentials: credentials));
   return services;
 }
