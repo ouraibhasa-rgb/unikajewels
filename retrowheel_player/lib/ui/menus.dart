@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/settings.dart';
 import '../library/track.dart';
 import '../nav/nav.dart';
 import '../theme/wheel_theme.dart';
@@ -45,6 +46,20 @@ MenuPage rootMenu() => MenuPage('RetroWheel', (s) => [
       MenuEntry('Themes', chevron: true, onSelect: () => s.nav.push(themesMenu())),
       MenuEntry('Settings', chevron: true, onSelect: () => s.nav.push(settingsMenu())),
     ]);
+
+MenuPage appearanceMenu() => MenuPage('Appearance', (s) {
+      final st = s.settings;
+      return [
+        for (final a in Appearance.values)
+          MenuEntry(switch (a) { Appearance.classic => 'Classic', Appearance.glass => 'Glass', Appearance.system => 'Follow System' },
+              checked: st.appearance == a, onSelect: () => st.setAppearance(a)),
+        MenuEntry('Album-Colour Accents', detail: st.albumAccent ? 'On' : 'Off', onSelect: () => st.setAlbumAccent(!st.albumAccent)),
+        MenuEntry('Reduce Transparency', detail: st.reduceTransparency ? 'On' : 'Off', onSelect: () => st.setReduceTransparency(!st.reduceTransparency)),
+        MenuEntry('Low-Power Effects', detail: st.lowPower ? 'On' : 'Off', onSelect: () => st.setLowPower(!st.lowPower)),
+        MenuEntry('Expanded Layout (iPad & desktop)', detail: st.expandedLayout ? 'On' : 'Off', onSelect: () => st.setExpandedLayout(!st.expandedLayout)),
+        const MenuEntry('Glass turns off automatically for high contrast, reduced transparency and low-power mode.'),
+      ];
+    });
 
 List<MenuEntry> _addMediaEntries(AppServices s) => [
       if (!kIsWeb) MenuEntry('Scan Device', icon: Icons.search_rounded, onSelect: () => s.run(s.library.scanDevice)),
@@ -103,11 +118,11 @@ MenuPage groupMenu(String title, Map<String, List<Track>> Function(AppServices) 
     });
 
 MenuPage themesMenu() => MenuPage('Themes', (s) {
-      final cur = s.theme.theme;
       return [
+        MenuEntry('Appearance', detail: switch (s.settings.appearance) { Appearance.classic => 'Classic', Appearance.glass => 'Glass', Appearance.system => 'Follow System' }, chevron: true, onSelect: () => s.nav.push(appearanceMenu())),
         for (final p in WheelPresets.all)
-          MenuEntry(p.name, checked: cur.id == p.id, swatch: p.body, onSelect: () => s.theme.apply(p)),
-        MenuEntry('Customize Colors', chevron: true, checked: cur.id == 'custom', onSelect: () => s.nav.push(customizeMenu())),
+          MenuEntry(p.name, checked: s.theme.baseTheme.id == p.id, swatch: p.body, onSelect: () => s.theme.apply(p)),
+        MenuEntry('Customize Colors', chevron: true, checked: s.theme.baseTheme.id == 'custom', onSelect: () => s.nav.push(customizeMenu())),
       ];
     });
 
@@ -129,6 +144,7 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
           MenuEntry('Add Folder', icon: Icons.create_new_folder_outlined, onSelect: () => s.run(lib.addFolder)),
         MenuEntry('Audio', chevron: true, onSelect: () => s.nav.push(audioMenu())),
         MenuEntry('Sleep Timer', chevron: true, onSelect: () => s.nav.push(sleepMenu())),
+        MenuEntry('Appearance', chevron: true, onSelect: () => s.nav.push(appearanceMenu())),
         MenuEntry('Accessibility', chevron: true, onSelect: () => s.nav.push(accessibilityMenu())),
         MenuEntry('Listening & Privacy', chevron: true, onSelect: () => s.nav.push(listeningMenu())),
         MenuEntry('Music Brain', chevron: true, onSelect: () => s.nav.push(brainSettingsMenu())),

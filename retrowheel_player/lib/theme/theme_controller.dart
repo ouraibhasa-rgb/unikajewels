@@ -29,7 +29,23 @@ class ThemeController extends ChangeNotifier {
   late bool _clicker;
   late bool _haptics;
 
-  WheelTheme get theme => _theme;
+  /// Effective theme: the saved theme plus an optional, unsaved accent
+  /// override (album-colour accents).
+  WheelTheme get theme {
+    final o = _accentOverride;
+    if (o == null) return _theme;
+    return WheelTheme(id: _theme.id, name: _theme.name, glossy: _theme.glossy, colors: {..._theme.colors, ThemeSlot.accent: o, ThemeSlot.highlight: o});
+  }
+
+  /// The saved theme without overrides.
+  WheelTheme get baseTheme => _theme;
+  Color? _accentOverride;
+  Color? get accentOverride => _accentOverride;
+  void setAccentOverride(Color? c) {
+    if (c == _accentOverride) return;
+    _accentOverride = c;
+    notifyListeners();
+  }
   bool get clicker => _clicker;
   bool get haptics => _haptics;
 

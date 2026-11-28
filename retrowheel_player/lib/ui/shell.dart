@@ -8,6 +8,8 @@ import '../nav/nav.dart';
 import '../theme/wheel_theme.dart';
 import 'widgets/click_wheel.dart';
 import 'widgets/format.dart';
+import 'expanded_panel.dart';
+import 'glass.dart';
 
 /// The device: a display above (or beside) a click wheel. Adapts to any
 /// size from small phones to tablets, desktops, foldables and landscape.
@@ -94,12 +96,34 @@ class _PlayerShellState extends State<PlayerShell> {
               focusNode: _focus,
               autofocus: true,
               onKeyEvent: (_, e) => _onKey(s, e),
-              child: Scaffold(
-                backgroundColor: nav.fullscreen ? Colors.black : t.backdrop,
-                body: nav.fullscreen && s.playback.current?.isVideo == true && s.playback.canRenderVideo
-                    ? const _FullscreenVideo()
-                    : SafeArea(child: _Device(theme: t)),
-              ),
+              child: Builder(builder: (context) {
+                final glass = GlassSpec.resolve(t,
+                    enabled: s.settings.useGlass(
+                        systemHighContrast: MediaQuery.highContrastOf(context), systemReduceMotion: MediaQuery.disableAnimationsOf(context)),
+                    lowPower: s.settings.lowPower);
+                return Scaffold(
+                  backgroundColor: nav.fullscreen ? Colors.black : t.backdrop,
+                  body: nav.fullscreen && s.playback.current?.isVideo == true && s.playback.canRenderVideo
+                      ? const _FullscreenVideo()
+                      : Stack(children: [
+                          if (glass.enabled) Positioned.fill(child: GlassBackdrop(theme: t)),
+                          SafeArea(
+                            child: LayoutBuilder(builder: (context, box) {
+                              final device = _Device(theme: t, glass: glass);
+                              // iPad/desktop: optional library/player/queue panel
+                              // beside the unchanged compact Classic device.
+                              if (s.settings.expandedLayout && box.maxWidth >= 1000) {
+                                return Row(children: [
+                                  SizedBox(width: math.min(560, box.maxWidth * 0.4), child: device),
+                                  Expanded(child: ExpandedPanel(glass: glass)),
+                                ]);
+                              }
+                              return device;
+                            }),
+                          ),
+                        ]),
+                );
+              }),
             ),
           ),
         );
@@ -109,8 +133,9 @@ class _PlayerShellState extends State<PlayerShell> {
 }
 
 class _Device extends StatelessWidget {
-  const _Device({required this.theme});
+  const _Device({required this.theme, required this.glass});
   final WheelTheme theme;
+  final GlassSpec glass;
 
   @override
   Widget build(BuildContext context) {
@@ -134,25 +159,38 @@ class _Device extends StatelessWidget {
         onPrevious: s.playback.previous,
         onPlayPause: s.playback.playPause,
         onSeekHold: (dir) => s.playback.seekBy(Duration(seconds: 5 * dir)),
+        surfaceAlpha: glass.enabled ? glass.wheelAlpha : 1.0,
       );
-      final screen = _Screen(theme: t);
+      final screen = _Screen(theme: t, glass: glass);
+      final radius = BorderRadius.circular(pad * 2.4);
+      Widget body(Widget child) => glass.enabled
+          ? Container(
+              width: maxW,
+              height: maxH,
+              margin: EdgeInsets.all(math.min(12, pad)),
+              decoration: BoxDecoration(borderRadius: radius, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 30, offset: const Offset(0, 12))]),
+              child: GlassSurface(spec: glass, color: t.body, alpha: glass.bodyAlpha, radius: radius, padding: EdgeInsets.all(pad), child: child),
+            )
+          : Container(
+              width: maxW,
+              height: maxH,
+              margin: EdgeInsets.all(math.min(12, pad)),
+              padding: EdgeInsets.all(pad),
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: t.glossy ? [Color.lerp(t.body, Colors.white, 0.12)!, t.body, t.bodyShade] : [t.body, t.body],
+                  stops: t.glossy ? const [0, 0.45, 1] : null,
+                ),
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.28), blurRadius: 24, offset: const Offset(0, 10))],
+              ),
+              child: child,
+            );
       return Center(
-        child: Container(
-          width: maxW,
-          height: maxH,
-          margin: EdgeInsets.all(math.min(12, pad)),
-          padding: EdgeInsets.all(pad),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(pad * 2.4),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: t.glossy ? [Color.lerp(t.body, Colors.white, 0.12)!, t.body, t.bodyShade] : [t.body, t.body],
-              stops: t.glossy ? const [0, 0.45, 1] : null,
-            ),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.28), blurRadius: 24, offset: const Offset(0, 10))],
-          ),
-          child: landscape
+        child: body(
+          landscape
               ? Row(children: [
                   Expanded(child: screen),
                   SizedBox(width: pad * 1.2),
@@ -179,8 +217,9 @@ class _Device extends StatelessWidget {
 }
 
 class _Screen extends StatelessWidget {
-  const _Screen({required this.theme});
+  const _Screen({required this.theme, required this.glass});
   final WheelTheme theme;
+  final GlassSpec glass;
 
   @override
   Widget build(BuildContext context) {
@@ -189,14 +228,16 @@ class _Screen extends StatelessWidget {
     final page = s.nav.top;
     return Container(
       decoration: BoxDecoration(
-        color: Color.lerp(t.bodyShade, Colors.black, 0.35),
+        color: glass.enabled ? Colors.white.withValues(alpha: 0.18) : Color.lerp(t.bodyShade, Colors.black, 0.35),
         borderRadius: BorderRadius.circular(12),
       ),
       padding: const EdgeInsets.all(3),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(9),
-        child: ColoredBox(
+        child: GlassSurface(
+          spec: glass,
           color: t.screen,
+          radius: BorderRadius.circular(9),
           child: Column(children: [
             _StatusBar(title: page.title),
             Expanded(

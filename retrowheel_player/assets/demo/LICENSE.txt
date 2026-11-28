@@ -1,0 +1,3 @@
+Demo audio in this folder was generated programmatically for RetroWheel
+with FFmpeg's aevalsrc filter (simple synthesized tones). It contains no
+third-party recordings. Released under CC0 1.0 (public domain dedication).

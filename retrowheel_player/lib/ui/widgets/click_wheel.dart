@@ -25,7 +25,11 @@ class ClickWheel extends StatefulWidget {
     this.clicker = true,
     this.haptics = true,
     this.ticksPerTurn = 24,
+    this.surfaceAlpha = 1.0,
   });
+
+  /// < 1 for the Glass appearance (labels stay fully opaque).
+  final double surfaceAlpha;
 
   final WheelTheme theme;
   final ValueChanged<int> onRotate;
@@ -181,10 +185,15 @@ class ClickWheelState extends State<ClickWheel> {
   @override
   Widget build(BuildContext context) {
     final t = widget.theme;
+    final a = widget.surfaceAlpha;
+    final wheelColor = t.wheel.withValues(alpha: a);
+    final centerColor = t.center.withValues(alpha: a < 1 ? (a + 0.2).clamp(0.0, 1.0) : 1.0);
     return LayoutBuilder(builder: (context, box) {
       _size = math.min(box.maxWidth, box.maxHeight);
       final s = _size;
-      final label = t.wheelLabel;
+      // Glass: keep wheel symbols ≥ 3:1 against the translucent ring
+      // (WCAG non-text contrast). Classic keeps the theme's own colour.
+      final label = a < 1 ? _readableLabel(t.wheelLabel, Color.lerp(Colors.white, t.wheel, a)!) : t.wheelLabel;
       final iconSize = s * 0.085;
       return Semantics(
         label: 'Click wheel. Drag in a circle to scroll.',
@@ -212,12 +221,12 @@ class ClickWheelState extends State<ClickWheel> {
                 Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: t.wheel,
+                    color: wheelColor,
                     gradient: t.glossy
                         ? RadialGradient(
                             center: const Alignment(0, -0.35),
                             radius: 0.95,
-                            colors: [Color.lerp(t.wheel, Colors.white, 0.18)!, t.wheel, Color.lerp(t.wheel, Colors.black, 0.10)!],
+                            colors: [Color.lerp(t.wheel, Colors.white, 0.18)!.withValues(alpha: a), wheelColor, Color.lerp(t.wheel, Colors.black, 0.10)!.withValues(alpha: a)],
                             stops: const [0, 0.6, 1],
                           )
                         : null,
@@ -245,12 +254,12 @@ class ClickWheelState extends State<ClickWheel> {
                   height: s * WheelMath.centerRatio,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: _pressed == WheelZone.center ? Color.lerp(t.center, Colors.black, 0.12) : t.center,
+                    color: _pressed == WheelZone.center ? Color.lerp(centerColor, Colors.black, 0.12) : centerColor,
                     gradient: t.glossy && _pressed != WheelZone.center
                         ? LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Color.lerp(t.center, Colors.white, 0.22)!, Color.lerp(t.center, Colors.black, 0.06)!],
+                            colors: [Color.lerp(t.center, Colors.white, 0.22)!.withValues(alpha: centerColor.a), Color.lerp(t.center, Colors.black, 0.06)!.withValues(alpha: centerColor.a)],
                           )
                         : null,
                     border: Border.all(color: Color.lerp(t.wheel, Colors.black, 0.18)!, width: 1),
@@ -264,6 +273,20 @@ class ClickWheelState extends State<ClickWheel> {
       );
     });
   }
+}
+
+Color _readableLabel(Color label, Color bg) {
+  double contrast(Color a, Color b) {
+    final la = a.computeLuminance(), lb = b.computeLuminance();
+    return (la > lb ? la + 0.05 : lb + 0.05) / (la > lb ? lb + 0.05 : la + 0.05);
+  }
+
+  var c = label;
+  final darken = bg.computeLuminance() > 0.4;
+  for (var i = 0; i < 20 && contrast(c, bg) < 3.0; i++) {
+    c = Color.lerp(c, darken ? Colors.black : Colors.white, 0.12)!;
+  }
+  return c;
 }
 
 class _Label extends StatelessWidget {

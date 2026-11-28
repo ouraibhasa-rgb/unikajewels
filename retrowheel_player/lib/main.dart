@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'app.dart';
 import 'app_services.dart';
+import 'core/demo.dart';
 import 'brain/credentials.dart';
 import 'brain/executor.dart';
 import 'devices/device_api.dart';
@@ -12,11 +14,19 @@ import 'insights/insights_service.dart';
 import 'library/fs_scan.dart' show appSupportDir;
 import 'player/playback_persistence.dart';
 import 'player/system_media.dart';
+import 'ui/album_accent.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
-  final prefs = await SharedPreferences.getInstance();
+  SharedPreferences prefs;
+  try {
+    prefs = await SharedPreferences.getInstance();
+  } catch (_) {
+    // Sandboxed embeds / private windows may block storage: run in memory.
+    SharedPreferencesStorePlatform.instance = InMemorySharedPreferencesStore.empty();
+    prefs = await SharedPreferences.getInstance();
+  }
   final services = buildServices(prefs);
   await SystemMedia.attach(services.playback);
   // Resume where the user left off (paused), then keep the state saved.
@@ -42,5 +52,7 @@ Future<void> main() async {
   }
   // Audio processing preferences: applied lazily once the engine exists.
   if (services.playback.hasMedia) await services.playback.applyAudio(services.settings.audio);
+  if (demoMode) seedDemo(services);
+  AlbumAccentController(playback: services.playback, library: services.library, theme: services.theme, settings: services.settings);
   runApp(RetroWheelApp(services: services));
 }

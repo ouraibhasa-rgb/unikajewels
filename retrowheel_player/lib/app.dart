@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import 'nav/nav.dart';
@@ -21,6 +22,8 @@ class RetroWheelApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: ThemeData(
               useMaterial3: true,
+              // Web only: bundled font (no CDN fetch). Native keeps system font.
+              fontFamily: kIsWeb ? 'RWRoboto' : null,
               colorScheme: ColorScheme.fromSeed(seedColor: t.accent, brightness: t.systemBrightness),
             ),
             // Large-text setting multiplies (never overrides) the OS scale.
