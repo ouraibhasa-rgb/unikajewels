@@ -8,6 +8,7 @@ import '../library/track.dart';
 import '../nav/nav.dart';
 import '../theme/wheel_theme.dart';
 import 'glass.dart';
+import 'backgrounds.dart';
 import 'music_pages.dart';
 import 'widgets/format.dart';
 
@@ -38,7 +39,9 @@ class _ExpandedPanelState extends State<ExpandedPanel> {
         spec: widget.glass,
         color: t.screen,
         radius: BorderRadius.circular(18),
-        child: Material(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: ZoneBackground(zone: BgZone.panel, scrimColor: t.screen, child: Material(
           type: MaterialType.transparency,
           child: Column(children: [
             _NowPlayingStrip(theme: t),
@@ -69,7 +72,7 @@ class _ExpandedPanelState extends State<ExpandedPanel> {
               ),
             ),
           ]),
-        ),
+        ))),
       ),
     );
   }

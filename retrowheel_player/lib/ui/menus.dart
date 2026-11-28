@@ -15,6 +15,7 @@ import 'insights_pages.dart';
 import 'brain_pages.dart';
 import 'devices_pages.dart';
 import 'library_pages.dart';
+import 'look_pages.dart';
 import '../library/library_health.dart';
 
 const appVersion = '1.0.0';
@@ -130,6 +131,12 @@ MenuPage themesMenu() => MenuPage('Themes', (s) {
         for (final p in WheelPresets.all)
           MenuEntry(p.name, checked: s.theme.baseTheme.id == p.id, swatch: p.body, onSelect: () => s.theme.apply(p)),
         MenuEntry('Customize Colors', chevron: true, checked: s.theme.baseTheme.id == 'custom', onSelect: () => s.nav.push(customizeMenu())),
+        MenuEntry('Backgrounds', chevron: true, onSelect: () => s.nav.push(backgroundsMenu())),
+        MenuEntry('Winamp Skins', chevron: true, checked: s.theme.baseTheme.id == 'skin', onSelect: () => s.nav.push(skinsMenu())),
+        if (s.theme.canUndo) MenuEntry('Undo Last Theme Change', icon: Icons.undo_rounded, onSelect: () {
+          s.theme.undo();
+          s.nav.toast('Restored ${s.theme.baseTheme.name}');
+        }),
       ];
     });
 

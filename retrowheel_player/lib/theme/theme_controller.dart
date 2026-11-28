@@ -49,7 +49,23 @@ class ThemeController extends ChangeNotifier {
   bool get clicker => _clicker;
   bool get haptics => _haptics;
 
+  /// One level of undo for any theme change (presets, skins, colours).
+  bool get canUndo => _prefs.getString(_kPrev) != null;
+  static const _kPrev = 'theme.previous.v1';
+
+  bool undo() {
+    final raw = _prefs.getString(_kPrev);
+    final prev = raw == null ? null : WheelTheme.tryFromJson(jsonDecode(raw));
+    if (prev == null) return false;
+    _prefs.setString(_kPrev, jsonEncode(_theme.toJson()));
+    _theme = prev;
+    _prefs.setString(_kTheme, jsonEncode(prev.toJson()));
+    notifyListeners();
+    return true;
+  }
+
   void apply(WheelTheme t) {
+    if (t.id != _theme.id || t.name != _theme.name) _prefs.setString(_kPrev, jsonEncode(_theme.toJson()));
     _theme = t;
     _prefs.setString(_kTheme, jsonEncode(t.toJson()));
     notifyListeners();

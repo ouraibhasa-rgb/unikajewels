@@ -15,7 +15,9 @@ import 'library/playlist_store.dart';
 import 'nav/nav.dart';
 import 'player/media_engine.dart';
 import 'player/playback_controller.dart';
+import 'theme/skin_store.dart';
 import 'theme/theme_controller.dart';
+import 'ui/backgrounds.dart';
 import 'ui/menus.dart';
 
 /// Stable per-install node id (used for op ids and HLC; not a secret).
@@ -50,6 +52,8 @@ AppServices buildServices(SharedPreferences prefs, {MediaEngine Function()? engi
   );
   services.register<ToolExecutor>(executor);
   services.register<LyricsService>(LyricsService(prefs));
+  services.register<BackgroundStore>(BackgroundStore(prefs));
+  services.register<SkinStore>(SkinStore(prefs));
   services.register<LibraryHealth>(LibraryHealth(prefs, library, services.playback));
   services.register<BrainService>(BrainService(prefs: prefs, executor: executor, credentials: credentials));
   return services;

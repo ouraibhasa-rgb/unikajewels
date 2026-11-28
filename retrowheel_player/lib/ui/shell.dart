@@ -12,6 +12,7 @@ import 'widgets/click_wheel.dart';
 import 'widgets/format.dart';
 import 'expanded_panel.dart';
 import 'glass.dart';
+import 'backgrounds.dart';
 
 /// The device: a display above (or beside) a click wheel. Adapts to any
 /// size from small phones to tablets, desktops, foldables and landscape.
@@ -132,8 +133,10 @@ class _PlayerShellState extends State<PlayerShell> {
                   backgroundColor: nav.fullscreen ? Colors.black : t.backdrop,
                   body: nav.fullscreen && s.playback.current?.isVideo == true && s.playback.canRenderVideo
                       ? const _FullscreenVideo()
-                      : Stack(children: [
-                          if (glass.enabled) Positioned.fill(child: GlassBackdrop(theme: t)),
+                      : ZoneBackground(zone: BgZone.app, scrimColor: t.backdrop, child: Stack(children: [
+                          // A chosen app background replaces the glass backdrop.
+                          if (glass.enabled && (s.maybe<BackgroundStore>()?[BgZone.app].kind ?? BgKind.none) == BgKind.none)
+                            Positioned.fill(child: GlassBackdrop(theme: t)),
                           SafeArea(
                             child: LayoutBuilder(builder: (context, box) {
                               if (s.settings.tvLayout) return _TvLayout(theme: t, glass: glass, onWake: (f) => _tvWake = f);
@@ -149,7 +152,7 @@ class _PlayerShellState extends State<PlayerShell> {
                               return device;
                             }),
                           ),
-                        ]),
+                        ])),
                 );
               }),
             ),
@@ -271,7 +274,7 @@ class _Screen extends StatelessWidget {
             Expanded(
               child: Stack(children: [
                 Positioned.fill(
-                  child: AnimatedSwitcher(
+                  child: _DisplayBackground(theme: t, child: AnimatedSwitcher(
                     duration: (s.settings.reduceMotion || MediaQuery.disableAnimationsOf(context))
                         ? Duration.zero
                         : const Duration(milliseconds: 160),
@@ -283,7 +286,7 @@ class _Screen extends StatelessWidget {
                       ),
                     ),
                     child: KeyedSubtree(key: ObjectKey(page), child: page.build(context)),
-                  ),
+                  )),
                 ),
                 if (s.nav.toastMessage != null) _Toast(message: s.nav.toastMessage!),
               ]),
@@ -554,6 +557,28 @@ class _TvLayoutState extends State<_TvLayout> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Player display background; "Album Artwork" follows the current song.
+class _DisplayBackground extends StatelessWidget {
+  const _DisplayBackground({required this.theme, required this.child});
+  final WheelTheme theme;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final store = s.maybe<BackgroundStore>();
+    final cur = s.playback.current;
+    if (store == null || store[BgZone.display].kind != BgKind.artwork || cur == null) {
+      return ZoneBackground(zone: BgZone.display, scrimColor: theme.screen, child: child);
+    }
+    return FutureBuilder(
+      key: ValueKey(cur.uri),
+      future: s.library.artworkFor(cur),
+      builder: (context, snap) => ZoneBackground(zone: BgZone.display, scrimColor: theme.screen, artwork: snap.data, child: child),
     );
   }
 }
