@@ -18,6 +18,7 @@ import 'player/media_engine.dart';
 import 'player/playback_controller.dart';
 import 'theme/skin_store.dart';
 import 'theme/theme_controller.dart';
+import 'transfer/transfer.dart';
 import 'ui/backgrounds.dart';
 import 'ui/menus.dart';
 
@@ -63,6 +64,7 @@ AppServices buildServices(SharedPreferences prefs, {MediaEngine Function()? engi
   );
   services.register<ToolExecutor>(executor);
   services.register<LyricsService>(LyricsService(prefs));
+  services.register<TransferApi>(createTransferService(library));
   services.register<BackgroundStore>(BackgroundStore(prefs));
   services.register<SkinStore>(SkinStore(prefs));
   services.register<LibraryHealth>(LibraryHealth(prefs, library, services.playback));

@@ -16,6 +16,13 @@ const _skipDirs = {
 
 /// Walks [roots] in a background isolate and returns every media file found,
 /// enriched with embedded tags where the container carries them.
+/// Reads tags for one file (used after a Wi-Fi transfer or share).
+Future<Track> describeFile(String path) async {
+  final kind = MediaFormats.kindOf(path) ?? MediaKind.audio;
+  final j = await Isolate.run(() => _describe(File(path), kind).toJson());
+  return Track.tryFromJson(j) ?? Track.fromName(path, kind);
+}
+
 Future<List<Track>> scanRoots(List<String> roots) async {
   final raw = await Isolate.run(() => scanSync(roots));
   return raw.map(Track.tryFromJson).whereType<Track>().toList();

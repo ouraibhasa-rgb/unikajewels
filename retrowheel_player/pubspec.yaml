@@ -22,6 +22,7 @@ dependencies:
   audio_metadata_reader: ^1.8.1
   path: ^1.9.1
   archive: ^4.0.7
+  qr: ^3.0.2
   crypto: ^3.0.6
   http: ^1.6.0
   cryptography: ^2.9.0

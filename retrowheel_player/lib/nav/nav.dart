@@ -24,6 +24,10 @@ abstract class WheelPage {
   /// Return true to consume MENU instead of navigating back.
   bool onMenu() => false;
 
+  /// Called once when the page leaves the navigation stack (back, or
+  /// back to the main menu). Used to end sessions tied to a screen.
+  void onLeave() {}
+
   Widget build(BuildContext context);
 }
 
@@ -100,6 +104,7 @@ class NavController extends ChangeNotifier {
 
   void replace(WheelPage page) {
     page.nav = this;
+    _stack.last.onLeave();
     _stack[_stack.length - 1] = page;
     notifyListeners();
   }
@@ -115,12 +120,15 @@ class NavController extends ChangeNotifier {
       return;
     }
     if (canPop) {
-      _stack.removeLast();
+      _stack.removeLast().onLeave();
       notifyListeners();
     }
   }
 
   void popToRoot() {
+    for (final pg in _stack.sublist(1).reversed) {
+      pg.onLeave();
+    }
     _stack.removeRange(1, _stack.length);
     notifyListeners();
   }

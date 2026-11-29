@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:audio_metadata_reader/audio_metadata_reader.dart';
 
-export 'scanner_core.dart' show scanRoots;
+export 'scanner_core.dart' show scanRoots, describeFile;
 import 'package:path/path.dart' as p;
 
 import 'track.dart' show isLocalPath;

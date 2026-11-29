@@ -10,13 +10,19 @@ class MediaFormats {
   MediaFormats._();
 
   static const Set<String> audio = {
-    'mp3', 'mp2', 'mp1', 'm4a', 'm4b', 'm4p', 'm4r', 'aac', 'adts', 'flac',
+    'mp3', 'mp2', 'mp1', 'm4a', 'm4b', 'm4r', 'aac', 'adts', 'flac',
     'alac', 'wav', 'wave', 'bwf', 'aif', 'aiff', 'aifc', 'caf', 'ogg', 'oga',
     'opus', 'spx', 'wma', 'ape', 'wv', 'mpc', 'tta', 'tak', 'mka', 'amr',
     'awb', 'ac3', 'eac3', 'ec3', 'dts', 'dtshd', 'thd', 'mlp', 'dsf', 'dff',
     'au', 'snd', 'ra', 'voc', 'w64', 'rf64', 'mid', 'midi', 'kar', 'xm',
-    'mod', 's3m', 'it', 'gsm', 'qcp', 'weba', 'shn', 'ofr', 'aa', 'aax',
+    'mod', 's3m', 'it', 'gsm', 'qcp', 'weba', 'shn', 'ofr',
   };
+
+  /// Copy-protected (DRM) audiobook/music formats. Not supported: there is
+  /// no authorized integration, so they are refused with an explanation.
+  static const Set<String> drm = {'aa', 'aax', 'm4p'};
+
+  static bool isDrm(String nameOrPath) => drm.contains(extensionOf(nameOrPath));
 
   static const Set<String> video = {
     'mp4', 'm4v', 'mkv', 'mk3d', 'webm', 'avi', 'divx', 'xvid', 'mov', 'qt',

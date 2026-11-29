@@ -10,6 +10,7 @@ import 'core/demo.dart';
 import 'devices/link_play.dart' show SoundTarget;
 import 'core/licenses.dart';
 import 'core/platform_info.dart';
+import 'transfer/transfer.dart';
 import 'brain/credentials_platform.dart';
 import 'brain/executor.dart';
 import 'devices/device_api.dart';
@@ -71,5 +72,14 @@ Future<void> main() async {
   }
   maybeShowOnboarding(services);
   AlbumAccentController(playback: services.playback, library: services.library, theme: services.theme, settings: services.settings);
+  // Files shared to RetroWheel (Android "Share" / "Open with").
+  Future<void> importShared() async {
+    final paths = await takeSharedFiles();
+    if (paths.isEmpty) return;
+    final msg = await services.get<TransferApi>().importPaths(paths, deleteSource: true);
+    services.nav.toast(msg);
+  }
+  onSharedFiles(importShared);
   runApp(RetroWheelApp(services: services));
+  importShared();
 }
