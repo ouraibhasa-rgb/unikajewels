@@ -56,9 +56,12 @@ void main() {
   testWidgets('root menu renders and navigates with the wheel', (tester) async {
     final h = await pumpApp(tester);
     expect(find.text('RetroWheel'), findsOneWidget);
-    for (final l in ['Music', 'Videos', 'Shuffle Songs', 'Themes', 'Settings']) {
+    for (final l in ['Music', 'Videos', 'Shuffle Songs']) {
       expect(find.text(l), findsOneWidget);
     }
+    // The list scrolls on small screens; every entry is in the menu.
+    expect((h.nav.top as MenuPage).entries.map((e) => e.label),
+        containsAllInOrder(['Music', 'Videos', 'Shuffle Songs', 'Transfer Music', 'Music Presets', 'Music Brain', 'Themes', 'Settings']));
     expect(find.text('Now Playing'), findsNothing);
     await go(tester, h, 'Music');
     expect(h.nav.top.title, 'Music');
