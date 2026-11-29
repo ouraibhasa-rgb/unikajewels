@@ -10,6 +10,8 @@ import '../core/media_formats.dart';
 import 'fs_scan.dart';
 import 'track.dart';
 
+enum ContentType { music, audiobook, podcast }
+
 /// Owns the media library: persistence, scanning, importing, and the derived
 /// views (songs, artists, albums, videos, favorites).
 class LibraryController extends ChangeNotifier {
@@ -20,11 +22,15 @@ class LibraryController extends ChangeNotifier {
   static const _kTracks = 'library.tracks.v1';
   static const _kFolders = 'library.folders.v1';
   static const _kFavorites = 'library.favorites.v1';
+  static const _kTypes = 'library.contentType.v1';
 
   final SharedPreferences _prefs;
   final Map<String, Track> _byUri = {};
   final Set<String> _favorites = {};
   final List<String> _folders = [];
+
+  /// User choices per album: 'audiobook' | 'podcast' | 'music'.
+  final Map<String, String> _typeOverrides = {};
 
   bool _busy = false;
   String? _status;
@@ -42,7 +48,70 @@ class LibraryController extends ChangeNotifier {
   List<Track>? _songs, _videos, _recent;
   Map<String, List<Track>>? _artists, _albums;
 
-  List<Track> get songs => _songs ??= _sorted(_byUri.values.where((t) => !t.isVideo));
+  /// Music only: audiobooks and podcasts are kept out of Songs, shuffle,
+  /// artists/albums/genres, mixes and recommendations.
+  List<Track> get songs => _songs ??= _sorted(_byUri.values.where((t) => !t.isVideo && contentTypeOf(t) == ContentType.music));
+
+  // ---------------------------------------------------- spoken content
+  static String albumKey(Track t) => '${t.displayAlbum.toLowerCase()}|${(t.albumArtist.isNotEmpty ? t.albumArtist : t.displayArtist).toLowerCase()}';
+
+  ContentType contentTypeOf(Track t) {
+    if (t.isVideo) return ContentType.music;
+    final o = _typeOverrides[albumKey(t)];
+    if (o != null) return ContentType.values.firstWhere((c) => c.name == o, orElse: () => ContentType.music);
+    final ext = MediaFormats.extensionOf(t.uri);
+    final g = t.genre.toLowerCase();
+    final path = t.uri.toLowerCase();
+    if (ext == 'm4b' || g.contains('audiobook') || g.contains('audio book') || g.contains('hörbuch') || path.contains('/audiobooks/')) return ContentType.audiobook;
+    if (g.contains('podcast') || path.contains('/podcasts/')) return ContentType.podcast;
+    return ContentType.music;
+  }
+
+  bool isSpoken(Track t) => contentTypeOf(t) != ContentType.music;
+
+  void setContentType(Track anyTrackOfAlbum, ContentType type) {
+    _typeOverrides[albumKey(anyTrackOfAlbum)] = type.name;
+    _prefs.setString(_kTypes, jsonEncode(_typeOverrides));
+    _changed(save: false);
+  }
+
+  /// Books (or podcast shows): one album each, files in disc/track order
+  /// (then natural file-name order).
+  List<({String key, String title, String author, List<Track> tracks})> spokenGroups(ContentType type) {
+    final map = <String, List<Track>>{};
+    for (final t in _byUri.values) {
+      if (!t.isVideo && contentTypeOf(t) == type) map.putIfAbsent(albumKey(t), () => []).add(t);
+    }
+    final out = [
+      for (final e in map.entries)
+        (
+          key: e.key,
+          title: e.value.first.displayAlbum,
+          author: e.value.first.albumArtist.isNotEmpty ? e.value.first.albumArtist : e.value.first.displayArtist,
+          tracks: e.value..sort((a, b) {
+              // Disc, then track number when both files have one, then the
+              // file name in natural order ("Part 2" before "Part 10").
+              final d = (a.discNo ?? 1).compareTo(b.discNo ?? 1);
+              if (d != 0) return d;
+              if (a.trackNo != null && b.trackNo != null && a.trackNo != b.trackNo && a.trackNo! > 0 && b.trackNo! > 0) return a.trackNo!.compareTo(b.trackNo!);
+              return _natural(a.uri, b.uri);
+            }),
+        ),
+    ]..sort((a, b) => _cmp(a.title, b.title));
+    return out;
+  }
+
+  static int _natural(String a, String b) {
+    final ra = RegExp(r'(\d+)|(\D+)');
+    final pa = ra.allMatches(a.toLowerCase()).toList(), pb = ra.allMatches(b.toLowerCase()).toList();
+    for (var i = 0; i < pa.length && i < pb.length; i++) {
+      final x = pa[i].group(0)!, y = pb[i].group(0)!;
+      final nx = int.tryParse(x), ny = int.tryParse(y);
+      final c = nx != null && ny != null ? nx.compareTo(ny) : x.compareTo(y);
+      if (c != 0) return c;
+    }
+    return pa.length.compareTo(pb.length);
+  }
   List<Track> get videos => _videos ??= _sorted(_byUri.values.where((t) => t.isVideo));
   List<Track> get favorites => songs.where((t) => _favorites.contains(t.uri)).toList()
     ..addAll(videos.where((t) => _favorites.contains(t.uri)));
@@ -125,6 +194,9 @@ class LibraryController extends ChangeNotifier {
     }
     _folders.addAll(_prefs.getStringList(_kFolders) ?? const []);
     _favorites.addAll(_prefs.getStringList(_kFavorites) ?? const []);
+    try {
+      (jsonDecode(_prefs.getString(_kTypes) ?? '{}') as Map).forEach((k, v) => _typeOverrides['$k'] = '$v');
+    } catch (_) {}
     _changed(save: false);
   }
 

@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
+import '../library/library_controller.dart' show ContentType;
 import '../library/lyrics.dart';
 import '../library/lyrics_service.dart';
 import '../library/playlist_store.dart';
@@ -66,6 +67,18 @@ MenuPage groupOptions(String name, List<Track> Function(AppServices) tracks) => 
           s.nav.toast('Added ${list.length} songs');
         }),
         MenuEntry('Add to Playlist…', chevron: true, onSelect: () => s.nav.push(addToPlaylistMenu(list))),
+        if (list.isNotEmpty && !list.first.isVideo) ...[
+          MenuEntry('Move to Audiobooks', onSelect: () {
+            s.library.setContentType(list.first, ContentType.audiobook);
+            s.nav.popToRoot();
+            s.nav.toast('"$name" is now in Audiobooks (kept out of music shuffle and mixes)');
+          }),
+          MenuEntry('Move to Podcasts', onSelect: () {
+            s.library.setContentType(list.first, ContentType.podcast);
+            s.nav.popToRoot();
+            s.nav.toast('"$name" is now in Podcasts');
+          }),
+        ],
       ];
     });
 

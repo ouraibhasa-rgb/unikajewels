@@ -292,6 +292,7 @@ class PlaybackController extends ChangeNotifier {
     _queue = List.unmodifiable(mapped);
     _index = pl.index.clamp(0, _queue.length - 1);
     if (current != before) {
+      _spokenCheck();
       if (before != null) {
         // Natural end if we were within 2 s of the end; otherwise a skip.
         final nearEnd = _duration > Duration.zero && _duration - position.value < const Duration(seconds: 2);
@@ -360,6 +361,7 @@ class PlaybackController extends ChangeNotifier {
     _emit(PlaybackEventType.trackStart, pos: Duration.zero);
     await p.open([for (final t in _queue) _uriFor(t)!], i, ids: [for (final t in _queue) t.uri]);
     await _applyRepeat();
+    await _spokenCheck();
   }
 
   Future<void> playPause() async {
@@ -532,8 +534,11 @@ class PlaybackController extends ChangeNotifier {
     final p = player;
     audioSupport['gapless'] = await p.setOption('gapless-audio', a.gapless ? 'yes' : 'no');
     audioSupport['replayGain'] = await p.setOption('replaygain', a.replayGain == 'off' ? 'no' : a.replayGain);
-    final g = _dsp?.forSampleRate(_sampleRate);
-    audioSupport['filters'] = await p.setOption('af', a.filterChainFor(normalizeAvailable: !isAndroid, dsp: g));
+    _spokenNow = _computeSpoken();
+    final g = _spokenNow ? null : _dsp?.forSampleRate(_sampleRate);
+    final eff = _spokenNow ? a.copyWith(normalize: false) : a;
+    audioSupport['filters'] = await p.setOption('af', eff.filterChainFor(normalizeAvailable: !isAndroid, dsp: g));
+    if (_speed != 1.0) await p.setOption('speed', _speed.toStringAsFixed(2));
     _appliedTopology = g?.topology;
     notifyListeners();
   }
@@ -543,6 +548,54 @@ class PlaybackController extends ChangeNotifier {
   void primeAudio(AudioSettings a) => _audio = a;
 
   bool get hasEngine => _player != null;
+
+  // ----------------------------------------------------- spoken audio
+  /// True for audiobooks/podcasts. Music Presets and normalization are not
+  /// applied to them unless [processSpoken] is on.
+  bool Function(Track t)? isSpoken;
+  bool processSpoken = false;
+  bool _spokenNow = false;
+  bool get spokenNow => _spokenNow;
+
+  bool _computeSpoken() => current != null && (isSpoken?.call(current!) ?? false) && !processSpoken;
+
+  Future<void> _spokenCheck() async {
+    final s = _computeSpoken();
+    if (s == _spokenNow) return;
+    _spokenNow = s;
+    if (_player != null) {
+      dspRebuilds++;
+      await applyAudio(_audio);
+    }
+  }
+
+  // ------------------------------------------------------------ speed
+  double _speed = 1.0;
+  double get speed => _speed;
+
+  /// Playback speed with pitch preserved (libmpv scaletempo).
+  Future<bool> setSpeed(double s) async {
+    _speed = s.clamp(0.5, 3.0);
+    notifyListeners();
+    if (_player == null) return true;
+    final ok = await player.setOption('audio-pitch-correction', 'yes');
+    return await player.setOption('speed', _speed.toStringAsFixed(2)) && ok;
+  }
+
+  // ---------------------------------------------------------- chapters
+  /// Chapters embedded in the current file (e.g. M4B), from the engine.
+  Future<List<({String title, Duration start})>> chapters() async {
+    if (_player == null || !hasMedia) return const [];
+    final n = int.tryParse(await player.getProperty('chapter-list/count') ?? '') ?? 0;
+    final out = <({String title, Duration start})>[];
+    for (var i = 0; i < n && i < 2000; i++) {
+      final t = double.tryParse(await player.getProperty('chapter-list/$i/time') ?? '');
+      if (t == null) continue;
+      final title = await player.getProperty('chapter-list/$i/title');
+      out.add((title: (title == null || title.isEmpty) ? 'Chapter ${i + 1}' : title, start: Duration(milliseconds: (t * 1000).round())));
+    }
+    return out;
+  }
 
   // -------------------------------------------------------- Music Presets
   DspGraph? _dsp;
@@ -560,6 +613,7 @@ class PlaybackController extends ChangeNotifier {
   Future<void> setDsp(DspGraph? graph) async {
     _dsp = graph;
     if (_player == null) return; // applied when the engine is created
+    if (_spokenNow) return; // spoken audio stays unprocessed (applied on the next music track)
     final g = graph?.forSampleRate(_sampleRate);
     if (g != null && _appliedTopology != null && g.topology == _appliedTopology && g.enabled) {
       var ok = true;
@@ -619,6 +673,7 @@ class PlaybackController extends ChangeNotifier {
       _shuffle = true;
       await p.setShuffle(true);
     }
+    await _spokenCheck();
     return missing;
   }
 

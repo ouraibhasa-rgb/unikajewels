@@ -38,6 +38,9 @@ abstract class MediaEngine {
 
   /// Raw engine command (e.g. libmpv `af-command`). False if unsupported.
   Future<bool> command(List<String> args);
+
+  /// Raw engine property (libmpv), or null when unavailable.
+  Future<String?> getProperty(String name);
   Future<void> playOrPause();
   Future<void> play();
   Future<void> pause();
@@ -108,6 +111,16 @@ class MpvEngine implements MediaEngine {
       return true;
     } catch (_) {
       return false;
+    }
+  }
+  @override
+  Future<String?> getProperty(String name) async {
+    try {
+      final dynamic platform = _p.platform;
+      final v = await platform.getProperty(name);
+      return v == null ? null : '$v';
+    } catch (_) {
+      return null;
     }
   }
   @override

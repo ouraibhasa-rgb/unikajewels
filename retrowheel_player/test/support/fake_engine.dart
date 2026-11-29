@@ -104,6 +104,10 @@ class FakeEngine implements MediaEngine {
     return true;
   }
 
+  final Map<String, String> properties = {};
+  @override
+  Future<String?> getProperty(String name) async => properties[name];
+
   bool rejectOptions = false;
   @override
   Future<bool> setOption(String name, String value) async {

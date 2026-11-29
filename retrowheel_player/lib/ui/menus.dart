@@ -18,6 +18,8 @@ import 'library_pages.dart';
 import 'look_pages.dart';
 import 'preset_pages.dart';
 import 'transfer_pages.dart';
+import 'book_pages.dart';
+import '../library/library_controller.dart' show ContentType;
 import '../library/library_health.dart';
 import '../core/branding.dart';
 
@@ -39,6 +41,9 @@ void openNowPlaying(AppServices s) {
 
 MenuPage rootMenu() => MenuPage(appName, (s) => [
       MenuEntry('Music', chevron: true, onSelect: () => s.nav.push(musicMenu())),
+      MenuEntry('Audiobooks', chevron: true, onSelect: () => s.nav.push(booksMenu(ContentType.audiobook))),
+      if (s.library.spokenGroups(ContentType.podcast).isNotEmpty)
+        MenuEntry('Podcasts', chevron: true, onSelect: () => s.nav.push(booksMenu(ContentType.podcast))),
       MenuEntry('Videos', chevron: true, onSelect: () => s.nav.push(videosMenu())),
       MenuEntry('Shuffle Songs', onSelect: () {
         if (s.library.songs.isEmpty) {

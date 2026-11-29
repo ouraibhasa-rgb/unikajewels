@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'audio/sound_presets.dart';
+import 'audiobooks/book_store.dart';
 import 'core/settings.dart';
 import 'devices/device_api.dart';
 import 'brain/brain_service.dart';
@@ -65,6 +66,9 @@ AppServices buildServices(SharedPreferences prefs, {MediaEngine Function()? engi
   services.register<ToolExecutor>(executor);
   services.register<LyricsService>(LyricsService(prefs));
   services.register<TransferApi>(createTransferService(library));
+  final books = BookStore(prefs, library, services.playback);
+  services.register<BookStore>(books);
+  services.playback.isSpoken = library.isSpoken;
   services.register<BackgroundStore>(BackgroundStore(prefs));
   services.register<SkinStore>(SkinStore(prefs));
   services.register<LibraryHealth>(LibraryHealth(prefs, library, services.playback));
@@ -86,6 +90,7 @@ InsightsService createInsights(AppServices s, SharedPreferences prefs, String li
     device: installNodeId(prefs),
     profileName: listener.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_'),
   );
+  svc.includeSpoken = () => s.maybe<BookStore>()?.includeInInsights ?? false;
   svc.attach(s.playback);
   return svc;
 }

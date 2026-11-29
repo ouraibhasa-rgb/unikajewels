@@ -30,7 +30,12 @@ class InsightsService extends ChangeNotifier {
         history = HistoryStore(prefs, profile: profileName),
         mixes = MixStore(prefs, profileName: profileName, offsetAt: offsetAt) {
     tracker = ListeningTracker(
-      onSession: (s) => history.add([s]),
+      onSession: (s) {
+        // Audiobooks/podcasts stay out of music insights unless chosen.
+        final t = library.byStableId(s.trackId);
+        if (t != null && library.isSpoken(t) && !(includeSpoken?.call() ?? false)) return;
+        history.add([s]);
+      },
       device: device,
       clock: _clock,
       enabled: () => !settings.privateSession,
@@ -41,6 +46,9 @@ class InsightsService extends ChangeNotifier {
   }
 
   final LibraryController library;
+
+  /// When true, audiobook/podcast listening is recorded too (off by default).
+  bool Function()? includeSpoken;
   final PlaylistStore playlists;
   final SettingsController settings;
   final String device;
