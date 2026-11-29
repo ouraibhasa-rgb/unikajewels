@@ -46,6 +46,7 @@ class _PlayerShellState extends State<PlayerShell> {
       _life ??= AppLifecycleListener(onStateChange: (st) => _idle?.resumed = st == AppLifecycleState.resumed);
     }
     _idle!.accessibleNavigation = MediaQuery.accessibleNavigationOf(context);
+    s.settings.systemReduceMotion = MediaQuery.disableAnimationsOf(context);
   }
 
   @override
@@ -345,7 +346,7 @@ class _StatusBar extends StatelessWidget {
       final shown = (header != null && header!.isNotEmpty) ? header! : title;
       final indicator = indicatorShown(s) && s.nav.top is! NowPlayingPage;
       final art = indicator && s.settings.indicatorArt && pb.current != null;
-      final sideW = h * (art ? 2.7 : 1.6);
+      final sideW = h * (art ? 3.0 : 1.9);
       return Container(
         height: h,
         padding: EdgeInsets.symmetric(horizontal: h * 0.3),
@@ -398,9 +399,9 @@ class _StatusBar extends StatelessWidget {
                                 SizedBox(width: h * 0.2),
                               ],
                               SizedBox(
-                                width: h * 0.75,
-                                height: h * 0.55,
-                                child: PlaybackIndicator(color: fg, animate: indicatorAnimates(context, s), paused: !pb.playing),
+                                width: h * 1.05,
+                                height: h * 0.68,
+                                child: PlaybackIndicator(color: t.accent, bars: 5, animate: indicatorAnimates(context, s), paused: !pb.playing),
                               ),
                             ]),
                           ),

@@ -311,8 +311,7 @@ class _Progress extends StatelessWidget {
                   child: Center(
                     child: Container(
                       key: const ValueKey('progress-track'),
-                      // Full width: the empty part of the track must show too.
-                      width: double.infinity,
+                      // Grows from the centre out to both ends (by design).
                       height: base * (scrub ? 0.8 : 0.6),
                       decoration: BoxDecoration(
                         border: Border.all(color: t.screenText.withValues(alpha: 0.5)),

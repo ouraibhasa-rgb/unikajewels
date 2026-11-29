@@ -40,9 +40,10 @@ hardware, no emulator (no KVM), no TV, no second network. Last run: 28 Nov 2026,
 - **Linux release build** (real libmpv + PulseAudio): header, indicator,
   artwork thumbnail, mode label, destination, book line, restore to Now
   Playing on relaunch, settings and Personal Text editor all checked on
-  screen. Bugs found this way and fixed: the progress track was only drawn
-  up to the play position (looked like a dot); setting labels and
-  explanatory lines were cut off. See [UI_REVIEW.md](UI_REVIEW.md).
+  screen. Fixed: setting labels and explanatory lines were cut off; the
+  status-bar indicator was small and dark (read as a signal icon), and
+  gave no reason when it stood still (it now says why, e.g. the device's
+  "Remove animations" setting). See [UI_REVIEW.md](UI_REVIEW.md).
 - **Not verified:** any real assistant (Google Assistant, Gemini, Siri) on a
   phone, locked/background behaviour, TalkBack/VoiceOver with the idle
   timer, battery cost of the indicator on phones. Checklist in

@@ -107,6 +107,13 @@ class SettingsController extends ChangeNotifier {
   /// Simple Mode raises text to at least 130 % and turns animations off.
   double get textScale => _simpleMode && _textScale < 1.3 ? 1.3 : _textScale;
   bool get reduceMotion => _reduceMotion || _simpleMode;
+
+  /// The app's own Reduce Motion switch (without Simple Mode).
+  bool get userReduceMotion => _reduceMotion;
+
+  /// The system's "Remove animations" / "Reduce motion" setting, as last
+  /// reported by the UI (MediaQuery). Not stored.
+  bool systemReduceMotion = false;
   bool get reduceTransparency => _reduceTransparency;
   Appearance get appearance => _appearance;
   bool get expandedLayout => _expandedLayout;

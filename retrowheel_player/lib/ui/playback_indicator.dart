@@ -102,6 +102,18 @@ class _BarsPainter extends CustomPainter {
   }
 }
 
+/// Why the bars are standing still right now, in words (null = moving).
+String? indicatorStillReason(AppServices s) {
+  final st = s.settings;
+  if (!s.playback.hasMedia) return 'nothing is loaded';
+  if (!s.playback.playing) return 'playback is paused';
+  if (st.simpleMode) return 'Simple Mode is on';
+  if (st.userReduceMotion) return 'Reduce Motion is on (Settings › Accessibility)';
+  if (st.lowPower) return 'Low-Power Effects is on (Settings › Appearance)';
+  if (st.systemReduceMotion) return "the device's \"Remove animations\" (reduce motion) setting is on";
+  return null;
+}
+
 /// Text for the indicator's screen-reader label (state, not animation).
 String indicatorLabel(AppServices s) => s.playback.playing ? 'Playing. Open Now Playing' : 'Paused. Open Now Playing';
 

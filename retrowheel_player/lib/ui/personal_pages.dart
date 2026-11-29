@@ -6,6 +6,7 @@ import '../nav/nav.dart';
 import 'pages/field_header.dart';
 import 'pages/menu_page.dart';
 import 'pages/text_page.dart';
+import 'playback_indicator.dart';
 
 PersonalText _pt(AppServices s) => s.get<PersonalText>();
 
@@ -93,6 +94,8 @@ MenuPage nowPlayingSettingsMenu() => MenuPage('Now Playing & Indicator', (s) {
       return [
         MenuEntry('Indicator', semanticHint: 'Playback indicator: Off, Compact or Full', detail: ind(st.indicator),
             onSelect: () => st.setIndicator(IndicatorStyle.values[(st.indicator.index + 1) % IndicatorStyle.values.length])),
+        if (st.indicator != IndicatorStyle.off && s.playback.hasMedia)
+          MenuEntry(switch (indicatorStillReason(s)) { null => 'Bars are moving now', final r => 'Bars are still: $r' }),
         if (st.indicator != IndicatorStyle.off)
           MenuEntry('Show Artwork', semanticHint: 'Artwork thumbnail next to the indicator', detail: st.indicatorArt ? 'On' : 'Off', onSelect: () => st.setIndicatorArt(!st.indicatorArt)),
         MenuEntry('Auto Return', semanticHint: 'Return to Now Playing when idle', detail: st.idleReturnSec == 0 ? 'Off' : '${st.idleReturnSec} s',
@@ -100,7 +103,7 @@ MenuPage nowPlayingSettingsMenu() => MenuPage('Now Playing & Indicator', (s) {
         MenuEntry('About the indicator', chevron: true, onSelect: () => s.nav.push(TextPage('Playback Indicator', const [
               'Compact shows small bars at the top right of the screen (tap or select Now Playing to open it). Full adds larger bars on Now Playing.',
               'The bars show that something is playing. They are not a sound meter: RetroWheel does not analyse the audio and never uses the microphone.',
-              'They stand still when paused, with Reduce Motion or Simple Mode, and with Low-Power Effects.',
+              'They stand still when paused, with Reduce Motion or Simple Mode, with Low-Power Effects, and when the device\'s own "Remove animations" setting is on. This page says which one applies.',
             ]))),
         MenuEntry('About returning', chevron: true, onSelect: () => s.nav.push(TextPage('Return to Now Playing', const [
               'While music or a book is playing and you have not touched the wheel, keys or screen for the chosen time, Now Playing opens. MENU takes you back to where you were.',

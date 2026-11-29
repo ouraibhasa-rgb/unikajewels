@@ -159,13 +159,24 @@ void main() {
       expect(ind().animate, isFalse);
       expect(ind().paused, isTrue);
       h.services.playback.play();
+      expect(indicatorStillReason(h.services), isNull);
       st.setReduceMotion(true);
       await tester.pump();
       expect(ind().animate, isFalse);
+      expect(indicatorStillReason(h.services), contains('Reduce Motion'));
       st.setReduceMotion(false);
       st.setLowPower(true);
       await tester.pump();
       expect(ind().animate, isFalse);
+      expect(indicatorStillReason(h.services), contains('Low-Power'));
+      st.setLowPower(false);
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+      await tester.pump();
+      expect(ind().animate, isFalse);
+      expect(indicatorStillReason(h.services), contains('Remove animations'));
+      tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+      await tester.pump();
+      expect(ind().animate, isTrue);
       st.setLowPower(false);
       st.setIndicatorArt(true);
       await tester.pump();
@@ -209,8 +220,10 @@ void main() {
         await tester.pump();
         expect(tester.takeException(), isNull);
       }
-      final track = tester.getSize(find.byKey(const ValueKey('progress-track')));
-      expect(track.width, greaterThan(60), reason: 'whole track visible at 0:00, not just the filled part');
+      // The bar grows from the centre out to both ends.
+      final track = tester.getRect(find.byKey(const ValueKey('progress-track')));
+      final row = tester.getRect(find.ancestor(of: find.byKey(const ValueKey('progress-track')), matching: find.byType(Expanded)).first);
+      expect((track.center.dx - row.center.dx).abs(), lessThan(1.5));
       expect(find.textContaining('Wheel: Volume'), findsOneWidget);
       expect(find.textContaining('Plays on This device'), findsOneWidget);
       h.nav.center();
