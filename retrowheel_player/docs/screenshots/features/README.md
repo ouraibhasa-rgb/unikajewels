@@ -18,5 +18,15 @@ Captured 29 Nov 2026 from the Linux release build (412x860 window, demo music; t
 - `15-display-modes.png`: Display & Screen-Off modes
 - `16-simple-mode.png`: Simple Mode (music device)
 - `17-tv-layout.png`: TV layout (1280x720)
+- `18-main-menu-playing.png`: Header + playback indicator
+- `19-now-playing.png`: Now Playing: mode, destination
+- `20-now-playing-seek.png`: Wheel in Seek mode
+- `21-now-playing-settings.png`: Indicator & Auto Return
+- `22-controls-help.png`: Controls help
+- `23-device-capabilities.png`: Device Capabilities
+- `24-personal-text.png`: Personal Text
+- `25-personal-edit.png`: Personal Text editor
+- `26-welcome-info.png`: Welcome (full info line)
+- `27-restored-now-playing.png`: Reopened: back to Now Playing
 
 ![Overview](overview.png)

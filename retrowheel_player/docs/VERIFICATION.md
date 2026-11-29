@@ -15,6 +15,39 @@ hardware, no emulator (no KVM), no TV, no second network. Last run: 28 Nov 2026,
 | Android release build (`flutter build apk --split-per-abi`) | builds (arm64 39.9 MB, armv7 37.2 MB, x86_64 44.7 MB), unsigned locally |
 | iOS, macOS, Windows, Linux, Web builds | built by GitHub Actions CI on every push (iOS unsigned) |
 
+### Added 29 Nov 2026 (later): assistants, dial-first home, personal text
+
+- `flutter analyze` 0 issues; `flutter test` 334 passing.
+- Assistants (`test/voice_test.dart`, **mocked system assistant**): the
+  example phrases resolve to the right album/artist/playlist/audiobook/song;
+  ambiguity is reported; accents, Japanese and Arabic match; an unknown
+  title changes nothing and returns an error; same-device commands use the
+  normal queue and books resume; a paired receiver gets the command and an
+  offline one is refused (no silent fallback); voice and wheel at the same
+  moment leave one consistent queue; manifest, Info.plist and dependencies
+  contain no microphone permission or speech plugin.
+- Capabilities: unsupported features hidden per platform; a hub outage
+  becomes "temporarily unavailable" with a fix only at a navigation
+  boundary; menus keep the highlighted item when entries appear.
+- Home (`test/home_test.dart`): idle return after 30 s (default) and reset by
+  input; MENU returns to the same list row; no return when paused, off,
+  exempt page, text entry, "?" dialogs, accessibility navigation,
+  background, or after playback ended; indicator compact/full/off, tap
+  opens Now Playing, frozen when paused/reduced motion/low power; long
+  titles in Latin, Japanese and Arabic at 320×568 without overflow;
+  Personal Text sanitising (bidi overrides, controls, emoji limits),
+  editor preview/count, reset; the open Now Playing is remembered.
+- **Linux release build** (real libmpv + PulseAudio): header, indicator,
+  artwork thumbnail, mode label, destination, book line, restore to Now
+  Playing on relaunch, settings and Personal Text editor all checked on
+  screen. Bugs found this way and fixed: the progress track was only drawn
+  up to the play position (looked like a dot); setting labels and
+  explanatory lines were cut off. See [UI_REVIEW.md](UI_REVIEW.md).
+- **Not verified:** any real assistant (Google Assistant, Gemini, Siri) on a
+  phone, locked/background behaviour, TalkBack/VoiceOver with the idle
+  timer, battery cost of the indicator on phones. Checklist in
+  [ASSISTANTS.md](ASSISTANTS.md).
+
 ### Added 29 Nov 2026: transfer, audiobooks, player modes
 
 - `flutter test`: see the final count in the commit message (all passing).

@@ -25,7 +25,7 @@ MenuPage personalTextMenu() => MenuPage('Personal Text', (s) {
                   s.nav.toast('Personal text cleared');
                 }),
               ]))),
-        const MenuEntry('Stored only on this device. Song, book and status text and screen-reader labels are never replaced.'),
+        const MenuEntry('Kept only on this device. Never replaces song details or labels.'),
       ];
     });
 
@@ -87,15 +87,15 @@ class PersonalEditPage extends MenuPage {
 }
 
 /// Settings › Now Playing & Indicator.
-MenuPage nowPlayingSettingsMenu() => MenuPage('Now Playing', (s) {
+MenuPage nowPlayingSettingsMenu() => MenuPage('Now Playing & Indicator', (s) {
       final st = s.settings;
       String ind(IndicatorStyle v) => switch (v) { IndicatorStyle.off => 'Off', IndicatorStyle.compact => 'Compact', IndicatorStyle.full => 'Full' };
       return [
-        MenuEntry('Playback Indicator', detail: ind(st.indicator),
+        MenuEntry('Indicator', semanticHint: 'Playback indicator: Off, Compact or Full', detail: ind(st.indicator),
             onSelect: () => st.setIndicator(IndicatorStyle.values[(st.indicator.index + 1) % IndicatorStyle.values.length])),
         if (st.indicator != IndicatorStyle.off)
-          MenuEntry('Artwork in Status Bar', detail: st.indicatorArt ? 'On' : 'Off', onSelect: () => st.setIndicatorArt(!st.indicatorArt)),
-        MenuEntry('Return to Now Playing', detail: st.idleReturnSec == 0 ? 'Off' : 'after ${st.idleReturnSec} s',
+          MenuEntry('Show Artwork', semanticHint: 'Artwork thumbnail next to the indicator', detail: st.indicatorArt ? 'On' : 'Off', onSelect: () => st.setIndicatorArt(!st.indicatorArt)),
+        MenuEntry('Auto Return', semanticHint: 'Return to Now Playing when idle', detail: st.idleReturnSec == 0 ? 'Off' : '${st.idleReturnSec} s',
             onSelect: () => st.setIdleReturnSec(idleReturnChoices[(idleReturnChoices.indexOf(st.idleReturnSec) + 1) % idleReturnChoices.length])),
         MenuEntry('About the indicator', chevron: true, onSelect: () => s.nav.push(TextPage('Playback Indicator', const [
               'Compact shows small bars at the top right of the screen (tap or select Now Playing to open it). Full adds larger bars on Now Playing.',

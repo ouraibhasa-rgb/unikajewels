@@ -145,9 +145,9 @@ MenuPage groupMenu(String title, Map<String, List<Track>> Function(AppServices) 
 MenuPage themesMenu() => MenuPage('Themes', (s) {
       return [
         MenuEntry('Appearance', detail: switch (s.settings.appearance) { Appearance.classic => 'Classic', Appearance.glass => 'Glass', Appearance.system => 'Follow System' }, chevron: true, onSelect: () => s.nav.push(appearanceMenu())),
+        MenuEntry('Personal Text', chevron: true, onSelect: () => s.nav.push(personalTextMenu())),
         for (final p in WheelPresets.all)
           MenuEntry(p.name, checked: s.theme.baseTheme.id == p.id, swatch: p.body, onSelect: () => s.theme.apply(p)),
-        MenuEntry('Personal Text', chevron: true, onSelect: () => s.nav.push(personalTextMenu())),
         MenuEntry('Customize Colors', chevron: true, checked: s.theme.baseTheme.id == 'custom', onSelect: () => s.nav.push(customizeMenu())),
         MenuEntry('Backgrounds', chevron: true, onSelect: () => s.nav.push(backgroundsMenu())),
         MenuEntry('Classic Skins (.wsz)', chevron: true, checked: s.theme.baseTheme.id == 'skin', onSelect: () => s.nav.push(skinsMenu())),
@@ -207,6 +207,7 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
         else
           MenuEntry('Add Sample Music', onSelect: () => s.nav.toast(addSampleMusic(s))),
         MenuEntry('Welcome & Help', chevron: true, onSelect: () => s.nav.push(welcomePage())),
+        MenuEntry('Controls', chevron: true, onSelect: () => s.nav.push(controlsPage())),
         MenuEntry('Clear Library', chevron: true, onSelect: () => s.nav.push(MenuPage('Clear Library?', (s) => [
               MenuEntry('Cancel', onSelect: s.nav.back),
               MenuEntry('Clear', onSelect: () {
@@ -233,6 +234,18 @@ TextPage aboutPage([AppServices? s]) => TextPage('About', [
       'Keyboard: arrows scroll, Enter selects, Shift+Enter or the Menu key for options, Esc/Backspace back, Space play/pause.',
     ]);
 
+
+/// The navigation map in plain language (also docs/CONTROLS.md).
+TextPage controlsPage() => TextPage('Controls', const [
+      'Turn the wheel to move through lists. On Now Playing it changes volume; press centre to switch it to seek and back. A label always shows which.',
+      'Centre selects. Hold centre for options. MENU goes back (on Now Playing in seek mode it returns to volume first).',
+      '⏯ plays and pauses. ⏭ ⏮ skip; hold them to fast-forward or rewind.',
+      'Spin quickly to move 2 or 4 items per notch; turn slowly to move one.',
+      'Lists never change the volume or position.',
+      'Keyboard: arrows move, Enter selects, Shift+Enter or the Menu key for options, Esc back, Space play/pause, left/right skip (hold to seek).',
+      'TV remote: arrows, OK to select, hold OK for options, Back.',
+      'The bars at the top right show that something is playing; tap them to open Now Playing.',
+    ]);
 
 /// Troubleshooting: everything RetroWheel checked about this device, its
 /// audio engine and linked receivers, with reasons and fixes.

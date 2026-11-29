@@ -25,6 +25,19 @@ available, so **no TV model has been tested**.
 | TV layout (D-pad, hold OK) | — | built | — | — | — | **verified** (forced on) | — | planned | planned |
 | Link & Play receiver | built | built | built | built | built | **verified** (loopback) | no | planned | planned |
 | Simple Mode | built | built | built | built | built | **verified** | **verified** | — | — |
+| Voice assistant transport (pause/next/resume) | built (media session; Google Assistant) | built | built (system Now Playing; Siri) | media keys only | media keys only | MPRIS media keys | media session keys | — | — |
+| Voice "play *name* on RetroWheel" | built (`playFromSearch`), not verified on a phone | built, not verified | **not built** (needs SiriKit media intent + entitlement) | — | — | — | — | — | — |
+| Alexa / Echo / Nest / HomePod playback | unsupported | unsupported | unsupported | — | — | — | — | — | — |
+| Playback indicator (Off/Compact/Full) | built | built | built | built | built | **verified** | built | — | — |
+| Audio-reactive visualizer | unsupported everywhere (no signal analysis; never the microphone) | | | | | | | | |
+| Return to Now Playing (idle) | built | built | built | built | built | **verified** (tests + Linux build) | built | — | — |
+| Personal Text | built | built | built | built | built | **verified** | built | — | — |
+
+In the app, *Settings › Device Capabilities* shows the same model for the
+device in hand, with reasons and fixes; unsupported items are hidden from the
+normal menus, temporary problems (for example the hub being offline) stay
+visible with what to do. Assistant details: [ASSISTANTS.md](ASSISTANTS.md).
+Controls: [CONTROLS.md](CONTROLS.md).
 
 ## Not verified anywhere (needs physical devices)
 

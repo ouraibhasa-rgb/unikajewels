@@ -9,6 +9,7 @@ import 'package:retrowheel/ui/idle_return.dart';
 import 'package:retrowheel/ui/menus.dart';
 import 'package:retrowheel/ui/pages/menu_page.dart';
 import 'package:retrowheel/ui/pages/now_playing_page.dart';
+import 'package:retrowheel/ui/pages/text_page.dart';
 import 'package:retrowheel/ui/personal_pages.dart';
 import 'package:retrowheel/ui/playback_indicator.dart';
 
@@ -208,6 +209,8 @@ void main() {
         await tester.pump();
         expect(tester.takeException(), isNull);
       }
+      final track = tester.getSize(find.byKey(const ValueKey('progress-track')));
+      expect(track.width, greaterThan(60), reason: 'whole track visible at 0:00, not just the filled part');
       expect(find.textContaining('Wheel: Volume'), findsOneWidget);
       expect(find.textContaining('Plays on This device'), findsOneWidget);
       h.nav.center();
@@ -231,4 +234,16 @@ void main() {
     });
   });
 
+
+  testWidgets('explanatory rows wrap; Controls help reachable from Settings', (tester) async {
+    expect(const MenuEntry('Just text').isInfo, isTrue);
+    expect(MenuEntry('Pick', onSelect: () {}).isInfo, isFalse);
+    expect(const MenuEntry('Value', detail: 'On').isInfo, isFalse);
+    final h = await pumpApp(tester);
+    await go(tester, h, 'Settings');
+    await go(tester, h, 'Controls');
+    expect(h.nav.top.title, 'Controls');
+    expect((h.nav.top as TextPage).lines, contains('Lists never change the volume or position.'));
+    await settle(tester);
+  });
 }

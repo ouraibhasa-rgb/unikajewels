@@ -29,6 +29,9 @@ class MenuEntry {
   final Color? swatch;
   final IconData? icon;
   final VoidCallback? onSelect;
+
+  /// A plain explanatory line: nothing happens on select and there is no value.
+  bool get isInfo => onSelect == null && onLong == null && !chevron && detail == null && icon == null && !checked && swatch == null;
 }
 
 /// Scrollable list page — the bread and butter of the player UI.
@@ -249,11 +252,19 @@ class _Row extends StatelessWidget {
               SizedBox(width: height * 0.15),
             ],
             Expanded(
+              // The name matters more than the value: two-thirds of the row.
+              flex: 2,
               child: Text(
                 entry.label,
-                maxLines: 1,
+                // Explanatory lines (nothing to select, no value) may use two
+                // lines so they are not cut off; selectable rows stay one line.
+                maxLines: entry.isInfo ? 2 : 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: fg, fontSize: fontSize, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                    color: fg,
+                    fontSize: entry.isInfo ? fontSize * 0.78 : fontSize,
+                    height: entry.isInfo ? 1.15 : null,
+                    fontWeight: entry.isInfo ? FontWeight.w500 : FontWeight.w600),
               ),
             ),
             if (entry.detail != null)
