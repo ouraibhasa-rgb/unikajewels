@@ -51,8 +51,15 @@ class MenuPage extends WheelPage {
 
   List<MenuEntry> get entries {
     if (_cache == null || _cacheEpoch != nav.epoch) {
+      final focused = _cache != null && selected < _cache!.length ? _cache![selected].label : null;
       _cache = builder(services);
       _cacheEpoch = nav.epoch;
+      // Items may appear or disappear (e.g. Now Playing); keep the
+      // highlight on the same item instead of letting the list shift under it.
+      if (focused != null) {
+        final i = _cache!.indexWhere((e) => e.label == focused);
+        if (i >= 0) selected = i;
+      }
       if (selected >= _cache!.length) selected = math.max(0, _cache!.length - 1);
     }
     return _cache!;

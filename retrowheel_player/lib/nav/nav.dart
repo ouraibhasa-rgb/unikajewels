@@ -118,9 +118,14 @@ class NavController extends ChangeNotifier {
 
   void refresh() => notifyListeners();
 
+  /// Called at navigation boundaries (a screen opens or closes): the safe
+  /// moment to apply capability changes without moving the user's focus.
+  VoidCallback? onBoundary;
+
   void push(WheelPage page) {
     page.nav = this;
     _stack.add(page);
+    onBoundary?.call();
     notifyListeners();
   }
 
@@ -143,6 +148,7 @@ class NavController extends ChangeNotifier {
     }
     if (canPop) {
       _stack.removeLast().onLeave();
+      onBoundary?.call();
       notifyListeners();
     }
   }
@@ -152,6 +158,7 @@ class NavController extends ChangeNotifier {
       pg.onLeave();
     }
     _stack.removeRange(1, _stack.length);
+    onBoundary?.call();
     notifyListeners();
   }
 

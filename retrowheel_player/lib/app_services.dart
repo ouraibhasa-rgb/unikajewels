@@ -3,7 +3,10 @@ import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'audio/sound_presets.dart';
+import 'assistant/voice_commands.dart';
+import 'assistant/voice_router.dart';
 import 'audiobooks/book_store.dart';
+import 'core/capabilities.dart';
 import 'core/settings.dart';
 import 'devices/device_api.dart';
 import 'brain/brain_service.dart';
@@ -69,7 +72,24 @@ AppServices buildServices(SharedPreferences prefs, {MediaEngine Function()? engi
   final books = BookStore(prefs, library, services.playback);
   services.register<BookStore>(books);
   services.playback.isSpoken = library.isSpoken;
+  services.register<VoiceRouter>(VoiceRouter(
+      prefs: prefs, playback: services.playback, books: books,
+      resolver: VoiceResolver(library: library, playlists: services.playlists, books: books)));
   services.register<BackgroundStore>(BackgroundStore(prefs));
+  final caps = CapabilityModel(platform: CapabilityModel.currentPlatform(), dsp: services.get<SoundPresets>().caps, isTv: services.settings.platformIsTv);
+  services.register<CapabilityModel>(caps);
+  services.nav.onBoundary = () {
+    final ds = services.maybe<DeviceApi>();
+    caps
+      ..isTv = services.settings.platformIsTv
+      ..update(
+        transferSupported: services.get<TransferApi>().supported,
+        devicesSupported: ds?.supported ?? false,
+        hubOffline: ds != null && ds.rows.any((r) => r.type == 'hub') && !ds.rows.any((r) => r.type == 'hub' && r.online),
+      );
+    caps.commit();
+  };
+  services.nav.onBoundary!();
   services.register<SkinStore>(SkinStore(prefs));
   services.register<LibraryHealth>(LibraryHealth(prefs, library, services.playback));
   services.register<BrainService>(BrainService(prefs: prefs, executor: executor, credentials: credentials));

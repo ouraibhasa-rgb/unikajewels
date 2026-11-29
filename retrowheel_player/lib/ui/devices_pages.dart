@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../audio/dsp.dart';
+import '../core/capabilities.dart';
 import '../devices/device_api.dart';
 import '../devices/device_view.dart';
 import '../devices/identity.dart';
@@ -331,6 +332,9 @@ MenuPage remoteControlPage(String id, String name) {
     loading = true;
     st = await s.get<DeviceApi>().remoteState(id);
     loading = false;
+    // Remember what the receiver itself can do (shown in Device Capabilities).
+    final snd = (st?['sound'] as Map?);
+    if (snd != null) s.maybe<CapabilityModel>()?.receiverAudio[name] = DspCaps.fromJson(snd['caps']);
     s.nav.refresh();
   }
 

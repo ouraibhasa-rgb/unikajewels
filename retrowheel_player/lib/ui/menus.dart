@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/capabilities.dart';
 import '../core/settings.dart';
 import '../library/lyrics_service.dart';
 import '../library/track.dart';
@@ -18,6 +19,7 @@ import 'library_pages.dart';
 import 'look_pages.dart';
 import 'preset_pages.dart';
 import 'transfer_pages.dart';
+import 'voice_pages.dart';
 import 'book_pages.dart';
 import 'player_modes.dart';
 import '../library/library_controller.dart' show ContentType;
@@ -53,10 +55,12 @@ MenuPage rootMenu() => MenuPage(appName, (s) => s.settings.simpleMode ? simpleRo
           playFrom(s, s.library.songs, 0, shuffle: true);
         }
       }),
-      MenuEntry('Transfer Music', chevron: true, onSelect: () => s.nav.push(transferMenu())),
+      if (s.get<CapabilityModel>().has(Feature.transferReceive) || s.get<CapabilityModel>().has(Feature.shareImport))
+        MenuEntry('Transfer Music', chevron: true, onSelect: () => s.nav.push(transferMenu())),
       if (s.playback.hasMedia) MenuEntry('Now Playing', chevron: true, onSelect: () => openNowPlaying(s)),
       if (s.playback.hasMedia) MenuEntry('Up Next', chevron: true, detail: '${s.playback.queue.length}', onSelect: () => s.nav.push(queueMenu())),
-      MenuEntry('Music Presets', chevron: true, onSelect: () => s.nav.push(musicPresetsMenu())),
+      if (s.get<CapabilityModel>().has(Feature.musicPresets))
+        MenuEntry('Music Presets', chevron: true, onSelect: () => s.nav.push(musicPresetsMenu())),
       MenuEntry('Music Brain', chevron: true, onSelect: () => s.nav.push(BrainChatPage())),
       MenuEntry('Themes', chevron: true, onSelect: () => s.nav.push(themesMenu())),
       MenuEntry('Settings', chevron: true, onSelect: () => s.nav.push(settingsMenu())),
@@ -165,7 +169,7 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
       final th = s.theme;
       return [
         ..._addMediaEntries(s),
-        if (!kIsWeb && !_isIOS)
+        if (s.get<CapabilityModel>().has(Feature.folderPicker))
           MenuEntry('Add Folder', icon: Icons.create_new_folder_outlined, onSelect: () => s.run(lib.addFolder)),
         MenuEntry('Audio', chevron: true, onSelect: () => s.nav.push(audioMenu())),
         MenuEntry('Sleep Timer', chevron: true, onSelect: () => s.nav.push(sleepMenu())),
@@ -177,6 +181,8 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
         MenuEntry('Appearance', chevron: true, onSelect: () => s.nav.push(appearanceMenu())),
         MenuEntry('Accessibility', chevron: true, onSelect: () => s.nav.push(accessibilityMenu())),
         MenuEntry('Display & Screen-Off', chevron: true, onSelect: () => s.nav.push(displayModesMenu())),
+        if (s.get<CapabilityModel>().has(Feature.assistantTransport))
+          MenuEntry('Voice Assistant', chevron: true, onSelect: () => s.nav.push(voiceAssistantMenu())),
         MenuEntry('Simple Mode (music device)', detail: s.settings.simpleMode ? 'On' : 'Off', onSelect: () {
           s.settings.setSimpleMode(true);
           s.nav.popToRoot();
@@ -184,7 +190,9 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
         }),
         MenuEntry('Listening & Privacy', chevron: true, onSelect: () => s.nav.push(listeningMenu())),
         MenuEntry('Music Brain', chevron: true, onSelect: () => s.nav.push(brainSettingsMenu())),
-        MenuEntry('My Devices', chevron: true, onSelect: () => s.nav.push(myDevicesMenu())),
+        if (s.get<CapabilityModel>().has(Feature.linkPlay))
+          MenuEntry('My Devices', chevron: true, detail: s.get<CapabilityModel>().of(Feature.linkPlay).state == CapState.temporarilyUnavailable ? 'hub offline' : null,
+              onSelect: () => s.nav.push(myDevicesMenu())),
         MenuEntry('Clicker', detail: th.clicker ? 'On' : 'Off', onSelect: () => th.setClicker(!th.clicker)),
         MenuEntry('Haptics', detail: th.haptics ? 'On' : 'Off', onSelect: () => th.setHaptics(!th.haptics)),
         MenuEntry('Library', detail: '${lib.songs.length} songs · ${lib.videos.length} videos'),
@@ -204,6 +212,7 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
                 s.nav.toast('Library cleared');
               }),
             ]))),
+        MenuEntry('Device Capabilities', chevron: true, onSelect: () => s.nav.push(deviceCapabilitiesPage())),
         MenuEntry('About', chevron: true, onSelect: () => s.nav.push(aboutPage())),
         MenuEntry('Open-Source Licences', chevron: true, onSelect: () => s.nav.openLicenses()),
       ];
@@ -217,3 +226,29 @@ TextPage aboutPage() => TextPage('About', [
       if (_isIOS) 'Tip: copy media into "On My iPhone › RetroWheel" with the Files app or Finder, then Scan Device.',
       'Keyboard: arrows scroll, Enter selects, Shift+Enter or the Menu key for options, Esc/Backspace back, Space play/pause.',
     ]);
+
+
+/// Troubleshooting: everything RetroWheel checked about this device, its
+/// audio engine and linked receivers, with reasons and fixes.
+MenuPage deviceCapabilitiesPage() => MenuPage('Device Capabilities', (s) {
+      final m = s.get<CapabilityModel>();
+      final snap = m.snapshot.isEmpty ? m.compute() : m.snapshot;
+      String st(Capability c) => switch (c.state) {
+            CapState.available => 'yes',
+            CapState.unsupported => 'not here',
+            CapState.temporarilyUnavailable => 'temporarily unavailable',
+          };
+      return [
+        MenuEntry('This device', detail: '${m.platform}${m.isTv ? ' (TV)' : ''}'),
+        MenuEntry('Audio engine', detail: m.dsp.verified ? 'checked' : 'not verified here'),
+        for (final c in snap.values)
+          MenuEntry(c.feature.label, detail: st(c), chevron: c.reason.isNotEmpty || c.recovery != null,
+              onSelect: c.reason.isEmpty && c.recovery == null ? null : () => s.nav.push(TextPage(c.feature.label, [c.reason, if (c.recovery != null) 'What to do: ${c.recovery}'])),
+              semanticHint: c.reason),
+        if (m.receiverAudio.isNotEmpty) ...[
+          const MenuEntry('Linked receivers (as they reported):'),
+          for (final e in m.receiverAudio.entries)
+            MenuEntry(e.key, detail: 'EQ ${e.value.eq ? 'yes' : 'no'} · spatial ${e.value.spatial ? 'yes' : 'no'}'),
+        ],
+      ];
+    });

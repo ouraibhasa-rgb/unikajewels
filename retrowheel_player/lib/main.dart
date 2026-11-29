@@ -5,6 +5,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_platfor
 
 import 'app.dart';
 import 'app_services.dart';
+import 'assistant/voice_router.dart';
 import 'audio/sound_presets.dart';
 import 'audiobooks/book_store.dart';
 import 'core/demo.dart';
@@ -83,6 +84,7 @@ Future<void> main() async {
   onSharedFiles(importShared);
   // Lock-screen privacy, spoken-audio skip lengths, home-screen widget.
   SystemMedia.hideTitles = services.settings.hideTitles;
+  SystemMedia.voice = services.get<VoiceRouter>()..devices = services.maybe<DeviceApi>();
   final books = services.get<BookStore>();
   void syncSystem() {
     SystemMedia.skipBackSec = books.skipBackSec;
