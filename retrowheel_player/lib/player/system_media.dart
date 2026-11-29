@@ -2,6 +2,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 
+import '../core/media_formats.dart';
 import '../library/track.dart';
 import 'playback_controller.dart';
 
@@ -9,6 +10,13 @@ import 'playback_controller.dart';
 /// controls, headset buttons, Bluetooth, Android Auto-style media sessions,
 /// and background playback (Android foreground service, iOS audio session).
 class SystemMedia {
+  /// Lock-screen/notification privacy: show only "RetroWheel" instead of
+  /// song titles (Settings › Display & Screen-Off).
+  static bool hideTitles = false;
+
+  /// Skip lengths for spoken audio on the lock screen / headset.
+  static int skipBackSec = 15, skipForwardSec = 30;
+
   static Future<void> attach(PlaybackController playback) async {
     if (kIsWeb) return;
     final p = defaultTargetPlatform;
@@ -39,6 +47,8 @@ class SystemMedia {
   }
 }
 
+final _none = Track(uri: '', title: '', kind: MediaKind.audio);
+
 class _Handler extends BaseAudioHandler with QueueHandler, SeekHandler implements SystemMediaBridge {
   _Handler(this._playback);
 
@@ -46,9 +56,9 @@ class _Handler extends BaseAudioHandler with QueueHandler, SeekHandler implement
 
   static MediaItem _item(Track t) => MediaItem(
         id: t.uri,
-        title: t.title,
-        artist: t.isVideo ? null : t.displayArtist,
-        album: t.isVideo ? null : t.displayAlbum,
+        title: SystemMedia.hideTitles ? 'RetroWheel' : t.title,
+        artist: t.isVideo || SystemMedia.hideTitles ? null : t.displayArtist,
+        album: t.isVideo || SystemMedia.hideTitles ? null : t.displayAlbum,
         duration: t.durationMs != null ? Duration(milliseconds: t.durationMs!) : null,
       );
 
@@ -65,11 +75,10 @@ class _Handler extends BaseAudioHandler with QueueHandler, SeekHandler implement
       mediaItem.add(cur.copyWith(duration: duration));
     }
     playbackState.add(PlaybackState(
-      controls: [
-        MediaControl.skipToPrevious,
-        playing ? MediaControl.pause : MediaControl.play,
-        MediaControl.skipToNext,
-      ],
+      // Audiobooks/podcasts get skip-back/forward instead of track skips.
+      controls: _playback.spokenNow || (_playback.isSpoken?.call(_playback.current ?? _none) ?? false)
+          ? [MediaControl.rewind, playing ? MediaControl.pause : MediaControl.play, MediaControl.fastForward]
+          : [MediaControl.skipToPrevious, playing ? MediaControl.pause : MediaControl.play, MediaControl.skipToNext],
       systemActions: const {MediaAction.seek, MediaAction.seekForward, MediaAction.seekBackward},
       androidCompactActionIndices: const [0, 1, 2],
       processingState: _playback.hasMedia ? AudioProcessingState.ready : AudioProcessingState.idle,
@@ -91,6 +100,10 @@ class _Handler extends BaseAudioHandler with QueueHandler, SeekHandler implement
 
   @override
   Future<void> seek(Duration position) => _playback.seek(position);
+  @override
+  Future<void> rewind() => _playback.seekBy(Duration(seconds: -SystemMedia.skipBackSec));
+  @override
+  Future<void> fastForward() => _playback.seekBy(Duration(seconds: SystemMedia.skipForwardSec));
   @override
   Future<void> skipToNext() => _playback.next();
   @override

@@ -19,6 +19,7 @@ import 'look_pages.dart';
 import 'preset_pages.dart';
 import 'transfer_pages.dart';
 import 'book_pages.dart';
+import 'player_modes.dart';
 import '../library/library_controller.dart' show ContentType;
 import '../library/library_health.dart';
 import '../core/branding.dart';
@@ -39,7 +40,7 @@ void openNowPlaying(AppServices s) {
   s.nav.push(NowPlayingPage());
 }
 
-MenuPage rootMenu() => MenuPage(appName, (s) => [
+MenuPage rootMenu() => MenuPage(appName, (s) => s.settings.simpleMode ? simpleRootEntries(s) : [
       MenuEntry('Music', chevron: true, onSelect: () => s.nav.push(musicMenu())),
       MenuEntry('Audiobooks', chevron: true, onSelect: () => s.nav.push(booksMenu(ContentType.audiobook))),
       if (s.library.spokenGroups(ContentType.podcast).isNotEmpty)
@@ -175,6 +176,12 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
         }),
         MenuEntry('Appearance', chevron: true, onSelect: () => s.nav.push(appearanceMenu())),
         MenuEntry('Accessibility', chevron: true, onSelect: () => s.nav.push(accessibilityMenu())),
+        MenuEntry('Display & Screen-Off', chevron: true, onSelect: () => s.nav.push(displayModesMenu())),
+        MenuEntry('Simple Mode (music device)', detail: s.settings.simpleMode ? 'On' : 'Off', onSelect: () {
+          s.settings.setSimpleMode(true);
+          s.nav.popToRoot();
+          s.nav.toast('Simple Mode on — Exit Simple Mode is at the bottom of the menu');
+        }),
         MenuEntry('Listening & Privacy', chevron: true, onSelect: () => s.nav.push(listeningMenu())),
         MenuEntry('Music Brain', chevron: true, onSelect: () => s.nav.push(brainSettingsMenu())),
         MenuEntry('My Devices', chevron: true, onSelect: () => s.nav.push(myDevicesMenu())),

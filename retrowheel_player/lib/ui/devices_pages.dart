@@ -354,7 +354,13 @@ MenuPage remoteControlPage(String id, String name) {
     final queue = ((m?['queue'] as List?) ?? const []).cast<Map>();
     final qv = m?['queueVersion'] as int?;
     final idx = (m?['index'] as int?) ?? -1;
+    final stale = m != null && m['online'] != true;
     return [
+      MenuEntry('Plays on: $name · from your hub · this device is the remote'),
+      if (stale) ...[
+        MenuEntry('No update from $name for over 30 seconds. It may be asleep, in standby, or the app was closed, so what is shown may be out of date.'),
+        MenuEntry('Continue on This Device', icon: Icons.phone_android_rounded, onSelect: () => s.run(ds.continueHere)),
+      ],
       MenuEntry(m == null ? (loading ? 'Connecting…' : '$name has not shared playback yet. Turn on "Allow Link & Play" there.') : '${m['title'] ?? 'Nothing playing'}${m['artist'] == null ? '' : ' — ${m['artist']}'}',
           detail: m == null ? null : (m['online'] == true ? (playing ? 'playing' : 'paused') : 'last seen'), onSelect: () => refresh(s)),
       MenuEntry(playing ? 'Pause' : 'Play', icon: playing ? Icons.pause_rounded : Icons.play_arrow_rounded, onSelect: () => s.run(() => send(playing ? 'pause' : 'play'))),

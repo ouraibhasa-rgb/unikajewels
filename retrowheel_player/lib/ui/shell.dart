@@ -132,7 +132,9 @@ class _PlayerShellState extends State<PlayerShell> {
                     lowPower: s.settings.lowPower);
                 return Scaffold(
                   backgroundColor: nav.fullscreen ? Colors.black : t.backdrop,
-                  body: nav.fullscreen && s.playback.current?.isVideo == true && s.playback.canRenderVideo
+                  body: nav.top is FullWindowPage
+                      ? SizedBox.expand(child: nav.top.build(context))
+                      : nav.fullscreen && s.playback.current?.isVideo == true && s.playback.canRenderVideo
                       ? const _FullscreenVideo()
                       : ZoneBackground(zone: BgZone.app, scrimColor: t.backdrop, child: Stack(children: [
                           // A chosen app background replaces the glass backdrop.

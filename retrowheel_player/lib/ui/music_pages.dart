@@ -6,7 +6,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
-import '../library/library_controller.dart' show ContentType;
+import '../library/library_controller.dart' show ContentType, LibraryController;
+import '../audiobooks/book_store.dart';
+import 'book_pages.dart' show bookPage;
+import 'player_modes.dart' show routeOf, CompactPlayerPage, DimPlayerPage;
 import '../library/lyrics.dart';
 import '../library/lyrics_service.dart';
 import '../library/playlist_store.dart';
@@ -440,7 +443,13 @@ MenuPage queueItemOptions(int i) => MenuPage('Up Next', (s) {
 MenuPage nowPlayingOptions() => MenuPage('Now Playing', (s) {
       final t = s.playback.current;
       if (t == null) return const [MenuEntry('Nothing playing')];
+      final route = routeOf(s, t);
+      final book = s.library.isSpoken(t) ? s.get<BookStore>().bookByKey(LibraryController.albumKey(t)) : null;
       return [
+        MenuEntry('Plays on: ${route.plays}', detail: 'from ${route.stored}'),
+        if (book != null) MenuEntry('Book: ${book.title}', chevron: true, onSelect: () => s.nav.push(bookPage(book.key))),
+        MenuEntry('Mini Player', icon: Icons.smartphone_rounded, chevron: true, onSelect: () => s.nav.push(CompactPlayerPage())),
+        MenuEntry('Dim Music Screen', icon: Icons.brightness_2_outlined, chevron: true, onSelect: () => s.nav.push(DimPlayerPage())),
         MenuEntry(s.library.isFavorite(t) ? 'Remove from Favorites' : 'Add to Favorites',
             icon: s.library.isFavorite(t) ? Icons.favorite_rounded : Icons.favorite_border_rounded,
             onSelect: () {

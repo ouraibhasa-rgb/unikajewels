@@ -31,6 +31,10 @@ abstract class WheelPage {
   Widget build(BuildContext context);
 }
 
+/// Marker: the page fills the whole window (no device frame or wheel),
+/// e.g. the Dim Music Screen. Keys and MENU still work.
+mixin FullWindowPage on WheelPage {}
+
 /// Everything a page may need, handed around as one object.
 class AppServices {
   AppServices({

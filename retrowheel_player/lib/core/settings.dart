@@ -23,6 +23,8 @@ class SettingsController extends ChangeNotifier {
     _albumAccent = _prefs.getBool('ui.albumAccent') ?? false;
     _lowPower = _prefs.getBool('ui.lowPower') ?? false;
     _privateSession = _prefs.getBool('privacy.privateSession') ?? false;
+    _hideTitles = _prefs.getBool('privacy.hideTitles') ?? false;
+    _simpleMode = _prefs.getBool('ui.simpleMode') ?? false;
     _tvMode = TvMode.values.firstWhere((m) => m.name == _prefs.getString('ui.tvMode'), orElse: () => TvMode.auto);
     try {
       _audio = AudioSettings.fromJson(jsonDecode(_prefs.getString('audio.v1') ?? '{}'));
@@ -41,6 +43,22 @@ class SettingsController extends ChangeNotifier {
   late bool _lowPower;
   late bool _privateSession;
   late TvMode _tvMode;
+  late bool _hideTitles;
+  late bool _simpleMode;
+
+  /// Lock screen, notification and widget show "RetroWheel" instead of titles.
+  bool get hideTitles => _hideTitles;
+  void setHideTitles(bool v) => _set(() {
+        _hideTitles = v;
+        _prefs.setBool('privacy.hideTitles', v);
+      });
+
+  /// Dedicated music-device mode: large, simple main menu.
+  bool get simpleMode => _simpleMode;
+  void setSimpleMode(bool v) => _set(() {
+        _simpleMode = v;
+        _prefs.setBool('ui.simpleMode', v);
+      });
 
   /// Set at startup from the platform (Android TV / Google TV).
   bool platformIsTv = false;
@@ -52,8 +70,9 @@ class SettingsController extends ChangeNotifier {
       });
   late AudioSettings _audio;
 
-  double get textScale => _textScale;
-  bool get reduceMotion => _reduceMotion;
+  /// Simple Mode raises text to at least 130 % and turns animations off.
+  double get textScale => _simpleMode && _textScale < 1.3 ? 1.3 : _textScale;
+  bool get reduceMotion => _reduceMotion || _simpleMode;
   bool get reduceTransparency => _reduceTransparency;
   Appearance get appearance => _appearance;
   bool get expandedLayout => _expandedLayout;

@@ -6,6 +6,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_platfor
 import 'app.dart';
 import 'app_services.dart';
 import 'audio/sound_presets.dart';
+import 'audiobooks/book_store.dart';
 import 'core/demo.dart';
 import 'devices/link_play.dart' show SoundTarget;
 import 'core/licenses.dart';
@@ -80,6 +81,29 @@ Future<void> main() async {
     services.nav.toast(msg);
   }
   onSharedFiles(importShared);
+  // Lock-screen privacy, spoken-audio skip lengths, home-screen widget.
+  SystemMedia.hideTitles = services.settings.hideTitles;
+  final books = services.get<BookStore>();
+  void syncSystem() {
+    SystemMedia.skipBackSec = books.skipBackSec;
+    SystemMedia.skipForwardSec = books.skipForwardSec;
+  }
+  books.addListener(syncSystem);
+  syncSystem();
+  String lastWidget = '';
+  void syncWidget() {
+    final pb = services.playback;
+    final t = pb.current;
+    final hide = services.settings.hideTitles;
+    final title = t == null ? '' : (hide ? 'RetroWheel' : t.title);
+    final sub = t == null ? 'Not playing' : (hide ? (pb.playing ? 'Playing' : 'Paused') : t.displayArtist);
+    final key = '$title|$sub|${pb.playing}';
+    if (key == lastWidget) return;
+    lastWidget = key;
+    updateHomeWidget(title: title, subtitle: sub, playing: pb.playing, destination: t == null ? '' : 'Plays on this device');
+  }
+  services.playback.addListener(syncWidget);
+  services.settings.addListener(syncWidget);
   runApp(RetroWheelApp(services: services));
   importShared();
 }
