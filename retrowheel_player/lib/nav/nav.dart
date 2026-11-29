@@ -64,8 +64,26 @@ class AppServices {
     try {
       nav.toast(await action());
     } catch (e) {
-      nav.toast('Error: $e');
+      nav.toast(friendlyError(e));
     }
+  }
+
+  /// Plain-language message for unexpected failures (no stack traces or
+  /// socket paths on screen).
+  static String friendlyError(Object e) {
+    final t = '$e';
+    if (t.contains('/bus') || t.contains('portal') || t.contains('zenity') || t.contains('kdialog')) {
+      return 'The system file chooser is not available on this computer. Use Scan Device or Transfer Music instead.';
+    }
+    if (t.contains('SocketException') || t.contains('Connection refused') || t.contains('timed out')) {
+      return 'Could not connect. Check that both devices are on the same network and try again.';
+    }
+    if (t.contains('FileSystemException') || t.contains('No space left')) {
+      return 'Could not read or save the file (storage problem).';
+    }
+    if (t.contains('Permission')) return 'Permission denied. Allow access in system settings and try again.';
+    final short = t.replaceAll(RegExp(r'\s+'), ' ');
+    return 'Something went wrong: ${short.length > 120 ? '${short.substring(0, 117)}…' : short}';
   }
 }
 

@@ -1,3 +1,4 @@
+#include <cstdio>
 #include "my_application.h"
 
 #include <flutter_linux/flutter_linux.h>
@@ -22,7 +23,19 @@ static void my_application_activate(GApplication* application) {
 
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
-  gtk_window_set_default_size(window, 1280, 720);
+  // Default 1280x720. RETROWHEEL_WINDOW=WIDTHxHEIGHT (e.g. 380x760) opens a
+  // small window: the app then shows its compact device layout, usable as a
+  // desktop mini player.
+  int width = 1280, height = 720;
+  const gchar* size = g_getenv("RETROWHEEL_WINDOW");
+  if (size != nullptr) {
+    int w = 0, h = 0;
+    if (sscanf(size, "%dx%d", &w, &h) == 2 && w >= 240 && h >= 320 && w <= 7680 && h <= 4320) {
+      width = w;
+      height = h;
+    }
+  }
+  gtk_window_set_default_size(window, width, height);
 
   // If you want to use a header bar, uncomment the following lines.
   // Header bars are commonly used in GNOME based desktop environments and

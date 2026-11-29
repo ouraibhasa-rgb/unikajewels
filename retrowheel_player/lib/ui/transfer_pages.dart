@@ -47,6 +47,9 @@ class ReceivePage extends MenuPage {
     t.startReceiving().then((m) {
       _msg = m;
       nav.refresh();
+    }, onError: (Object e) {
+      _msg = 'Could not start receiving: $e';
+      nav.refresh();
     });
   }
 

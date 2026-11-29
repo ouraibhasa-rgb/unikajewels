@@ -1,6 +1,6 @@
 {
   "_comment": "Single source of truth for public copy. Store listings, website and structured data must agree with this file (checked by test/discovery_test.dart). Status: released | beta | planned | unsupported.",
-  "updated": "2026-11-28",
+  "updated": "2026-11-29",
   "name": "RetroWheel",
   "nameStatus": "working name; final name pending trademark checks (docs/NAMING.md)",
   "developer": "TO BE CONFIRMED BY OWNER",
@@ -14,34 +14,186 @@
   "officialDownloads": [],
   "testBuilds": "Android test APKs are published as GitHub pre-releases of the project repository; not a store release.",
   "platforms": [
-    {"name": "Android phones and tablets", "minimum": "Android 7.0 (API 24)", "status": "beta", "note": "test builds only; not on Google Play; not tested on physical devices"},
-    {"name": "Android TV / Google TV", "minimum": "Android 7.0 (API 24)", "status": "beta", "note": "same APK with TV layout; not tested on TV hardware"},
-    {"name": "iPhone and iPad", "minimum": "iOS/iPadOS 15.0", "status": "planned", "note": "builds unsigned in CI; needs Apple signing and testing"},
-    {"name": "macOS", "minimum": "macOS 12.0", "status": "planned", "note": "built in CI; not distributed"},
-    {"name": "Windows", "minimum": "Windows 10 (Flutter requirement)", "status": "planned", "note": "not distributable until the bundled FFmpeg licence is verified"},
-    {"name": "Linux", "minimum": "x86_64 with GTK 3 and libmpv", "status": "planned", "note": "built and tested here; no package published"},
-    {"name": "Web demo", "minimum": "current Chromium/Firefox/Safari with WebAssembly", "status": "beta", "note": "private preview with sample music; browser codecs only; no device features"},
-    {"name": "Samsung Tizen TV", "minimum": null, "status": "planned", "note": "research only (docs/TV.md)"},
-    {"name": "LG webOS TV", "minimum": null, "status": "planned", "note": "research only (docs/TV.md)"}
+    {
+      "name": "Android phones and tablets",
+      "minimum": "Android 7.0 (API 24)",
+      "status": "beta",
+      "note": "test builds only; not on Google Play; not tested on physical devices"
+    },
+    {
+      "name": "Android TV / Google TV",
+      "minimum": "Android 7.0 (API 24)",
+      "status": "beta",
+      "note": "same APK with TV layout; not tested on TV hardware"
+    },
+    {
+      "name": "iPhone and iPad",
+      "minimum": "iOS/iPadOS 15.0",
+      "status": "planned",
+      "note": "builds unsigned in CI; needs Apple signing and testing"
+    },
+    {
+      "name": "macOS",
+      "minimum": "macOS 12.0",
+      "status": "planned",
+      "note": "built in CI; not distributed"
+    },
+    {
+      "name": "Windows",
+      "minimum": "Windows 10 (Flutter requirement)",
+      "status": "planned",
+      "note": "not distributable until the bundled FFmpeg licence is verified"
+    },
+    {
+      "name": "Linux",
+      "minimum": "x86_64 with GTK 3 and libmpv",
+      "status": "planned",
+      "note": "built and tested here; no package published"
+    },
+    {
+      "name": "Web demo",
+      "minimum": "current Chromium/Firefox/Safari with WebAssembly",
+      "status": "beta",
+      "note": "private preview with sample music; browser codecs only; no device features"
+    },
+    {
+      "name": "Samsung Tizen TV",
+      "minimum": null,
+      "status": "planned",
+      "note": "research only (docs/TV.md)"
+    },
+    {
+      "name": "LG webOS TV",
+      "minimum": null,
+      "status": "planned",
+      "note": "research only (docs/TV.md)"
+    }
   ],
-  "audioFormatsTested": ["MP3", "AAC/M4A", "ALAC", "FLAC", "WAV", "AIFF", "CAF", "AU", "Ogg Vorbis", "Opus", "WMA", "WavPack", "AC3", "MP2", "MKA"],
-  "videoFormatsTested": ["MP4", "MOV", "MKV (HEVC, AV1)", "WebM (VP9)", "AVI", "WMV", "FLV", "MPEG-TS", "MPEG-2", "Theora", "3GP"],
+  "audioFormatsTested": [
+    "MP3",
+    "AAC/M4A",
+    "ALAC",
+    "FLAC",
+    "WAV",
+    "AIFF",
+    "CAF",
+    "AU",
+    "Ogg Vorbis",
+    "Opus",
+    "WMA",
+    "WavPack",
+    "AC3",
+    "MP2",
+    "MKA"
+  ],
+  "videoFormatsTested": [
+    "MP4",
+    "MOV",
+    "MKV (HEVC, AV1)",
+    "WebM (VP9)",
+    "AVI",
+    "WMV",
+    "FLV",
+    "MPEG-TS",
+    "MPEG-2",
+    "Theora",
+    "3GP"
+  ],
   "formatsNote": "Tested with the libmpv/FFmpeg engine on Linux. Device playback depends on each platform's engine build and was not tested on phones.",
   "features": [
-    {"name": "Offline playback of your own files", "status": "beta"},
-    {"name": "Classic click-wheel controls with touch, keyboard, screen reader and TV-remote alternatives", "status": "beta"},
-    {"name": "Playlists (create, edit, reorder, export .m3u)", "status": "beta"},
-    {"name": "Local listening insights and explained mixes (on-device)", "status": "beta"},
-    {"name": "Music Presets: 10-band EQ, preamp, automatic headroom", "status": "beta"},
-    {"name": "Spatial effects (Hall, Room)", "status": "beta", "note": "Linux only; unavailable on Android"},
-    {"name": "Themes, Glass, custom colours, backgrounds", "status": "beta"},
-    {"name": "Classic skin import (.wsz), colours only", "status": "beta"},
-    {"name": "Modern skins (.wal)", "status": "unsupported"},
-    {"name": "Personal Music Hub (stream from your own computer/NAS)", "status": "beta"},
-    {"name": "Link & Play (phone controls playback on another device such as a TV)", "status": "beta", "note": "tested on one machine over loopback only"},
-    {"name": "Synchronized multi-room audio", "status": "unsupported"},
-    {"name": "Cloud storage or relay service", "status": "unsupported"},
-    {"name": "Lyrics (your files; optional online lookup via LRCLIB)", "status": "beta"}
+    {
+      "name": "Offline playback of your own files",
+      "status": "beta"
+    },
+    {
+      "name": "Classic click-wheel controls with touch, keyboard, screen reader and TV-remote alternatives",
+      "status": "beta"
+    },
+    {
+      "name": "Playlists (create, edit, reorder, export .m3u)",
+      "status": "beta"
+    },
+    {
+      "name": "Local listening insights and explained mixes (on-device)",
+      "status": "beta"
+    },
+    {
+      "name": "Music Presets: 10-band EQ, preamp, automatic headroom",
+      "status": "beta"
+    },
+    {
+      "name": "Spatial effects (Hall, Room)",
+      "status": "beta",
+      "note": "Linux only; unavailable on Android"
+    },
+    {
+      "name": "Themes, Glass, custom colours, backgrounds",
+      "status": "beta"
+    },
+    {
+      "name": "Classic skin import (.wsz), colours only",
+      "status": "beta"
+    },
+    {
+      "name": "Modern skins (.wal)",
+      "status": "unsupported"
+    },
+    {
+      "name": "Personal Music Hub (stream from your own computer/NAS)",
+      "status": "beta"
+    },
+    {
+      "name": "Link & Play (phone controls playback on another device such as a TV)",
+      "status": "beta",
+      "note": "tested on one machine over loopback only"
+    },
+    {
+      "name": "Synchronized multi-room audio",
+      "status": "unsupported"
+    },
+    {
+      "name": "Cloud storage or relay service",
+      "status": "unsupported"
+    },
+    {
+      "name": "Lyrics (your files; optional online lookup via LRCLIB)",
+      "status": "beta"
+    },
+    {
+      "name": "Wi-Fi transfer from a computer browser (QR/URL + approval code)",
+      "status": "beta",
+      "note": "local network only; authenticated, not encrypted"
+    },
+    {
+      "name": "Transfer between two RetroWheel devices",
+      "status": "beta"
+    },
+    {
+      "name": "Share to RetroWheel (Android)",
+      "status": "beta"
+    },
+    {
+      "name": "Audiobooks: chapters, resume, bookmarks, speed, chapter sleep",
+      "status": "beta",
+      "note": "DRM-free files only"
+    },
+    {
+      "name": "Copy-protected (DRM) audiobooks, e.g. Audible .aa/.aax",
+      "status": "unsupported"
+    },
+    {
+      "name": "Podcast RSS subscriptions",
+      "status": "planned"
+    },
+    {
+      "name": "Mini Player, Dim Music Screen, Simple Mode",
+      "status": "beta"
+    },
+    {
+      "name": "Android home-screen widget",
+      "status": "beta",
+      "note": "experimental; untested on real launchers"
+    }
   ],
   "internet": "Not needed for local playback. Used only for features you turn on: hub, Subsonic server, Link & Play, online lyrics.",
   "servers": "None required. Device features use a hub you run yourself.",
@@ -52,6 +204,7 @@
     "Skins: colours only; bitmaps, shapes and modern skins are not supported.",
     "Spatial effects and volume normalization are unavailable on Android.",
     "Mixes refresh only while the app is open.",
-    "Hub traffic is not encrypted on the local network."
+    "Hub traffic is not encrypted on the local network.",
+    "Wi-Fi transfer works only while the Transfer screen is open and is not encrypted."
   ]
 }

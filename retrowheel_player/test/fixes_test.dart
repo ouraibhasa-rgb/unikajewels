@@ -12,6 +12,7 @@ import 'package:retrowheel/core/licenses.dart';
 import 'package:retrowheel/core/media_formats.dart';
 import 'package:retrowheel/library/lyrics_service.dart';
 import 'package:retrowheel/library/track.dart';
+import 'package:retrowheel/nav/nav.dart';
 import 'package:retrowheel/player/playback_controller.dart';
 import 'package:retrowheel/ui/widgets/click_wheel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -127,6 +128,14 @@ void main() {
     File('${dir.path}/credentials.json').writeAsStringSync('{corrupt');
     expect(await store.read('device.seed'), isNull, reason: 'corrupt file is not fatal');
   }, skip: !Platform.isLinux);
+
+  test('error toasts are plain language (no socket paths or stack traces)', () {
+    expect(AppServices.friendlyError(const SocketException('Connection failed', osError: OSError('No such file or directory', 2), address: null)),
+        isNot(contains('OS Error')));
+    expect(AppServices.friendlyError(Exception('SocketException: Connection failed, address = /run/user/0/bus')), contains('file chooser'));
+    expect(AppServices.friendlyError(const FileSystemException('No space left on device')), contains('storage'));
+    expect(AppServices.friendlyError(Exception('x' * 400)).length, lessThan(160));
+  });
 
   test('Android filter chain never requests the missing dynaudnorm filter', () async {
     final e = FakeEngine();

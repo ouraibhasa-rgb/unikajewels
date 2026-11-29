@@ -15,6 +15,30 @@ hardware, no emulator (no KVM), no TV, no second network. Last run: 28 Nov 2026,
 | Android release build (`flutter build apk --split-per-abi`) | builds (arm64 39.9 MB, armv7 37.2 MB, x86_64 44.7 MB), unsigned locally |
 | iOS, macOS, Windows, Linux, Web builds | built by GitHub Actions CI on every push (iOS unsigned) |
 
+### Added 29 Nov 2026: transfer, audiobooks, player modes
+
+- `flutter test`: see the final count in the commit message (all passing).
+- Transfer (real HTTP on loopback): secret URL, approval code lockout,
+  one sender per session, chunked upload with interruption and resume,
+  checksum mismatch rejected, duplicates skipped/renamed, traversal and
+  bad names, renamed program rejected, oversize (413), low storage (507),
+  cancel and idle expiry clean up partial files, device-to-device client,
+  JS SHA-256 in the page equals Dart's (node). **Real Chromium** uploaded
+  a 12 MB MP3 and a FLAC through the page: byte-identical; a renamed EXE
+  was rejected; re-sending showed "already there".
+- Audiobooks: classification, natural file order, resume after restart
+  with rewind, speed per book and 1× for music, bookmarks, chapters
+  (incl. re-read after load), chapter sleep, finished state, exclusion
+  from insights and Music Presets. **Real libmpv**: M4B chapters read
+  (0 s / 4 s / 9 s), 2× speed halves output length (20.02 → 10.01 s) with
+  pitch unchanged (300 Hz).
+- Modes: Simple Mode, Dim screen and Mini Player keep queue/position;
+  hide-titles setting; Now Playing shows where it plays and from where.
+- Bugs found by running the Linux build and fixed: chapters read before
+  the file loaded; Transfer stuck on "Starting…" when the system has no
+  documents folder; raw socket errors shown in toasts.
+- Screenshots of the features: docs/screenshots/features/.
+
 ### Added after 1.1: Music Presets, logo, discovery (28 Nov 2026)
 
 - `flutter test`: **289 passed, 0 failed** (see final run in the commit message).
@@ -162,6 +186,8 @@ behaviour on synthetic data; they say nothing about mood or satisfaction.
   Samsung Tizen and LG webOS clients are not built.
 - Screen readers (TalkBack, VoiceOver) on real devices.
 - Real Winamp skins from the wild (tests use generated skins).
+- Transfers over real Wi-Fi between two devices, guest-network isolation, iOS Local Network prompt.
+- Lock-screen/headset controls, widget and battery use on phones; TV standby and display-off.
 - Large libraries (10,000+ songs), memory and battery over long sessions.
 - The Linux integration test needed a local-only change: GitHub downloads
   are blocked in this sandbox, so mimalloc was linked from the system for

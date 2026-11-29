@@ -99,8 +99,15 @@ void main() {
       'chapter-list/2/time': '1800.0', 'chapter-list/2/title': '',
     });
     final b = bs.books(ContentType.audiobook).firstWhere((b) => b.title == 'Single File Book');
+    final props = Map.of(h.engine.properties);
+    h.engine.properties.clear(); // file not loaded yet: no chapters available
     await bs.resume(b);
-    expect(bs.chapters.map((c) => c.title), ['Opening', 'Middle', 'Chapter 3']);
+    expect(bs.chapters, isEmpty);
+    h.engine.properties.addAll(props);
+    h.engine.emitDuration(const Duration(hours: 1)); // file loaded
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    expect(bs.chapters.map((c) => c.title), ['Opening', 'Middle', 'Chapter 3'], reason: 'read again once the file has loaded');
     await bs.goToChapter(1);
     expect(h.engine.lastSeek, const Duration(milliseconds: 600500));
     expect(bs.currentChapter(), 1);

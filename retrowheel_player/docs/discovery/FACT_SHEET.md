@@ -1,6 +1,6 @@
 # Product fact sheet
 
-_Generated from `facts.json` (updated 2026-11-28). Edit the JSON, not this page._
+_Generated from `facts.json` (updated 2026-11-29). Edit the JSON, not this page._
 
 | Field | Value |
 |---|---|
@@ -54,6 +54,14 @@ Official downloads: none yet (no store release).
 | Synchronized multi-room audio | **unsupported** |  |
 | Cloud storage or relay service | **unsupported** |  |
 | Lyrics (your files; optional online lookup via LRCLIB) | **beta** |  |
+| Wi-Fi transfer from a computer browser (QR/URL + approval code) | **beta** | local network only; authenticated, not encrypted |
+| Transfer between two RetroWheel devices | **beta** |  |
+| Share to RetroWheel (Android) | **beta** |  |
+| Audiobooks: chapters, resume, bookmarks, speed, chapter sleep | **beta** | DRM-free files only |
+| Copy-protected (DRM) audiobooks, e.g. Audible .aa/.aax | **unsupported** |  |
+| Podcast RSS subscriptions | **planned** |  |
+| Mini Player, Dim Music Screen, Simple Mode | **beta** |  |
+| Android home-screen widget | **beta** | experimental; untested on real launchers |
 
 ## Formats tested
 
@@ -70,5 +78,6 @@ Tested with the libmpv/FFmpeg engine on Linux. Device playback depends on each p
 - Spatial effects and volume normalization are unavailable on Android.
 - Mixes refresh only while the app is open.
 - Hub traffic is not encrypted on the local network.
+- Wi-Fi transfer works only while the Transfer screen is open and is not encrypted.
 
 Status meanings: **released** = in an official store; **beta** = works in test builds, not store-released; **planned** = not available to download; **unsupported** = not offered.

@@ -9,6 +9,9 @@ import 'package:retrowheel/transfer/transfer_client.dart';
 import 'package:retrowheel/transfer/transfer_page.dart';
 import 'package:retrowheel/transfer/transfer_rules.dart';
 import 'package:retrowheel/transfer/transfer_server.dart';
+import 'package:retrowheel/transfer/transfer_service_io.dart';
+import 'package:retrowheel/library/library_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Uint8List mp3(int size, {int seed = 1}) {
   final r = Random(seed);
@@ -191,6 +194,17 @@ void main() {
       expect(() => bad.approve('1'), throwsA(isA<TransferError>()));
       c.close();
     });
+  });
+
+  test('regression: a missing save folder is reported, the screen never hangs on "Starting…"', () async {
+    final tmp = Directory.systemTemp.createTempSync('rw_txs');
+    final notADir = File('${tmp.path}/file')..writeAsStringSync('x');
+    SharedPreferences.setMockInitialValues({});
+    final svc = TransferService(LibraryController(await SharedPreferences.getInstance()), appDir: notADir.path, bindAddress: InternetAddress.loopbackIPv4, port: 0);
+    final m = await svc.startReceiving();
+    expect(m, startsWith('Could not start receiving'));
+    expect(svc.receiving, isFalse);
+    tmp.deleteSync(recursive: true);
   });
 
   test('browser page SHA-256 matches Dart (node)', () async {

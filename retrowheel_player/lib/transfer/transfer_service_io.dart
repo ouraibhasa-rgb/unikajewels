@@ -37,13 +37,28 @@ class TransferService extends TransferApi {
   @override
   String get unsupportedReason => '';
 
-  Future<String> _root() async => appDir ?? (await getApplicationDocumentsDirectory()).path;
-  Future<String> _destDir() async => p.join(await _root(), 'Transfers');
+  /// Phones: the app's documents folder. Desktops: ~/Music/RetroWheel.
+  /// Some systems have no documents folder configured, so fall back to the
+  /// app's support folder instead of failing.
+  Future<String> _root() async {
+    if (appDir != null) return appDir!;
+    final home = Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'];
+    if ((Platform.isLinux || Platform.isMacOS || Platform.isWindows) && home != null) return p.join(home, 'Music', 'RetroWheel');
+    try {
+      return (await getApplicationDocumentsDirectory()).path;
+    } catch (_) {
+      return (await getApplicationSupportDirectory()).path;
+    }
+  }
+
+  Future<String> _destDir() async => (Platform.isLinux || Platform.isMacOS || Platform.isWindows) && appDir == null ? await _root() : p.join(await _root(), 'Transfers');
 
   @override
   String get savedToLabel => Platform.isIOS
       ? 'On My iPhone › RetroWheel › Transfers (visible in the Files app)'
-      : 'RetroWheel\'s own storage (removed if you uninstall the app)';
+      : Platform.isAndroid
+          ? 'RetroWheel\'s own storage (removed if you uninstall the app)'
+          : 'Music › RetroWheel in your home folder';
 
   Future<int?> _free(String dir) async {
     final a = await androidFreeBytes(dir);
@@ -78,6 +93,16 @@ class TransferService extends TransferApi {
 
   @override
   Future<String> startReceiving() async {
+    try {
+      return await _startReceiving();
+    } catch (e) {
+      _server = null;
+      notifyListeners();
+      return 'Could not start receiving: ${e is FileSystemException ? 'no folder to save into (${e.message})' : e}';
+    }
+  }
+
+  Future<String> _startReceiving() async {
     await stopReceiving();
     final dest = await _destDir();
     final s = TransferServer(

@@ -88,6 +88,7 @@ class BookStore extends ChangeNotifier {
   int _pausedAt = 0;
   bool sleepAtChapterEnd = false;
   List<({String title, Duration start})> chapters = const [];
+  String? _chaptersFor;
 
   int get _now => _clock().millisecondsSinceEpoch;
 
@@ -258,6 +259,7 @@ class BookStore extends ChangeNotifier {
     if (b == null) {
       if (_activeKey != null) {
         _activeKey = null;
+        _chaptersFor = null;
         chapters = const [];
         if (playback.speed != 1.0) playback.setSpeed(1.0); // music always at normal speed
       }
@@ -266,6 +268,11 @@ class BookStore extends ChangeNotifier {
     if (_activeKey != b.key) {
       _activeKey = b.key;
       playback.setSpeed(progressOf(b.key).speed);
+    }
+    // Chapters can only be read once the file has loaded (its length is
+    // known); read them once per file.
+    if (_chaptersFor != t!.uri && playback.duration > Duration.zero) {
+      _chaptersFor = t.uri;
       refreshChapters();
     }
     // Resume after a long pause → step back a little.
@@ -277,7 +284,7 @@ class BookStore extends ChangeNotifier {
       _record(force: true);
     }
     _wasPlaying = playback.playing;
-    if (t!.stableId != progressOf(b.key).trackId) _record(force: true);
+    if (t.stableId != progressOf(b.key).trackId) _record(force: true);
   }
 
   void _onPosition() {

@@ -7,6 +7,10 @@ import '../library/library_health.dart';
 import '../library/track.dart';
 import '../nav/nav.dart';
 import 'devices_pages.dart';
+import 'transfer_pages.dart' show transferMenu;
+import 'book_pages.dart' show booksMenu;
+import 'player_modes.dart' show displayModesMenu;
+import '../library/library_controller.dart' show ContentType;
 import 'menus.dart';
 import 'music_pages.dart';
 import 'pages/menu_page.dart';
@@ -129,6 +133,11 @@ MenuPage welcomePage() => MenuPage('Welcome', header: brandHeader, (s) => [
               }),
             ]));
       }),
+      MenuEntry('Send Music from a Computer (Wi-Fi)', icon: Icons.wifi_rounded, chevron: true, onSelect: () {
+        _finish(s);
+        s.nav.back();
+        s.nav.push(transferMenu());
+      }),
       MenuEntry('How to Use the Wheel', chevron: true, onSelect: () => s.nav.push(wheelHelpPage())),
       MenuEntry('Skip', onSelect: () {
         _finish(s);
@@ -140,6 +149,8 @@ MenuPage nextStepsPage() => MenuPage('Get Started', (s) => [
       MenuEntry('1. Play a Song', chevron: true, onSelect: () => s.nav.push(trackList('Songs', (s) => s.library.songs, empty: 'Add music first'))),
       MenuEntry('2. Create a Playlist', chevron: true, onSelect: () => s.nav.push(CreatePlaylistPage())),
       MenuEntry('3. Link a Device (optional)', chevron: true, onSelect: () => s.nav.push(myDevicesMenu())),
+      MenuEntry('Audiobooks: resume, chapters, speed', chevron: true, onSelect: () => s.nav.push(booksMenu(ContentType.audiobook))),
+      MenuEntry('Listening with the Screen Off', chevron: true, onSelect: () => s.nav.push(displayModesMenu())),
       MenuEntry('Make It Yours: Themes', chevron: true, onSelect: () => s.nav.push(themesMenu())),
       MenuEntry('Done', onSelect: s.nav.popToRoot),
     ]);
