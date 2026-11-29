@@ -72,6 +72,13 @@
                 <data android:scheme="content"/>
                 <data android:mimeType="audio/*"/>
             </intent-filter>
+            <!-- "Play <name> on RetroWheel" from the system assistant when the
+                 app is not already playing. Only the recognised text arrives;
+                 RetroWheel never records audio. -->
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
         </activity>
 
         <!-- Optional home-screen mini player (no extra permissions). -->

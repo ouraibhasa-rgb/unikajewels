@@ -1,5 +1,6 @@
 package com.unika.retrowheel
 
+import android.app.SearchManager
 import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
@@ -10,6 +11,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.StatFs
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.view.WindowManager
 import com.ryanheise.audioservice.AudioServiceActivity
@@ -22,6 +24,7 @@ import java.io.File
 class MainActivity : AudioServiceActivity() {
     private var channel: MethodChannel? = null
     private val shared = mutableListOf<String>()
+    private var voiceSearch: Map<String, String?>? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -44,6 +47,11 @@ class MainActivity : AudioServiceActivity() {
                 }
                 // Files shared to RetroWheel ("Share" → RetroWheel), copied
                 // into the app's cache; Dart validates and imports them.
+                // Assistant "play <name> on RetroWheel" (text only).
+                "takeVoiceSearch" -> {
+                    result.success(voiceSearch)
+                    voiceSearch = null
+                }
                 "takeSharedFiles" -> {
                     val list = ArrayList(shared)
                     shared.clear()
@@ -81,11 +89,22 @@ class MainActivity : AudioServiceActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         handleShare(intent)
+        handleVoice(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (handleShare(intent)) channel?.invokeMethod("shared", null)
+        if (handleVoice(intent)) channel?.invokeMethod("voiceSearch", null)
+    }
+
+    private fun handleVoice(intent: Intent?): Boolean {
+        if (intent?.action != MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) return false
+        voiceSearch = mapOf(
+            "query" to (intent.getStringExtra(SearchManager.QUERY) ?: ""),
+            "focus" to intent.getStringExtra(MediaStore.EXTRA_MEDIA_FOCUS),
+        )
+        return true
     }
 
     private fun handleShare(intent: Intent?): Boolean {

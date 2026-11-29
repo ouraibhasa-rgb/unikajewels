@@ -87,6 +87,16 @@ Future<void> main() async {
     services.nav.toast(msg);
   }
   onSharedFiles(importShared);
+  // "Play <name> on RetroWheel" arriving as an app intent (not via the
+  // media session): same resolver and playback actions as everything else.
+  Future<void> voiceIntent() async {
+    final v = await takeVoiceSearch();
+    if (v == null) return;
+    final r = await services.get<VoiceRouter>().search(v.query, focus: SystemMedia.focusOf({'android.intent.extra.focus': v.focus}));
+    services.nav.toast(r.message);
+    if (r.ok && services.playback.hasMedia) openNowPlaying(services);
+  }
+  onVoiceSearch(voiceIntent);
   // Lock-screen privacy, spoken-audio skip lengths, home-screen widget.
   SystemMedia.hideTitles = services.settings.hideTitles;
   SystemMedia.voice = services.get<VoiceRouter>()..devices = services.maybe<DeviceApi>();
@@ -112,6 +122,7 @@ Future<void> main() async {
   services.playback.addListener(syncWidget);
   services.settings.addListener(syncWidget);
   runApp(RetroWheelApp(services: services));
+  voiceIntent();
   final hello = services.get<PersonalText>().welcomeLine;
   if (hello != null) services.nav.toast(hello);
   importShared();

@@ -166,6 +166,7 @@ void main() {
   test('no microphone: no permission, no usage text, no speech plugins', () {
     final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
     expect(manifest, isNot(contains('RECORD_AUDIO')));
+    expect(manifest, contains('android.media.action.MEDIA_PLAY_FROM_SEARCH'), reason: 'assistant can start playback when the app is not playing');
     final plist = File('ios/Runner/Info.plist').readAsStringSync();
     expect(plist, isNot(contains('NSMicrophoneUsageDescription')));
     expect(plist, isNot(contains('NSSpeechRecognitionUsageDescription')));

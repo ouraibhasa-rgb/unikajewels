@@ -38,12 +38,32 @@ Future<List<String>> takeSharedFiles() async {
   }
 }
 
-/// Called when files are shared while the app is already open.
-void onSharedFiles(VoidCallback cb) {
+final Map<String, VoidCallback> _events = {};
+
+void _listen(String method, VoidCallback cb) {
   if (!_android) return;
-  _ch.setMethodCallHandler((call) async {
-    if (call.method == 'shared') cb();
-  });
+  _events[method] = cb;
+  _ch.setMethodCallHandler((call) async => _events[call.method]?.call());
+}
+
+/// Called when files are shared while the app is already open.
+void onSharedFiles(VoidCallback cb) => _listen('shared', cb);
+
+/// Called when the system assistant asks to play something by name while
+/// the app is open (Android MEDIA_PLAY_FROM_SEARCH).
+void onVoiceSearch(VoidCallback cb) => _listen('voiceSearch', cb);
+
+/// The pending assistant request: recognised text and the optional
+/// category hint (MediaStore focus). Null if none.
+Future<({String query, String? focus})?> takeVoiceSearch() async {
+  if (!_android) return null;
+  try {
+    final m = await _ch.invokeMethod<Map<Object?, Object?>>('takeVoiceSearch');
+    if (m == null) return null;
+    return (query: '${m['query'] ?? ''}', focus: m['focus'] as String?);
+  } catch (_) {
+    return null;
+  }
 }
 
 /// Dim Music Screen: lowers only this window's brightness and keeps it on
