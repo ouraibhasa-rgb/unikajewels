@@ -173,7 +173,7 @@ void main() {
     final h = await pumpApp(tester);
     await tester.tap(find.text('Videos'));
     await tester.pump(const Duration(milliseconds: 250));
-    expect(h.nav.top.title, 'Audiobooks', reason: 'second main-menu entry');
+    expect(h.nav.top.title, 'Videos');
     await tester.tap(find.text('Road Trip'));
     await tester.pump(const Duration(milliseconds: 250));
     expect(h.services.playback.current!.title, 'Road Trip');
@@ -190,7 +190,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump(const Duration(milliseconds: 250));
-    expect(h.nav.top.title, 'Videos');
+    expect(h.nav.top.title, 'Audiobooks', reason: 'second main-menu entry');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump(const Duration(milliseconds: 250));
     expect(h.nav.top.title, 'RetroWheel');
