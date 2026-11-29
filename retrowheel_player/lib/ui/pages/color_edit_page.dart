@@ -6,7 +6,7 @@ import '../widgets/fit_box.dart';
 
 /// HSV editor for one theme slot. Wheel adjusts the active channel, center
 /// cycles Hue → Saturation → Brightness. Sliders work by touch too.
-class ColorEditPage extends WheelPage {
+class ColorEditPage extends WheelPage with IdleExempt {
   ColorEditPage(this.slot);
 
   final ThemeSlot slot;

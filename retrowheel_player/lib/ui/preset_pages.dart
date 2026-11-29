@@ -266,7 +266,7 @@ class _RenamePresetPage extends MenuPage {
 
 /// Numeric editor: wheel/arrow keys step the value, the slider works by
 /// touch, and screen readers get the value with its unit and range.
-class ValueEditPage extends WheelPage {
+class ValueEditPage extends WheelPage with IdleExempt {
   ValueEditPage({required this.title, required this.unit, required this.min, required this.max, required this.step, required this.read, required this.write});
 
   @override

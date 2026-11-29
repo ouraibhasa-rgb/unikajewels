@@ -9,7 +9,7 @@ import 'pages/text_page.dart';
 BrainService _b(AppServices s) => s.get<BrainService>();
 
 /// Ask Music Brain: free-text requests, transcript, confirmations.
-class BrainChatPage extends WheelPage {
+class BrainChatPage extends WheelPage with IdleExempt {
   String draft = '';
   final ScrollController scroll = ScrollController();
 

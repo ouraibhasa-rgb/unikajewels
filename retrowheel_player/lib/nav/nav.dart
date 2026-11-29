@@ -35,6 +35,12 @@ abstract class WheelPage {
 /// e.g. the Dim Music Screen. Keys and MENU still work.
 mixin FullWindowPage on WheelPage {}
 
+/// Marker: the idle "Return to Now Playing" timer never leaves this page
+/// (text entry, editing, multi-select, transfer setup, pairing, player
+/// screens). Pages with a text field header and confirmation dialogs
+/// (titles ending in "?") are exempt automatically.
+mixin IdleExempt on WheelPage {}
+
 /// Everything a page may need, handed around as one object.
 class AppServices {
   AppServices({
@@ -122,7 +128,11 @@ class NavController extends ChangeNotifier {
   /// moment to apply capability changes without moving the user's focus.
   VoidCallback? onBoundary;
 
+  /// Any wheel, key or navigation input (resets the idle timer).
+  VoidCallback? onInteraction;
+
   void push(WheelPage page) {
+    onInteraction?.call();
     page.nav = this;
     _stack.add(page);
     onBoundary?.call();
@@ -138,6 +148,7 @@ class NavController extends ChangeNotifier {
 
   /// MENU button / system back.
   void back() {
+    onInteraction?.call();
     if (_fullscreen) {
       setFullscreen(false);
       return;
@@ -154,6 +165,7 @@ class NavController extends ChangeNotifier {
   }
 
   void popToRoot() {
+    onInteraction?.call();
     for (final pg in _stack.sublist(1).reversed) {
       pg.onLeave();
     }
@@ -163,16 +175,19 @@ class NavController extends ChangeNotifier {
   }
 
   void rotate(int steps) {
+    onInteraction?.call();
     top.onRotate(steps);
     notifyListeners();
   }
 
   void center() {
+    onInteraction?.call();
     top.onCenter();
     notifyListeners();
   }
 
   void centerLong() {
+    onInteraction?.call();
     top.onCenterLong();
     notifyListeners();
   }

@@ -31,7 +31,7 @@ MenuPage transferMenu() => MenuPage('Transfer Music', (s) {
 
 /// Shows the address/QR and approval code while the session is open; the
 /// session ends when you leave this screen.
-class ReceivePage extends MenuPage {
+class ReceivePage extends MenuPage with IdleExempt {
   ReceivePage({this.fromDevice = false}) : super('Receive Music', (s) => const []);
   final bool fromDevice;
   bool _started = false;
@@ -146,7 +146,7 @@ class _QrPainter extends CustomPainter {
   bool shouldRepaint(_QrPainter old) => old.data != data;
 }
 
-class SendConnectPage extends MenuPage {
+class SendConnectPage extends MenuPage with IdleExempt {
   SendConnectPage() : super('Send to RetroWheel', (s) => const []);
   String url = '';
   String code = '';

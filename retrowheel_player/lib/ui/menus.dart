@@ -20,6 +20,8 @@ import 'look_pages.dart';
 import 'preset_pages.dart';
 import 'transfer_pages.dart';
 import 'voice_pages.dart';
+import 'personal_pages.dart';
+import '../core/personal_text.dart';
 import 'book_pages.dart';
 import 'player_modes.dart';
 import '../library/library_controller.dart' show ContentType;
@@ -145,6 +147,7 @@ MenuPage themesMenu() => MenuPage('Themes', (s) {
         MenuEntry('Appearance', detail: switch (s.settings.appearance) { Appearance.classic => 'Classic', Appearance.glass => 'Glass', Appearance.system => 'Follow System' }, chevron: true, onSelect: () => s.nav.push(appearanceMenu())),
         for (final p in WheelPresets.all)
           MenuEntry(p.name, checked: s.theme.baseTheme.id == p.id, swatch: p.body, onSelect: () => s.theme.apply(p)),
+        MenuEntry('Personal Text', chevron: true, onSelect: () => s.nav.push(personalTextMenu())),
         MenuEntry('Customize Colors', chevron: true, checked: s.theme.baseTheme.id == 'custom', onSelect: () => s.nav.push(customizeMenu())),
         MenuEntry('Backgrounds', chevron: true, onSelect: () => s.nav.push(backgroundsMenu())),
         MenuEntry('Classic Skins (.wsz)', chevron: true, checked: s.theme.baseTheme.id == 'skin', onSelect: () => s.nav.push(skinsMenu())),
@@ -180,6 +183,7 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
         }),
         MenuEntry('Appearance', chevron: true, onSelect: () => s.nav.push(appearanceMenu())),
         MenuEntry('Accessibility', chevron: true, onSelect: () => s.nav.push(accessibilityMenu())),
+        MenuEntry('Now Playing & Indicator', chevron: true, onSelect: () => s.nav.push(nowPlayingSettingsMenu())),
         MenuEntry('Display & Screen-Off', chevron: true, onSelect: () => s.nav.push(displayModesMenu())),
         if (s.get<CapabilityModel>().has(Feature.assistantTransport))
           MenuEntry('Voice Assistant', chevron: true, onSelect: () => s.nav.push(voiceAssistantMenu())),
@@ -213,13 +217,15 @@ MenuPage settingsMenu() => MenuPage('Settings', (s) {
               }),
             ]))),
         MenuEntry('Device Capabilities', chevron: true, onSelect: () => s.nav.push(deviceCapabilitiesPage())),
-        MenuEntry('About', chevron: true, onSelect: () => s.nav.push(aboutPage())),
+        MenuEntry('About', chevron: true, onSelect: () => s.nav.push(aboutPage(s))),
         MenuEntry('Open-Source Licences', chevron: true, onSelect: () => s.nav.openLicenses()),
       ];
     });
 
-TextPage aboutPage() => TextPage('About', [
+TextPage aboutPage([AppServices? s]) => TextPage('About', [
       '$appName $appVersion',
+      if ((s?.maybe<PersonalText>()?[PersonalField.nickname] ?? '').isNotEmpty) 'Belongs to ${s!.get<PersonalText>()[PersonalField.nickname]}',
+      if ((s?.maybe<PersonalText>()?[PersonalField.signature] ?? '').isNotEmpty) s!.get<PersonalText>()[PersonalField.signature],
       'A click-wheel music & video player. No ads. No tracking. No accounts. Your files never leave your device.',
       'Plays MP3, AAC, M4A, FLAC, ALAC, WAV, AIFF, OGG, Opus, WMA, APE, WavPack, DSD and more; MP4, MKV, WebM, AVI, MOV, WMV, FLV, TS/M2TS, MPEG, 3GP and more — powered by libmpv & FFmpeg.',
       'Controls: drag around the wheel to scroll. Center selects; long-press center for options (Play Next, Add to Playlist, Favorites, Lyrics). MENU goes back. ⏮ ⏭ skip, hold to seek. On Now Playing press center to scrub.',

@@ -7,6 +7,8 @@ import 'assistant/voice_commands.dart';
 import 'assistant/voice_router.dart';
 import 'audiobooks/book_store.dart';
 import 'core/capabilities.dart';
+import 'core/personal_text.dart';
+import 'ui/pages/now_playing_page.dart';
 import 'core/settings.dart';
 import 'devices/device_api.dart';
 import 'brain/brain_service.dart';
@@ -76,6 +78,7 @@ AppServices buildServices(SharedPreferences prefs, {MediaEngine Function()? engi
       prefs: prefs, playback: services.playback, books: books,
       resolver: VoiceResolver(library: library, playlists: services.playlists, books: books)));
   services.register<BackgroundStore>(BackgroundStore(prefs));
+  services.register<PersonalText>(PersonalText(prefs));
   final caps = CapabilityModel(platform: CapabilityModel.currentPlatform(), dsp: services.get<SoundPresets>().caps, isTv: services.settings.platformIsTv);
   services.register<CapabilityModel>(caps);
   services.nav.onBoundary = () {
@@ -88,6 +91,8 @@ AppServices buildServices(SharedPreferences prefs, {MediaEngine Function()? engi
         hubOffline: ds != null && ds.rows.any((r) => r.type == 'hub') && !ds.rows.any((r) => r.type == 'hub' && r.online),
       );
     caps.commit();
+    // Remembered so a reopened app can return to Now Playing.
+    if (services.playback.hasMedia) prefs.setBool('ui.npOpen', services.nav.stack.any((p) => p is NowPlayingPage));
   };
   services.nav.onBoundary!();
   services.register<SkinStore>(SkinStore(prefs));

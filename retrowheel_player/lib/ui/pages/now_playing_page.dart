@@ -7,7 +7,11 @@ import 'package:media_kit_video/media_kit_video.dart';
 import '../../library/track.dart';
 import '../../nav/nav.dart';
 import '../../player/playback_controller.dart';
+import '../../core/personal_text.dart';
+import '../../core/settings.dart';
 import '../music_pages.dart' show nowPlayingOptions;
+import '../player_modes.dart' show routeOf;
+import '../playback_indicator.dart';
 import '../widgets/fit_box.dart';
 import '../widgets/format.dart';
 
@@ -93,8 +97,20 @@ class _NowPlayingView extends StatelessWidget {
     final pb = s.playback;
     final cur = pb.current;
     if (cur == null) {
-      return Center(child: Text('Nothing playing', style: TextStyle(color: t.screenText.withValues(alpha: 0.7))));
+      final sig = s.maybe<PersonalText>()?[PersonalField.signature] ?? '';
+      return Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('Nothing playing', style: TextStyle(color: t.screenText.withValues(alpha: 0.7))),
+          if (sig.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(sig, textAlign: TextAlign.center, style: TextStyle(color: t.screenText.withValues(alpha: 0.5), fontStyle: FontStyle.italic, fontSize: 12)),
+            ),
+        ]),
+      );
     }
+    final spoken = pb.isSpoken?.call(cur) ?? false;
+    final route = routeOf(s, cur);
     return LayoutBuilder(builder: (context, box) {
       final base = (box.maxHeight / 11).clamp(9.0, 22.0).toDouble();
       final text = TextStyle(color: t.screenText, fontSize: base);
@@ -112,8 +128,10 @@ class _NowPlayingView extends StatelessWidget {
               style: text.copyWith(fontWeight: FontWeight.w700, fontSize: base * 1.1)),
           if (!cur.isVideo) ...[
             Text(cur.displayArtist, maxLines: 1, overflow: TextOverflow.ellipsis, style: dim),
-            Text(cur.displayAlbum, maxLines: 1, overflow: TextOverflow.ellipsis, style: dim),
+            Text(spoken ? 'Book: ${cur.displayAlbum}' : cur.displayAlbum, maxLines: 1, overflow: TextOverflow.ellipsis, style: dim),
           ],
+          Text(route.stored == route.plays ? 'Plays on ${route.plays}' : 'Plays on ${route.plays} · from ${route.stored}',
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: dim.copyWith(fontSize: base * 0.7)),
           if (pb.error != null)
             Padding(
               padding: EdgeInsets.only(top: base * 0.3),
@@ -136,7 +154,7 @@ class _NowPlayingView extends StatelessWidget {
             )
           : cur.isVideo
               ? const ColoredBox(color: Colors.black, child: SizedBox.expand())
-              : _Artwork(track: cur, size: wide ? box.maxHeight * 0.6 : (box.maxHeight * 0.42).clamp(0.0, box.maxWidth * 0.62));
+              : TrackArtwork(track: cur, size: wide ? box.maxHeight * 0.6 : (box.maxHeight * 0.42).clamp(0.0, box.maxWidth * 0.62));
 
       final innerH = box.maxHeight - base * 0.9;
       final Widget top = cur.isVideo
@@ -152,14 +170,64 @@ class _NowPlayingView extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             top,
             if (cur.isVideo) ...[SizedBox(height: base * 0.3), info],
+            if (s.settings.indicator == IndicatorStyle.full) ...[
+              SizedBox(height: base * 0.4),
+              Semantics(
+                label: pb.playing ? 'Playing' : 'Paused',
+                excludeSemantics: true,
+                child: SizedBox(
+                  width: base * 7,
+                  height: base * 1.3,
+                  child: PlaybackIndicator(color: t.accent, bars: 8, animate: indicatorAnimates(context, s), paused: !pb.playing),
+                ),
+              ),
+            ],
             SizedBox(height: base * 0.5),
             _StatusIcons(base: base),
             SizedBox(height: base * 0.25),
+            _WheelModeLabel(page: page, base: base, video: cur.isVideo),
             _Progress(page: page, base: base),
           ]),
         ),
       );
     });
+  }
+}
+
+/// Always-visible note of what the wheel does here; centre switches it.
+class _WheelModeLabel extends StatelessWidget {
+  const _WheelModeLabel({required this.page, required this.base, required this.video});
+  final NowPlayingPage page;
+  final double base;
+  final bool video;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppScope.of(context).theme.theme;
+    final seek = page.mode == WheelMode.scrub;
+    final text = seek ? 'Wheel: Seek' : 'Wheel: Volume';
+    final hint = video ? 'Centre: full screen' : (seek ? 'Centre: volume' : 'Centre: seek');
+    return Semantics(
+      liveRegion: true,
+      label: '$text. $hint',
+      excludeSemantics: true,
+      child: Container(
+        margin: EdgeInsets.only(bottom: base * 0.15),
+        padding: EdgeInsets.symmetric(horizontal: base * 0.5, vertical: base * 0.1),
+        decoration: BoxDecoration(
+          color: seek ? t.accent.withValues(alpha: 0.18) : null,
+          borderRadius: BorderRadius.circular(base),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(seek ? Icons.fast_forward_rounded : Icons.volume_up_rounded, size: base * 0.75, color: seek ? t.accent : t.screenText.withValues(alpha: 0.7)),
+          SizedBox(width: base * 0.3),
+          Flexible(
+            child: Text('$text · $hint', maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: t.screenText.withValues(alpha: 0.8), fontSize: base * 0.68, fontWeight: seek ? FontWeight.w700 : FontWeight.w500)),
+          ),
+        ]),
+      ),
+    );
   }
 }
 
@@ -280,16 +348,16 @@ class _Progress extends StatelessWidget {
   }
 }
 
-class _Artwork extends StatefulWidget {
-  const _Artwork({required this.track, required this.size});
+class TrackArtwork extends StatefulWidget {
+  const TrackArtwork({super.key, required this.track, required this.size});
   final Track track;
   final double size;
 
   @override
-  State<_Artwork> createState() => _ArtworkState();
+  State<TrackArtwork> createState() => _ArtworkState();
 }
 
-class _ArtworkState extends State<_Artwork> {
+class _ArtworkState extends State<TrackArtwork> {
   static final Map<String, Uint8List?> _cache = {};
   Uint8List? _bytes;
   String? _loadedFor;
@@ -301,7 +369,7 @@ class _ArtworkState extends State<_Artwork> {
   }
 
   @override
-  void didUpdateWidget(_Artwork old) {
+  void didUpdateWidget(TrackArtwork old) {
     super.didUpdateWidget(old);
     if (old.track.uri != widget.track.uri) _load();
   }
@@ -331,7 +399,7 @@ class _ArtworkState extends State<_Artwork> {
       height: size,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * 0.06),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: size * 0.08, offset: Offset(0, size * 0.03))],
+        boxShadow: size < 40 ? null : [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: size * 0.08, offset: Offset(0, size * 0.03))],
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -346,5 +414,5 @@ class _ArtworkState extends State<_Artwork> {
     );
   }
 
-  Widget _placeholder(double size) => Center(child: Icon(Icons.music_note_rounded, size: size * 0.5, color: Colors.white.withValues(alpha: 0.9)));
+  Widget _placeholder(double size) => Center(child: Icon(widget.track.isVideo ? Icons.movie_rounded : Icons.music_note_rounded, size: size * 0.5, color: Colors.white.withValues(alpha: 0.9)));
 }

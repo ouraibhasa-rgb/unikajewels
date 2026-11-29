@@ -6,7 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
 import '../nav/nav.dart';
-import 'menus.dart' show appVersion;
+import 'menus.dart' show appVersion, openNowPlaying;
+import 'pages/now_playing_page.dart' show TrackArtwork, NowPlayingPage;
+import 'playback_indicator.dart';
+import '../core/personal_text.dart';
+import 'idle_return.dart';
 import '../theme/wheel_theme.dart';
 import 'widgets/click_wheel.dart';
 import 'widgets/format.dart';
@@ -28,9 +32,26 @@ class _PlayerShellState extends State<PlayerShell> {
   final FocusNode _focus = FocusNode(debugLabel: 'wheel-keys');
   bool? _wasFullscreen;
   VoidCallback? _tvWake;
+  IdleReturn? _idle;
+  AppLifecycleListener? _life;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final s = AppScope.of(context);
+    if (_idle?.s != s) {
+      _idle?.dispose();
+      _idle = IdleReturn(s);
+      s.register<IdleReturn>(_idle!);
+      _life ??= AppLifecycleListener(onStateChange: (st) => _idle?.resumed = st == AppLifecycleState.resumed);
+    }
+    _idle!.accessibleNavigation = MediaQuery.accessibleNavigationOf(context);
+  }
 
   @override
   void dispose() {
+    _idle?.dispose();
+    _life?.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -121,7 +142,10 @@ class _PlayerShellState extends State<PlayerShell> {
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) nav.back();
             },
-            child: Focus(
+            child: Listener(
+              onPointerDown: (_) => _idle?.poke(),
+              onPointerSignal: (_) => _idle?.poke(),
+              child: Focus(
               focusNode: _focus,
               autofocus: true,
               onKeyEvent: (_, e) => _onKey(s, e),
@@ -158,6 +182,7 @@ class _PlayerShellState extends State<PlayerShell> {
                         ])),
                 );
               }),
+            ),
             ),
           ),
         );
@@ -273,7 +298,7 @@ class _Screen extends StatelessWidget {
           color: t.screen,
           radius: BorderRadius.circular(9),
           child: Column(children: [
-            _StatusBar(title: page.title),
+            _StatusBar(title: page.title, header: s.nav.stack.length == 1 ? (s.maybe<PersonalText>()?[PersonalField.header]) : null),
             Expanded(
               child: Stack(children: [
                 Positioned.fill(
@@ -302,8 +327,12 @@ class _Screen extends StatelessWidget {
 }
 
 class _StatusBar extends StatelessWidget {
-  const _StatusBar({required this.title});
+  const _StatusBar({required this.title, this.header});
   final String title;
+
+  /// Personal display header (main menu only). Shown visually; the
+  /// screen-reader label keeps the standard screen title.
+  final String? header;
 
   @override
   Widget build(BuildContext context) {
@@ -313,6 +342,10 @@ class _StatusBar extends StatelessWidget {
     return LayoutBuilder(builder: (context, box) {
       final h = (box.maxWidth * 0.08).clamp(24.0, 36.0);
       final fg = t.screenText;
+      final shown = (header != null && header!.isNotEmpty) ? header! : title;
+      final indicator = indicatorShown(s) && s.nav.top is! NowPlayingPage;
+      final art = indicator && s.settings.indicatorArt && pb.current != null;
+      final sideW = h * (art ? 2.7 : 1.6);
       return Container(
         height: h,
         padding: EdgeInsets.symmetric(horizontal: h * 0.3),
@@ -326,26 +359,52 @@ class _StatusBar extends StatelessWidget {
         ),
         child: Row(children: [
           SizedBox(
-            width: h * 1.6,
-            child: pb.hasMedia
-                ? Icon(pb.playing ? Icons.play_arrow_rounded : Icons.pause_rounded, size: h * 0.6, color: fg)
-                : null,
+            width: sideW,
+            child: Row(children: [
+              if (pb.hasMedia) Icon(pb.playing ? Icons.play_arrow_rounded : Icons.pause_rounded, size: h * 0.6, color: fg),
+              if (pb.shuffle) Icon(Icons.shuffle_rounded, size: h * 0.45, color: fg.withValues(alpha: 0.8)),
+            ]),
           ),
           Expanded(
-            child: Text(title,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: h * 0.52)),
+            child: Semantics(
+              header: true,
+              label: title,
+              excludeSemantics: true,
+              child: Text(shown,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: h * 0.52)),
+            ),
           ),
           SizedBox(
-            width: h * 1.6,
+            width: sideW,
             child: Align(
               alignment: Alignment.centerRight,
               child: s.library.busy
                   ? SizedBox.square(dimension: h * 0.45, child: CircularProgressIndicator(strokeWidth: 2, color: fg))
-                  : pb.shuffle
-                      ? Icon(Icons.shuffle_rounded, size: h * 0.5, color: fg)
+                  : indicator
+                      ? Semantics(
+                          button: true,
+                          label: indicatorLabel(s),
+                          excludeSemantics: true,
+                          child: GestureDetector(
+                            key: const ValueKey('status-indicator'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => openNowPlaying(s),
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                              if (art) ...[
+                                ClipRRect(borderRadius: BorderRadius.circular(3), child: TrackArtwork(track: pb.current!, size: h * 0.72)),
+                                SizedBox(width: h * 0.2),
+                              ],
+                              SizedBox(
+                                width: h * 0.75,
+                                height: h * 0.55,
+                                child: PlaybackIndicator(color: fg, animate: indicatorAnimates(context, s), paused: !pb.playing),
+                              ),
+                            ]),
+                          ),
+                        )
                       : null,
             ),
           ),

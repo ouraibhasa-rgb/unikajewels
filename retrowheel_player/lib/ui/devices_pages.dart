@@ -106,7 +106,7 @@ MenuPage deviceDetail(String id) => MenuPage('Device', (s) {
       ];
     });
 
-class PairPage extends MenuPage {
+class PairPage extends MenuPage with IdleExempt {
   PairPage({this.address = ''}) : super('Pair a Hub', (s) => const []);
   String address;
   String code = '';

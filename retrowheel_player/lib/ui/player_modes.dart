@@ -30,7 +30,7 @@ import 'widgets/format.dart';
 /// An original compact player: artwork, title, progress, big touch buttons
 /// and where it plays. Works without wheel gestures; the wheel still
 /// changes volume.
-class CompactPlayerPage extends WheelPage {
+class CompactPlayerPage extends WheelPage with IdleExempt {
   @override
   String get title => 'Mini Player';
 
@@ -144,7 +144,7 @@ MenuPage displayModesMenu() => MenuPage('Display & Screen-Off', (s) {
 /// B. Dim Music Screen: a foreground, low-brightness player. Elements move
 /// slightly every minute to limit burn-in. It keeps the screen on while
 /// open, which uses more power than Background Audio.
-class DimPlayerPage extends WheelPage with FullWindowPage {
+class DimPlayerPage extends WheelPage with FullWindowPage, IdleExempt {
   @override
   String get title => 'Dim Music Screen';
   bool _dimmed = false;

@@ -10,6 +10,13 @@ enum Appearance { classic, glass, system }
 /// 10-foot TV layout: auto = only on devices that report being a TV.
 enum TvMode { auto, on, off }
 
+/// Playback indicator ("Visualizer"): off, a small status-bar indicator,
+/// or that plus a larger one on Now Playing.
+enum IndicatorStyle { off, compact, full }
+
+/// Idle "Return to Now Playing" choices, in seconds (0 = off).
+const idleReturnChoices = [0, 15, 30, 60];
+
 /// App-wide preferences that are not part of a colour theme.
 /// Every field has a safe default so older installs migrate silently.
 class SettingsController extends ChangeNotifier {
@@ -25,6 +32,10 @@ class SettingsController extends ChangeNotifier {
     _privateSession = _prefs.getBool('privacy.privateSession') ?? false;
     _hideTitles = _prefs.getBool('privacy.hideTitles') ?? false;
     _simpleMode = _prefs.getBool('ui.simpleMode') ?? false;
+    _indicator = IndicatorStyle.values.firstWhere((m) => m.name == _prefs.getString('ui.indicator'), orElse: () => IndicatorStyle.compact);
+    _indicatorArt = _prefs.getBool('ui.indicatorArt') ?? false;
+    final idle = _prefs.getInt('ui.idleReturn') ?? 30;
+    _idleReturnSec = idleReturnChoices.contains(idle) ? idle : 30;
     _tvMode = TvMode.values.firstWhere((m) => m.name == _prefs.getString('ui.tvMode'), orElse: () => TvMode.auto);
     try {
       _audio = AudioSettings.fromJson(jsonDecode(_prefs.getString('audio.v1') ?? '{}'));
@@ -45,6 +56,29 @@ class SettingsController extends ChangeNotifier {
   late TvMode _tvMode;
   late bool _hideTitles;
   late bool _simpleMode;
+  late IndicatorStyle _indicator;
+  late bool _indicatorArt;
+  late int _idleReturnSec;
+
+  IndicatorStyle get indicator => _indicator;
+  void setIndicator(IndicatorStyle v) => _set(() {
+        _indicator = v;
+        _prefs.setString('ui.indicator', v.name);
+      });
+
+  /// Small artwork thumbnail next to the status-bar indicator.
+  bool get indicatorArt => _indicatorArt;
+  void setIndicatorArt(bool v) => _set(() {
+        _indicatorArt = v;
+        _prefs.setBool('ui.indicatorArt', v);
+      });
+
+  /// Seconds without input before returning to Now Playing (0 = off).
+  int get idleReturnSec => _idleReturnSec;
+  void setIdleReturnSec(int v) => _set(() {
+        _idleReturnSec = idleReturnChoices.contains(v) ? v : 30;
+        _prefs.setInt('ui.idleReturn', _idleReturnSec);
+      });
 
   /// Lock screen, notification and widget show "RetroWheel" instead of titles.
   bool get hideTitles => _hideTitles;

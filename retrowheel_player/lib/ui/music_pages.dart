@@ -265,7 +265,7 @@ MenuPage addToPlaylistMenu(List<Track> tracks) => MenuPage('Add to Playlist', (s
     ]);
 
 /// Name / description / cover form for creating or editing a playlist.
-class CreatePlaylistPage extends MenuPage {
+class CreatePlaylistPage extends MenuPage with IdleExempt {
   CreatePlaylistPage({this.editId, this.initialTracks = const []}) : super('New Playlist', (s) => const []);
 
   final String? editId;
@@ -334,7 +334,7 @@ class CreatePlaylistPage extends MenuPage {
 }
 
 /// Multi-select picker with search; Songs, Albums and Artists.
-class TrackPickerPage extends MenuPage {
+class TrackPickerPage extends MenuPage with IdleExempt {
   TrackPickerPage(this.playlistId) : super('Add Songs', (s) => const []);
   final String playlistId;
   String query = '';
@@ -503,7 +503,7 @@ MenuPage sleepMenu() => MenuPage('Sleep Timer', (s) {
 
 // ================================================================ lyrics
 
-class LyricsPage extends WheelPage {
+class LyricsPage extends WheelPage with IdleExempt {
   LyricsPage(this.track);
   final Track track;
   Lyrics? lyrics;

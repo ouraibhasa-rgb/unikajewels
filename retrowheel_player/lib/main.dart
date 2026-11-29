@@ -23,6 +23,8 @@ import 'player/playback_persistence.dart';
 import 'player/system_media.dart';
 import 'ui/album_accent.dart';
 import 'ui/library_pages.dart' show maybeShowOnboarding;
+import 'ui/menus.dart' show openNowPlaying;
+import 'core/personal_text.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,6 +41,7 @@ Future<void> main() async {
   // One credential store for the whole app: device keys, Subsonic
   // passwords, and the upgrade step that deletes old AI provider keys.
   final credentials = await platformCredentialStore();
+  final wasOnNowPlaying = prefs.getBool('ui.npOpen') ?? false;
   final services = buildServices(prefs, credentials: credentials);
   await SystemMedia.attach(services.playback);
   // Resume where the user left off (paused), then keep the state saved.
@@ -73,6 +76,8 @@ Future<void> main() async {
     services.settings.prefs.setBool('onboarding.done', true);
   }
   maybeShowOnboarding(services);
+  // Reopened during an active session: back to Now Playing (paused).
+  if (wasOnNowPlaying && services.playback.hasMedia && services.nav.stack.length == 1) openNowPlaying(services);
   AlbumAccentController(playback: services.playback, library: services.library, theme: services.theme, settings: services.settings);
   // Files shared to RetroWheel (Android "Share" / "Open with").
   Future<void> importShared() async {
@@ -107,5 +112,7 @@ Future<void> main() async {
   services.playback.addListener(syncWidget);
   services.settings.addListener(syncWidget);
   runApp(RetroWheelApp(services: services));
+  final hello = services.get<PersonalText>().welcomeLine;
+  if (hello != null) services.nav.toast(hello);
   importShared();
 }
